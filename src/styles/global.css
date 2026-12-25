@@ -1102,9 +1102,19 @@ textarea.editor-input {
 .editor-steps [data-dragged] {
   position: relative;
   z-index: 1;
-  border-radius: 4px;
+}
+/* One card behind everything being dragged, which for a part is several rows. */
+.editor-columns [data-dragged='first']::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: -7px;
+  left: -7px;
+  right: -7px;
+  height: calc(var(--dragged-height) + 14px);
+  border: 1px solid var(--ring);
+  border-radius: 10px;
   background: var(--field);
-  box-shadow: 0 0 0 6px var(--field), 0 0 0 7px var(--ring);
 }
 @media (prefers-reduced-motion: no-preference) {
   .editor-ingredients[data-sorting] li:not([data-dragged]),

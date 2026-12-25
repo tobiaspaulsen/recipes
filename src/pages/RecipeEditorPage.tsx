@@ -38,12 +38,12 @@ function parseMinutes(text: string) {
   return /^\d+$/.test(value) ? Number(value) : undefined
 }
 
-function moved<T extends { key: string }>(list: T[], key: string, delta: number) {
+function moved<T extends { key: string }>(list: T[], key: string, count: number, delta: number) {
   const index = list.findIndex((item) => item.key === key)
-  if (index < 0 || index + delta < 0 || index + delta >= list.length) return list
+  if (index < 0 || index + delta < 0 || index + count + delta > list.length) return list
   const next = [...list]
-  const [item] = next.splice(index, 1)
-  next.splice(index + delta, 0, item)
+  const items = next.splice(index, count)
+  next.splice(index + delta, 0, ...items)
   return next
 }
 
@@ -135,7 +135,7 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
     mounted.current = true
   }, [])
   useFlip(ingredientsRef, mounted.current)
-  const ingredientHandle = useDragSort(ingredientsRef, (key, delta) => setIngredients((prev) => moved(prev, key, delta)))
+  const ingredientHandle = useDragSort(ingredientsRef, (...move) => setIngredients((prev) => moved(prev, ...move)))
 
   useEffect(() => {
     if (!focusKey.current) return
@@ -145,7 +145,7 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
   }, [ingredients, steps])
 
   useFlip(stepsRef, mounted.current)
-  const stepHandle = useDragSort(stepsRef, (key, delta) => setSteps((prev) => moved(prev, key, delta)))
+  const stepHandle = useDragSort(stepsRef, (...move) => setSteps((prev) => moved(prev, ...move)))
 
   const importedImageUrl = draft?.imageUrl
   useEffect(() => {
@@ -559,7 +559,7 @@ type PartRowProps = {
 
 function PartRow({ row, handle, onRename, onEnter, onRemove }: PartRowProps) {
   return (
-    <li className="editor-heading" data-flip-id={row.key} onKeyDown={(e) => isEnterInInput(e) && onEnter()}>
+    <li className="editor-heading" data-heading data-flip-id={row.key} onKeyDown={(e) => isEnterInInput(e) && onEnter()}>
       <DragHandle label={`del ${row.heading}`.trim()} {...handle} />
       <input
         className="editor-input"
