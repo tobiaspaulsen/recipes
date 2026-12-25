@@ -23,7 +23,7 @@ A phone-first recipe app for our household (me + partner) to store dinner recipe
 - **Frontend:** React + Vite + TypeScript, static web app manifest, React Router, `lucide-react` icons, TanStack Query (when data arrives).
 - **Backend:** Supabase (free tier): Postgres, Auth (email + password), Realtime (live shopping list), Storage (dish photos), Row Level Security.
 - **Server functions:** Vercel serverless functions under `/api` (keeps the Anthropic API key secret, and avoids CORS when fetching recipe sites).
-- **AI:** Claude API (`claude-sonnet-5-5`) with tool use / structured output to return a recipe in our exact schema.
+- **AI:** Claude API (`claude-haiku-5-5`) with structured output to return a recipe in our exact schema.
 - **Hosting:** Vercel (free), same project as the API functions.
 
 ## Data model (Supabase)
@@ -59,6 +59,7 @@ A phone-first recipe app for our household (me + partner) to store dinner recipe
 
 - `POST /api/import-url` — fetch page server-side, extract schema.org `Recipe` JSON-LD (most recipe sites have it). Pass the extracted data (or page text if no JSON-LD) to Claude for normalization into our schema + Norwegian units. Download the recipe image into Supabase Storage.
 - `POST /api/parse` — input is pasted text or a photo (cookbook page / handwritten note). Claude returns the structured recipe.
+- Claude copies amounts and units as written; the app splits and converts them (`parseIngredient.ts`, `temperature.ts`), so the arithmetic is never left to the AI.
 - The AI splits each ingredient into name + note ("onions, sliced" → name "onions", note "sliced"), keeping the original language.
 - Both return a **draft** that opens in the normal recipe editor for review before saving — the AI never saves directly.
 - Requests require a valid Supabase session (so the endpoint isn't open to the world and burning API credits).
