@@ -62,6 +62,8 @@ A phone-first recipe app for our household (me + partner) to store dinner recipe
 - Claude copies amounts and units as written; the app splits and converts them (`parseIngredient.ts`, `temperature.ts`), so the arithmetic is never left to the AI.
 - The AI splits each ingredient into name + note ("onions, sliced" → name "onions", note "sliced"), keeping the original language.
 - Both return a **draft** that opens in the normal recipe editor for review before saving — the AI never saves directly.
+- Anything the import couldn't read is left empty and pointed out in the editor, never filled with a default (decided 2026-12-25). A recipe can't be saved without servings.
+- Next (decided 2026-12-25): Claude marks what it is unsure about; suggests tags from the existing ones; splits notes and parts in recipes from links; rewrites steps to be clearer and without ingredient amounts, which don't scale.
 - Requests require a valid Supabase session (so the endpoint isn't open to the world and burning API credits).
 
 ## Design — "Papir"

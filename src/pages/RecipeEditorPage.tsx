@@ -55,6 +55,9 @@ function growToFit(element: HTMLTextAreaElement | null) {
   element.style.height = `${element.scrollHeight}px`
 }
 
+// "2 x 400 g tomater" and the like, which the import leaves whole in the name.
+const hasUnreadAmount = (ingredient: IngredientDraft) => !ingredient.quantity.trim() && /[\d⅛¼½¾⅓⅔]/.test(ingredient.name)
+
 const isEnterInInput = (event: KeyboardEvent) =>
   event.key === 'Enter' && !event.nativeEvent.isComposing && event.target instanceof HTMLInputElement && event.target.type !== 'file'
 
@@ -92,7 +95,7 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
   const draft = recipe ? undefined : (location.state as { draft?: RecipeDraft } | null)?.draft
   const sourceUrl = recipe?.sourceUrl ?? draft?.sourceUrl ?? null
   const [title, setTitle] = useState(recipe?.title ?? draft?.title ?? '')
-  const [servings, setServings] = useState(recipe?.servings ?? draft?.servings ?? 4)
+  const [servings, setServings] = useState(recipe?.servings ?? draft?.servings ?? null)
   const [prep, setPrep] = useState((recipe ?? draft)?.prepMinutes?.toString() ?? '')
   const [cook, setCook] = useState((recipe ?? draft)?.cookMinutes?.toString() ?? '')
   const [tags, setTags] = useState<string[]>(recipe?.tags ?? [])
@@ -123,6 +126,7 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
   )
   const [photo, setPhoto] = useState<PhotoDraft>(recipe?.imagePath ? { kind: 'saved', path: recipe.imagePath } : null)
   const [readingPhoto, setReadingPhoto] = useState(Boolean(draft?.imageUrl))
+  const [photoFailed, setPhotoFailed] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [confirm, confirmDialog] = useConfirm()
@@ -161,7 +165,9 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
         if (!left) setPhoto((current) => current ?? { kind: 'new', photo: prepared })
       })
       // The photo is a bonus; the recipe can be saved without it.
-      .catch(() => {})
+      .catch(() => {
+        if (!left) setPhotoFailed(true)
+      })
       .finally(() => {
         clearTimeout(timeout)
         if (!left) setReadingPhoto(false)
@@ -177,6 +183,17 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
   // An imported draft counts as unsaved work from the start.
   const initialSnapshot = useRef(draft ? '' : snapshot)
   const dirty = snapshot !== initialSnapshot.current
+
+  const unreadAmounts = draft ? ingredients.filter((i) => !isHeading(i) && hasUnreadAmount(i)).length : 0
+  const problems = draft
+    ? [
+        servings === null && 'Fant ikke hvor mange mengdene gjelder for.',
+        draft.ingredients.length === 0 && 'Fant ingen ingredienser.',
+        unreadAmounts > 0 && `Klarte ikke å lese mengden for ${unreadAmounts} ${unreadAmounts === 1 ? 'ingrediens' : 'ingredienser'}.`,
+        draft.steps.length === 0 && 'Fant ingen fremgangsmåte.',
+        photoFailed && !photo && 'Fikk ikke hentet bildet.',
+      ].filter((problem) => problem !== false)
+    : []
 
   // Opened directly (e.g. after a reload) there is no history entry to go back to.
   function leave() {
@@ -234,6 +251,8 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
     if (busy) return
 
     if (!title.trim()) return fail('Oppskriften trenger en tittel.')
+
+    if (servings === null) return fail('Velg hvor mange personer mengdene gjelder for.')
 
     const prepMinutes = parseMinutes(prep)
     const cookMinutes = parseMinutes(cook)
@@ -319,6 +338,13 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
             Sjekk at mengdene stemmer. Cups, oz, lb og °F regnes om til norske mål.
             Ingredienser uten noe i Mengde blir ikke skalert.
           </p>
+        )}
+        {problems.length > 0 && (
+          <ul className="editor-problems">
+            {problems.map((problem) => (
+              <li key={problem}>{problem}</li>
+            ))}
+          </ul>
         )}
         {error && (
           <p className="error" role="alert">
@@ -452,6 +478,9 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
                           onRemove={() => setIngredients((prev) => prev.filter((i) => i.key !== ingredient.key))}
                         />
                       </div>
+                      {draft && hasUnreadAmount(ingredient) && (
+                        <p className="editor-row-problem">Mengden ble ikke lest. Flytt den til Mengde for at den skal skaleres.</p>
+                      )}
                     </div>
                   </li>
                 ),
