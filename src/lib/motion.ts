@@ -13,6 +13,12 @@ function layoutTop(el: HTMLElement) {
   return top
 }
 
+export function slideFrom(el: HTMLElement, offset: number) {
+  if (reducedMotion()) return
+  const animation = el.animate({ transform: [`translateY(${offset}px)`, 'none'] }, { duration: 320, easing: EASE_OUT })
+  animation.id = 'flip'
+}
+
 // Slides each [data-flip-id] element from where it was on the previous render to where it is now.
 export function useFlip(container: RefObject<HTMLElement | null>, enabled: boolean) {
   const positions = useRef(new Map<string, number>())
@@ -38,15 +44,11 @@ export function useFlip(container: RefObject<HTMLElement | null>, enabled: boole
       // Unmoved: leave any running slide alone, e.g. when the realtime echo of a toggle re-renders mid-slide.
       if (Math.abs(before - top) < 1) continue
 
-      // Moved mid-slide: start from where it is drawn now instead of snapping back to its old spot.
+      // Moved mid-slide or by dragging: start from where it is drawn now instead of snapping back to its old spot.
       const running = el.getAnimations().filter((a) => a.id === 'flip')
-      const drawnOffset = running.length ? el.getBoundingClientRect().top + window.scrollY - top : 0
+      const drawnOffset = running.length || el.style.transform ? el.getBoundingClientRect().top + window.scrollY - top : 0
       running.forEach((a) => a.cancel())
-      const animation = el.animate(
-        { transform: [`translateY(${before - top + drawnOffset}px)`, 'none'] },
-        { duration: 320, easing: EASE_OUT },
-      )
-      animation.id = 'flip'
+      slideFrom(el, before - top + drawnOffset)
     }
 
     positions.current = next

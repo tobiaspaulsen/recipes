@@ -1091,6 +1091,47 @@ textarea.editor-input {
   padding: 0;
   list-style: none;
 }
+.editor-ingredients li {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  align-items: start;
+  column-gap: 4px;
+  margin-left: -12px;
+}
+.editor-ingredients [data-dragged],
+.editor-steps [data-dragged] {
+  position: relative;
+  z-index: 1;
+  border-radius: 4px;
+  background: var(--field);
+  box-shadow: 0 0 0 6px var(--field);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .editor-ingredients[data-sorting] li:not([data-dragged]),
+  .editor-steps[data-sorting] li:not([data-dragged]) {
+    transition: transform 200ms cubic-bezier(0.2, 0, 0, 1);
+  }
+}
+.drag-handle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: grab;
+  /* Otherwise the page scrolls instead of the row being dragged. */
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.drag-handle:active {
+  color: var(--accent);
+  cursor: grabbing;
+}
 .editor-ingredient-main {
   display: grid;
   grid-template-columns: 72px 68px minmax(0, 1fr);
@@ -1107,16 +1148,10 @@ textarea.editor-input {
   font-size: 15px;
 }
 .editor-columns .editor-heading {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  gap: 8px;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
 }
 .editor-columns .editor-heading:not(:first-child) {
   margin-top: 28px;
-}
-.editor-steps .editor-heading .editor-row-actions {
-  grid-column: auto;
 }
 .editor-heading .editor-input {
   font-size: 16px;
@@ -1128,36 +1163,26 @@ textarea.editor-input {
 }
 .editor-steps li {
   display: grid;
-  grid-template-columns: 28px minmax(0, 1fr);
+  grid-template-columns: 36px 24px minmax(0, 1fr) auto;
   align-items: start;
-  column-gap: 8px;
-}
-.editor-steps .editor-row-actions {
-  grid-column: 2;
-  justify-self: end;
+  column-gap: 4px;
+  margin-left: -12px;
 }
 .editor-steps .step-number {
   padding-top: 10px;
 }
-.editor-row-actions {
-  display: flex;
-  margin-right: -10px;
-}
-.editor-row-actions button {
+.remove-row {
   display: flex;
   align-items: center;
   justify-content: center;
   width: 44px;
   height: 44px;
+  margin-right: -10px;
   padding: 0;
   border: 0;
   background: transparent;
   color: var(--muted);
   cursor: pointer;
-}
-.editor-row-actions button:disabled {
-  opacity: 0.3;
-  cursor: default;
 }
 .editor-add {
   display: flex;
@@ -1222,16 +1247,10 @@ textarea.editor-input {
     gap: 12px;
   }
   /* One line per ingredient where it fits, two where the names would be cut off. */
-  .editor-ingredients li {
+  .editor-ingredient-fields {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
     column-gap: 8px;
-  }
-  .editor-steps li {
-    grid-template-columns: 28px minmax(0, 1fr) auto;
-  }
-  .editor-steps .editor-row-actions {
-    grid-column: 3;
   }
 }
 
@@ -1677,7 +1696,7 @@ button:disabled {
   .dinner-add:not(:disabled):hover,
   .dinner-skip:hover,
   .delete-button:hover,
-  .editor-row-actions button:not(:disabled):hover,
+  .remove-row:hover,
   .search button:hover {
     background-image: linear-gradient(var(--tint), var(--tint));
   }
@@ -1707,7 +1726,7 @@ button:disabled {
 .dinner-skip:active,
 .delete-button:active,
 .add-bar button:not(:disabled):active,
-.editor-row-actions button:not(:disabled):active,
+.remove-row:active,
 .search button:active {
   background-image: linear-gradient(var(--pressed), var(--pressed));
 }
