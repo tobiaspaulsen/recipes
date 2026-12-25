@@ -2,14 +2,14 @@
 :root {
   --bg: #f5efe6;
   --field: #fffbf4;
-  --tile: #dfc4cc;
+  --tile: #d6bfc8;
   --ink: #2c1a22;
   --muted: #6b565c;
   --line: #dccfc4;
   --ring: #8b7378;
   /* Aubergine as text and icons; --fill is aubergine behind --on-fill. */
-  --accent: #5f2442;
-  --fill: #5f2442;
+  --accent: #6b2e4a;
+  --fill: #6b2e4a;
   --on-fill: #fff6ec;
 
   --font-serif: 'Vollkorn', Georgia, serif;
@@ -31,11 +31,11 @@
     --field: #302527;
     --tile: #4a2c3b;
     --ink: #f3e8dc;
-    --muted: #bba6a5;
+    --muted: #aca0a1;
     --line: #43363a;
     --ring: #96808a;
-    --accent: #e2a9c2;
-    --fill: #8c3f65;
+    --accent: #c598a9;
+    --fill: #7a3654;
   }
 }
 
@@ -160,9 +160,14 @@ body {
 .field input:focus {
   border-bottom: 2px solid var(--accent);
 }
+.field input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
 .error {
-  color: var(--accent);
+  color: var(--ink);
   font-size: 14px;
+  font-weight: 500;
 }
 .recipe-error {
   margin-top: 40px;
@@ -217,6 +222,13 @@ body {
   font-size: 14px;
   text-decoration: none;
   cursor: pointer;
+}
+/* Beside grey text, colour alone doesn't show that these are links. */
+.suggest-row .text-button,
+.done-header .text-button,
+.editor-photo-actions .text-button {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .dock {
@@ -898,7 +910,7 @@ body {
   font-family: var(--font-serif);
   font-size: 20px;
   line-height: 1.2;
-  color: var(--accent);
+  color: var(--muted);
 }
 
 .surface {
@@ -1035,7 +1047,7 @@ body {
   min-height: 44px;
   padding: 0;
   border: 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--ring);
   border-radius: 0;
   background: transparent;
   color: var(--ink);
@@ -1045,6 +1057,7 @@ body {
 }
 .editor-input:focus {
   border-bottom-color: var(--accent);
+  box-shadow: 0 1px var(--accent);
 }
 .editor-input::placeholder {
   color: var(--muted);
@@ -1144,11 +1157,16 @@ textarea.editor-input {
   padding: 0;
   border: 1px solid var(--line);
   border-radius: 20px;
-  background: var(--bg);
+  background: var(--field);
   color: var(--ink);
 }
 .confirm::backdrop {
   background: rgba(20, 14, 10, 0.45);
+}
+@media (prefers-color-scheme: dark) {
+  .confirm::backdrop {
+    background: rgba(20, 14, 10, 0.6);
+  }
 }
 .confirm-body {
   padding: 24px 20px 20px;
@@ -1417,7 +1435,7 @@ textarea.editor-input {
 .dinner-label {
   display: block;
   margin-bottom: 2px;
-  color: var(--accent);
+  color: var(--muted);
   font-size: 13px;
   font-weight: 500;
 }
@@ -1485,7 +1503,7 @@ textarea.editor-input {
   padding: 0 13px;
 }
 .tag-filter button {
-  color: var(--accent);
+  color: var(--muted);
   font-size: 16px;
   font-weight: 500;
 }

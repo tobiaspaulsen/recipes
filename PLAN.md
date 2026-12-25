@@ -75,13 +75,13 @@ Warm paper, serif headings, hairline rows and one accent, aubergine. Everything 
 |---|---|---|
 | `bg` | `#F5EFE6` | `#221A1B` |
 | `field` (inputs, raised controls) | `#FFFBF4` | `#302527` |
-| `tile` (recipe without a photo) | `#DFC4CC` | `#4A2C3B` |
+| `tile` (recipe without a photo) | `#D6BFC8` | `#4A2C3B` |
 | `ink` | `#2C1A22` | `#F3E8DC` |
-| `muted` | `#6B565C` | `#BBA6A5` |
+| `muted` | `#6B565C` | `#ACA0A1` |
 | `line` (hairlines) | `#DCCFC4` | `#43363A` |
 | `ring` (unchecked box, control borders) | `#8B7378` | `#96808A` |
-| `accent` (aubergine text and icons) | `#5F2442` | `#E2A9C2` |
-| `fill` (aubergine behind text) | `#5F2442` | `#8C3F65` |
+| `accent` (aubergine text and icons) | `#6B2E4A` | `#C598A9` |
+| `fill` (aubergine behind text) | `#6B2E4A` | `#7A3654` |
 | `on-fill` | `#FFF6EC` | `#FFF6EC` |
 
 **Type:** Vollkorn for headings and recipe steps; Schibsted Grotesk for UI and body, and for steps in cooking mode; tabular figures for amounts.
