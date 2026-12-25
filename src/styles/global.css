@@ -1718,6 +1718,11 @@ textarea.editor-input {
   padding: 0;
   overflow: visible;
 }
+.tag-status {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
 .tag-new span {
   display: flex;
   align-items: center;

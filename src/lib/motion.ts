@@ -28,11 +28,13 @@ export function useFlip(container: RefObject<HTMLElement | null>, enabled: boole
     if (!root) return
     const animate = enabled && !reducedMotion()
     const next = new Map<string, number>()
+    // Positions are kept within the container, so content that grows above it doesn't make the rows slide.
+    const rootTop = layoutTop(root)
 
     for (const el of root.querySelectorAll<HTMLElement>('[data-flip-id]')) {
       const id = el.dataset.flipId!
       const top = layoutTop(el)
-      next.set(id, top)
+      next.set(id, top - rootTop)
       if (!animate) continue
 
       const before = positions.current.get(id)
@@ -42,13 +44,14 @@ export function useFlip(container: RefObject<HTMLElement | null>, enabled: boole
       }
 
       // Unmoved: leave any running slide alone, e.g. when the realtime echo of a toggle re-renders mid-slide.
-      if (Math.abs(before - top) < 1) continue
+      const moved = before + rootTop - top
+      if (Math.abs(moved) < 1) continue
 
       // Moved mid-slide or by dragging: start from where it is drawn now instead of snapping back to its old spot.
       const running = el.getAnimations().filter((a) => a.id === 'flip')
       const drawnOffset = running.length || el.style.transform ? el.getBoundingClientRect().top + window.scrollY - top : 0
       running.forEach((a) => a.cancel())
-      slideFrom(el, before - top + drawnOffset)
+      slideFrom(el, moved + drawnOffset)
     }
 
     positions.current = next
