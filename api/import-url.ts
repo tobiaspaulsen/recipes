@@ -17,6 +17,8 @@ export type RecipeDraft = {
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json }
 type JsonObject = { [key: string]: Json }
 
+// Sites that turn away anything but a real browser answer with one of these.
+const BLOCKED = new Set([401, 403, 429])
 const MAX_BYTES = 5_000_000
 const MIN_PAGE_CHARACTERS = 200
 const MAX_PAGE_CHARACTERS = 100_000
@@ -31,6 +33,7 @@ export async function POST(request: Request) {
   let html: string
   try {
     const page = await fetchPublic(pageUrl, 'text/html,application/xhtml+xml')
+    if (BLOCKED.has(page.status)) return fail(502, 'Siden slipper oss ikke inn. Kopier oppskriften og lim inn teksten i stedet.')
     if (!page.ok) return fail(502, `Siden svarte med feil (${page.status}).`)
     html = decodePage(await readUpTo(page, MAX_BYTES), page.headers.get('content-type'))
   } catch {
