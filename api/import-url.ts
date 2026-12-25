@@ -8,6 +8,8 @@ export type RecipeDraft = {
   cookMinutes: number | null
   ingredients: string[]
   steps: string[]
+  // The part each step belongs to, in the same order as steps.
+  stepSections: (string | null)[]
   imageUrl: string | null
   sourceUrl: string
 }
@@ -128,6 +130,7 @@ function toDraft(recipe: JsonObject, sourceUrl: string): RecipeDraft | null {
   if (!title) return null
   const prepMinutes = minutes(recipe.prepTime)
   const cookMinutes = minutes(recipe.cookTime)
+  const method = steps(recipe.recipeInstructions)
   return {
     title,
     servings: servings(recipe.recipeYield),
@@ -135,7 +138,8 @@ function toDraft(recipe: JsonObject, sourceUrl: string): RecipeDraft | null {
     // Some sites only give a total time.
     cookMinutes: prepMinutes === null && cookMinutes === null ? minutes(recipe.totalTime) : cookMinutes,
     ingredients: list(recipe.recipeIngredient).map(text).filter(Boolean),
-    steps: steps(recipe.recipeInstructions),
+    steps: method.map((step) => step.text),
+    stepSections: sectionsOf(method),
     imageUrl: imageUrl(recipe.image, sourceUrl),
     sourceUrl,
   }
@@ -167,17 +171,29 @@ function decodeEntities(value: string) {
   })
 }
 
+type Step = { text: string; section: string | null }
+
+const hasType = (item: JsonObject, type: string) => list(item['@type']).includes(type)
+
 // recipeInstructions is a string, a list of strings, HowToSteps, or HowToSections holding HowToSteps.
-function steps(value: Json | undefined): string[] {
-  return list(value).flatMap((item): string[] => {
+function steps(value: Json | undefined, section: string | null = null): Step[] {
+  return list(value).flatMap((item): Step[] => {
     if (typeof item === 'string') {
-      return item.split(/\n|<br\s*\/?>|<\/(?:li|p|div)>/i).map(text).filter(Boolean)
+      const lines = item.split(/\n|<br\s*\/?>|<\/(?:li|p|div)>/i).map(text)
+      return lines.filter(Boolean).map((line) => ({ text: line, section }))
     }
     if (!item || typeof item !== 'object' || Array.isArray(item)) return []
-    if (item.itemListElement) return steps(item.itemListElement)
-    return [text(item.text ?? item.name)].filter(Boolean)
+    if (item.itemListElement) {
+      return steps(item.itemListElement, hasType(item, 'HowToSection') ? text(item.name) || null : section)
+    }
+    const line = text(item.text ?? item.name)
+    return line ? [{ text: line, section }] : []
   })
 }
+
+// One name for the whole method, such as "Instructions", says nothing.
+const sectionsOf = (all: Step[]) =>
+  new Set(all.map((step) => step.section)).size > 1 ? all.map((step) => step.section) : all.map(() => null)
 
 // image is a URL, an ImageObject, or a list of either.
 function imageUrl(value: Json | undefined, pageUrl: string) {

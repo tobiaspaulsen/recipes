@@ -908,8 +908,12 @@ body {
   line-height: 1.45;
   text-wrap: pretty;
 }
-.section-title + .steps {
+.section-title + .steps,
+.part-title + .steps {
   margin-top: 16px;
+}
+.steps + .part-title {
+  margin-top: 32px;
 }
 .servings-note {
   margin: 0 0 8px;
@@ -1102,14 +1106,17 @@ textarea.editor-input {
 .editor-ingredient-extra .editor-input {
   font-size: 15px;
 }
-.editor-ingredients .editor-heading {
+.editor-columns .editor-heading {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: end;
   gap: 8px;
 }
-.editor-ingredients .editor-heading:not(:first-child) {
+.editor-columns .editor-heading:not(:first-child) {
   margin-top: 28px;
+}
+.editor-steps .editor-heading .editor-row-actions {
+  grid-column: auto;
 }
 .editor-heading .editor-input {
   font-size: 16px;
@@ -1325,7 +1332,7 @@ textarea.editor-input {
   font-size: 14px;
 }
 
-.ingredient-section {
+.part-title {
   margin: 24px 0 0;
   font-size: 13px;
   font-weight: 500;

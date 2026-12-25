@@ -26,7 +26,15 @@ const recipeFormat = jsonSchemaOutputFormat({
         additionalProperties: false,
       },
     },
-    steps: { type: 'array', items: { type: 'string' } },
+    steps: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: { text: { type: 'string' }, section: nullable('string') },
+        required: ['text', 'section'],
+        additionalProperties: false,
+      },
+    },
   },
   required: ['title', 'servings', 'prepMinutes', 'cookMinutes', 'ingredients', 'steps'],
   additionalProperties: false,
@@ -44,7 +52,9 @@ Keep the original language. Don't translate, and don't add anything the text doe
   - line: the amount first, then the unit, then the name: "3 dl hvetemel", "1/2 tsp salt", "2 løk". Copy the amount and unit exactly as written, without converting them, and keep ranges: "2-3 ss smør". If a second measure is given, keep it in parentheses after the unit: "2 cups (240 g) flour". Leave out words like "ca." and "about". If there is no amount, write only the name.
   - note: preparation and other remarks, such as "finhakket", "at room temperature" or "valgfritt".
   - section: the sub-heading the ingredient is listed under, such as "Saus", or null.
-- steps: the method, one entry per step, without numbering. Keep the wording. Split long paragraphs where a new action starts.
+- steps: the method, one entry per step, in the original order.
+  - text: the step without numbering. Keep the wording. Split long paragraphs where a new action starts.
+  - section: the sub-heading the step is listed under, such as "Lag sausen", or null. The heading of the whole method, such as "Fremgangsmåte" or "Instructions", is not a section.
 
 If the text doesn't contain a recipe, return an empty title and empty lists.`
 
@@ -59,7 +69,9 @@ export async function readRecipe(text: string) {
   if (message.stop_reason !== 'end_turn' || !message.parsed_output) {
     throw new Error(`No usable recipe: ${message.stop_reason}`)
   }
-  return message.parsed_output
+  const { steps, ...recipe } = message.parsed_output
+  // The names are sent beside the steps, so an app that is still open on an older version can read the answer.
+  return { ...recipe, steps: steps.map((step) => step.text), stepSections: steps.map((step) => step.section) }
 }
 
 export async function POST(request: Request) {
