@@ -57,8 +57,7 @@ export function NewRecipePage() {
 
       <h1 className="page-title">Ny oppskrift</h1>
       <p className="new-recipe-intro">
-        Lim inn en lenke eller tekst, eller bruk opptil tre bilder av en kokebok eller en lapp. Du kan endre alt før du
-        lagrer.
+        Lim inn en lenke eller tekst, eller bruk opptil tre bilder av en oppskrift. Du kan endre alt før du lagrer.
       </p>
 
       <form className="add-bar surface" onSubmit={(event) => submit(event, 'link', (signal) => importFromUrl(url.trim(), signal))} noValidate>
