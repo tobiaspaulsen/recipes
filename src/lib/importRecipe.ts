@@ -126,4 +126,12 @@ export async function importImage(url: string, signal: AbortSignal) {
   return (await post('/api/import-image', { url }, signal)).blob()
 }
 
+export async function suggestTags(draft: RecipeDraft, tags: string[], signal: AbortSignal): Promise<string[]> {
+  const { title, prepMinutes, cookMinutes } = draft
+  const minutes = prepMinutes === null && cookMinutes === null ? null : (prepMinutes ?? 0) + (cookMinutes ?? 0)
+  const ingredients = draft.ingredients.map((ingredient) => ingredient.name)
+  const response = await post('/api/suggest-tags', { title, minutes, ingredients, tags }, signal)
+  return (await response.json()).tags
+}
+
 export const siteName = (url: string) => new URL(url).hostname.replace(/^www\./, '')

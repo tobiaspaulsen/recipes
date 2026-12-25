@@ -410,7 +410,7 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
               </div>
             </div>
 
-            <TagPicker value={tags} onChange={setTags} />
+            <TagPicker value={tags} onChange={setTags} imported={draft} />
           </div>
 
           <div className="editor-content">

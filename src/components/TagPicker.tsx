@@ -1,24 +1,44 @@
 import { Plus } from 'lucide-react'
-import { useState, type KeyboardEvent } from 'react'
+import { useEffect, useState, type KeyboardEvent } from 'react'
+import { suggestTags, type RecipeDraft } from '../lib/importRecipe'
 import { tagsByUse, useRecipes } from '../lib/useRecipes'
 
 type Props = {
   value: string[]
   onChange: (tags: string[]) => void
+  // An imported recipe to suggest tags for.
+  imported?: RecipeDraft
 }
+
+type Suggestions = 'loading' | 'failed' | string[]
 
 // "Middag rask", "middag-rask" and "middagrask" count as the same tag.
 const normalize = (tag: string) => tag.toLocaleLowerCase('nb').replace(/[\s_-]+/g, '')
 
-export function TagPicker({ value, onChange }: Props) {
-  const { recipes } = useRecipes()
+export function TagPicker({ value, onChange, imported }: Props) {
+  const { recipes, error } = useRecipes()
   const [draft, setDraft] = useState('')
   const existing = recipes ? tagsByUse(recipes) : []
+  const [suggestions, setSuggestions] = useState<Suggestions>('loading')
+  const canSuggest = imported !== undefined && existing.length > 0
+
+  useEffect(() => {
+    if (!imported || !canSuggest) return
+    const controller = new AbortController()
+    suggestTags(imported, existing, controller.signal)
+      .then(setSuggestions)
+      .catch(() => {
+        if (!controller.signal.aborted) setSuggestions('failed')
+      })
+    return () => controller.abort()
+  }, [imported, canSuggest])
+
+  const suggested = Array.isArray(suggestions) ? suggestions : []
   const options = [...existing, ...value.filter((tag) => !existing.includes(tag))]
 
   const query = normalize(draft)
   const exact = query ? options.find((tag) => normalize(tag) === query) : undefined
-  const visible = options.filter((tag) => value.includes(tag) || normalize(tag).includes(query))
+  const visible = options.filter((tag) => !suggested.includes(tag)).filter((tag) => value.includes(tag) || normalize(tag).includes(query))
 
   function toggle(tag: string) {
     onChange(value.includes(tag) ? value.filter((t) => t !== tag) : [...value, tag])
@@ -42,6 +62,12 @@ export function TagPicker({ value, onChange }: Props) {
     addDraft()
   }
 
+  const chip = (tag: string) => (
+    <button key={tag} type="button" aria-pressed={value.includes(tag)} onClick={() => toggle(tag)}>
+      <span>{tag}</span>
+    </button>
+  )
+
   return (
     <div className="field">
       <label htmlFor="tags">Tagger</label>
@@ -54,12 +80,28 @@ export function TagPicker({ value, onChange }: Props) {
         autoComplete="off"
         enterKeyHint="done"
       />
+      {error && <p className="tag-status">{recipes ? 'Taggene kan være utdaterte.' : 'Fikk ikke hentet taggene dine.'}</p>}
+      {canSuggest && (
+        <p className="tag-status">
+          {suggestions === 'loading'
+            ? 'Claude ser etter tagger som passer…'
+            : suggestions === 'failed'
+              ? 'Fikk ikke hentet forslag til tagger. Velg selv under.'
+              : suggested.length > 0
+                ? 'Claude foreslår, trykk for å legge til:'
+                : 'Claude fant ingen av taggene dine som passer.'}
+        </p>
+      )}
+      {suggested.length > 0 && (
+        <>
+          <div className="tag-chips tag-picker" role="group" aria-label="Foreslåtte tagger">
+            {suggested.map(chip)}
+          </div>
+          {visible.length > 0 && <p className="tag-status">Andre tagger:</p>}
+        </>
+      )}
       <div className="tag-chips tag-picker" role="group" aria-label="Velg tagger">
-        {visible.map((tag) => (
-          <button key={tag} type="button" aria-pressed={value.includes(tag)} onClick={() => toggle(tag)}>
-            <span>{tag}</span>
-          </button>
-        ))}
+        {visible.map(chip)}
         {query && !exact && (
           <button type="button" className="tag-new" onClick={addDraft}>
             <span>
