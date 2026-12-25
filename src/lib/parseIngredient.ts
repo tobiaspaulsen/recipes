@@ -125,8 +125,9 @@ export function parseIngredient(line: string): ParsedIngredient {
   const name = others.name.replace(/^of\s+/i, '')
   if (!/^(\p{L}|\([^\d)]*\)\s*\p{L})/u.test(name) || JOINING.test(name)) return whole
 
-  // A metric amount given by the site beats our own conversion.
-  const metric = IMPERIAL.has(unit) ? others.measures.filter((m) => METRIC.has(unitOf(m) ?? '')) : []
+  // A metric amount given by the site beats our own conversion, and is handier than many spoons.
+  const preferMetric = IMPERIAL.has(unit) || (unit === 'ss' && main.quantity > 3)
+  const metric = preferMetric ? others.measures.filter((m) => METRIC.has(unitOf(m) ?? '')) : []
   for (const measure of [...metric, main]) {
     const converted = toAppUnit(measure)
     if (converted) return { ...converted, name }
