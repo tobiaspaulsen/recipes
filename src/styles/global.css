@@ -536,6 +536,9 @@ body {
   list-style: none;
 }
 @media (min-width: 640px) {
+  .page:has(.recipes-header) {
+    max-width: 1168px;
+  }
   .recipe-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -949,8 +952,8 @@ body {
     bottom: auto;
     gap: 32px;
     height: 64px;
-    /* Lines up with the content column. */
-    padding: 0 max(24px, calc(50% - 296px));
+    /* Lines up with the wide pages. */
+    padding: 0 max(24px, calc(50% - 560px));
     border-top: 0;
     border-bottom: 1px solid var(--line);
   }
@@ -968,11 +971,6 @@ body {
   }
   .tabbar svg {
     display: none;
-  }
-}
-@media (min-width: 1024px) {
-  .tabbar {
-    padding: 0 max(24px, calc(50% - 560px));
   }
 }
 @media (hover: hover) {
