@@ -20,7 +20,7 @@ A phone-first recipe app for our household (me + partner) to store dinner recipe
 
 ## Stack
 
-- **Frontend:** React + Vite + TypeScript, static web app manifest, React Router, `lucide-react` icons, TanStack Query (when data arrives).
+- **Frontend:** React + Vite + TypeScript, static web app manifest, React Router, `lucide-react` icons.
 - **Backend:** Supabase (free tier): Postgres, Auth (email + password), Realtime (live shopping list), Storage (dish photos), Row Level Security.
 - **Server functions:** Vercel serverless functions under `/api` (keeps the Anthropic API key secret, and avoids CORS when fetching recipe sites).
 - **AI:** Claude API (`claude-haiku-5-5`) with structured output to return a recipe in our exact schema.
@@ -37,7 +37,7 @@ A phone-first recipe app for our household (me + partner) to store dinner recipe
 
 ## Core logic
 
-### Units (`src/lib/units.ts`)
+### Units (`src/lib/parseIngredient.ts`, `src/lib/temperature.ts`)
 - Canonical Norwegian units: `g`, `kg`, `ml`, `dl`, `l`, `ss`, `ts`, `krm`, `stk`, `fedd`, `boks`, `pakke`, `klype`, `neve`.
 - Conversion table from imperial/US units used at import time (1 cup = 2.4 dl, 1 oz = 28 g, 1 lb = 454 g, 1 tbsp = 1 ss, 1 tsp = 1 ts, °F → °C in step text).
 - Volume stays volume (cup flour → dl, not grams) — no per-ingredient density table.
@@ -128,9 +128,11 @@ Phone-first, but the same app works in a desktop browser (and can be installed a
 - The shopping list is kept in `localStorage` so it's readable offline (e.g. bad reception in the store).
 - Shopping-list edits are queued in `localStorage` and sent in order when back online; the list shows the server copy with queued edits on top. Last write wins (conflicts are rare with two users).
 - Offline with an expired login token, the app stays open on the stored login instead of showing the login form.
-- Recipes get the same treatment once they live in Supabase.
+- Recipes need a connection; they are not stored on the device (decided 2026-12-25).
 
 ## Build phases
+
+**Status (2026-12-25):** phases 1-5 are done. Only phase 6 is left.
 
 **Priority (decided 2026-11-09): a fully working shopping list first, recipe integration later.** The recipe screens stay as they are (example data, scaling) until the list app is complete and shared between phones. The phases below are the original order; the list work now comes first.
 
@@ -143,13 +145,6 @@ Phone-first, but the same app works in a desktop browser (and can be installed a
    - Enter what you have as chips ("kylling", "brokkoli", "feta"); recipes are ranked by how many of them they use and how few other ingredients are missing ("Mangler 2: fløte, parmesan").
    - Pantry basics (salt, pepper, olje, smør, ...) never count as missing.
    - Matching runs on the phone over the ingredient names already loaded for search. Needs a short list of irregular forms (gulrot/gulrøtter, mandel/mandler) and whole-word or word-start matching for short words, so "løk" doesn't count hvitløk and "egg" doesn't count eggenudler.
-
-## Verification
-
-- Unit tests (Vitest) for `units.ts` and `scale.ts` — the parts most likely to have subtle bugs (rounding, fractions, unit promotion).
-- Import tested against a handful of real sites (Norwegian: matprat.no, tine.no; English: e.g. BBC Good Food, NYT Cooking) and a photo of a cookbook page.
-- Manual end-to-end on two iPhones: install to home screen, log in as two users, add recipe → scale → add to list on phone A, see it appear on phone B, tick off offline and confirm sync on reconnect.
-- Cooking mode: confirm screen stays on in installed PWA on iOS.
 
 ## Secrets
 
