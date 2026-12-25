@@ -1,3 +1,4 @@
+import { MAX_SERVINGS } from '../components/ServingsStepper'
 import { parseIngredient } from './parseIngredient'
 import { resized } from './photos'
 import { supabase } from './supabase'
@@ -65,6 +66,7 @@ export async function importFromUrl(url: string, signal: AbortSignal): Promise<R
   if (result.readByClaude) return { ...toDraft(result), imageUrl: result.imageUrl, sourceUrl: result.sourceUrl }
   return {
     ...result,
+    servings: usableServings(result.servings),
     readByClaude: false,
     ingredients: result.ingredients.map((line) => ({ ...parseIngredient(line), note: '', section: null })),
     steps: draftSteps(result),
@@ -95,7 +97,7 @@ export async function importFromPhotos(files: File[], signal: AbortSignal): Prom
 function toDraft(result: ParseResult): RecipeDraft {
   return {
     ...result,
-    servings: result.servings && Math.min(50, Math.max(1, result.servings)),
+    servings: usableServings(result.servings),
     ingredients: result.ingredients.map(({ line, note, section }) => ({
       ...parseIngredient(line),
       note: note ?? '',
@@ -107,6 +109,10 @@ function toDraft(result: ParseResult): RecipeDraft {
     readByClaude: true,
   }
 }
+
+// Left empty rather than cut to the limit, which would scale every amount wrong.
+const usableServings = (servings: number | null) =>
+  servings !== null && servings >= 1 && servings <= MAX_SERVINGS ? servings : null
 
 const draftSteps = ({ steps, stepSections }: ResultBasics): DraftStep[] =>
   steps.map((text, index) => ({ text: fahrenheitToCelsius(text), section: stepSections?.[index]?.trim() || null }))

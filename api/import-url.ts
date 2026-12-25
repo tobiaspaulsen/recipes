@@ -210,7 +210,7 @@ function imageUrl(value: Json | undefined, pageUrl: string) {
 function servings(value: Json | undefined) {
   for (const item of list(value)) {
     const match = text(item).match(/\d+/)
-    if (match) return Math.min(50, Math.max(1, Number(match[0])))
+    if (match) return Number(match[0])
   }
   return null
 }
