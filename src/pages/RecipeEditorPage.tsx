@@ -5,6 +5,7 @@ import { useConfirm } from '../components/ConfirmDialog'
 import { TagPicker } from '../components/TagPicker'
 import { siteName, type RecipeDraft } from '../lib/importRecipe'
 import { useFlip } from '../lib/motion'
+import { parseIngredient } from '../lib/parseIngredient'
 import { photoUrl, preparePhoto, removePhoto, uploadPhoto, type PreparedPhoto } from '../lib/photos'
 import { parseQuantity, UNITS } from '../lib/scale'
 import { createRecipe, deleteRecipe, updateRecipe, useRecipe, type Recipe } from '../lib/useRecipes'
@@ -22,11 +23,9 @@ type IngredientDraft = {
 type StepDraft = { key: string; id?: string; text: string }
 type PhotoDraft = { kind: 'saved'; path: string } | { kind: 'new'; photo: PreparedPhoto } | null
 
-const newIngredient = (name = ''): IngredientDraft => ({
+const newIngredient = (parsed = { quantity: '', unit: '', name: '' }): IngredientDraft => ({
   key: crypto.randomUUID(),
-  quantity: '',
-  unit: '',
-  name,
+  ...parsed,
   note: '',
   section: null,
 })
@@ -100,7 +99,7 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
           section: i.section,
         }))
       : draft?.ingredients.length
-        ? draft.ingredients.map((line) => newIngredient(line))
+        ? draft.ingredients.map((line) => newIngredient(parseIngredient(line)))
         : [newIngredient(), newIngredient(), newIngredient()],
   )
   const [steps, setSteps] = useState<StepDraft[]>(() =>
@@ -245,8 +244,8 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
         <h1 className="page-title">{recipe ? 'Endre oppskrift' : 'Ny oppskrift'}</h1>
         {draft && (
           <p className="editor-hint">
-            Hentet fra {siteName(draft.sourceUrl)}. Mengdene står foreløpig i ingrediensnavnet og blir ikke skalert før
-            du flytter dem til Mengde og Enhet.
+            Hentet fra {siteName(draft.sourceUrl)}. Sjekk at mengdene stemmer. Ingredienser uten noe i Mengde blir ikke
+            skalert.
           </p>
         )}
         {error && (
