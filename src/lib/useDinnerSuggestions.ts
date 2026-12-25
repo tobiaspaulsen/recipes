@@ -112,6 +112,16 @@ export function useDinnerSuggestions() {
     await refresh()
   }
 
+  const restore = async ({ recipeId, suggestedBy, createdAt }: DinnerSuggestion) => {
+    setError(null)
+    const { error } = await table().upsert(
+      { recipe_id: recipeId, suggested_by: suggestedBy, created_at: createdAt },
+      { onConflict: 'recipe_id', ignoreDuplicates: true },
+    )
+    if (error) setError('Kunne ikke hente tilbake forslaget.')
+    await refresh()
+  }
+
   const withdraw = async (recipeId: string) => {
     setError(null)
     setSuggestions((prev) => prev && prev.filter((suggestion) => suggestion.recipeId !== recipeId))
@@ -120,5 +130,5 @@ export function useDinnerSuggestions() {
     refresh()
   }
 
-  return { suggestions, userId, error, suggest, withdraw }
+  return { suggestions, userId, error, suggest, restore, withdraw }
 }

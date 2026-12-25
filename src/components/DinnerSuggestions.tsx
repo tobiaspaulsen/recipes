@@ -13,7 +13,7 @@ type Props = {
 }
 
 export function DinnerSuggestions({ onAdd, onDismissed }: Props) {
-  const { suggestions, userId, suggest, withdraw } = useDinnerSuggestions()
+  const { suggestions, userId, restore, withdraw } = useDinnerSuggestions()
   if (!suggestions) return null
 
   return suggestions.map((suggestion) => (
@@ -24,7 +24,7 @@ export function DinnerSuggestions({ onAdd, onDismissed }: Props) {
       own={suggestion.suggestedBy === userId}
       onDismiss={() => {
         withdraw(suggestion.recipeId)
-        onDismissed(suggestion.recipe.title, () => suggest(suggestion.recipeId))
+        onDismissed(suggestion.recipe.title, () => restore(suggestion))
       }}
       onAdd={(names) => {
         onAdd(names, suggestion.recipeId)
