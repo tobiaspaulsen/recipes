@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { importFromPhotos, importFromText, importFromUrl, type RecipeDraft } from '../lib/importRecipe'
 
-type Source = 'link' | 'text' | 'photo'
+type Source = 'link' | 'text' | 'photo' | 'photos'
 type Load = (signal: AbortSignal) => Promise<RecipeDraft>
 
 export function NewRecipePage() {
@@ -57,7 +57,8 @@ export function NewRecipePage() {
 
       <h1 className="page-title">Ny oppskrift</h1>
       <p className="new-recipe-intro">
-        Lim inn en lenke eller tekst, eller ta bilde av en kokebok eller en lapp. Du kan endre alt før du lagrer.
+        Lim inn en lenke eller tekst, eller bruk opptil tre bilder av en kokebok eller en lapp. Du kan endre alt før du
+        lagrer.
       </p>
 
       <form className="add-bar surface" onSubmit={(event) => submit(event, 'link', (signal) => importFromUrl(url.trim(), signal))} noValidate>
@@ -106,12 +107,12 @@ export function NewRecipePage() {
             const files = [...(event.target.files ?? [])]
             // Lets the same photo be picked again after an error.
             event.target.value = ''
-            if (files.length) openDraft('photo', (signal) => importFromPhotos(files, signal))
+            if (files.length) openDraft(files.length > 1 ? 'photos' : 'photo', (signal) => importFromPhotos(files, signal))
           }}
         />
         <button type="button" className="button-secondary" disabled={busy !== null} onClick={() => photoInput.current?.click()}>
           <Camera size={20} strokeWidth={1.5} aria-hidden />
-          {busy === 'photo' ? 'Leser bildet…' : 'Les fra bilde'}
+          {busy === 'photo' ? 'Leser bildet…' : busy === 'photos' ? 'Leser bildene…' : 'Les fra bilder'}
         </button>
         <Link to="/oppskrifter/ny/skriv" replace className="button-secondary">
           Legg inn manuelt
