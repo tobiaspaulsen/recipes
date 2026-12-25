@@ -5,6 +5,8 @@ import { supabase } from './supabase'
 export type Ingredient = {
   id: string
   quantity: number | null
+  // Upper end of a range such as "2–3 ss"; quantity is the lower end.
+  quantityMax: number | null
   unit: string | null
   name: string
   note: string | null
@@ -96,7 +98,7 @@ export function useRecipe(id: string) {
     supabase
       .from('recipes')
       .select(
-        'id, title, tags, prep_minutes, cook_minutes, image_path, servings, notes, source_url, ingredients (id, quantity, unit, name, note, section), steps (id, text)',
+        'id, title, tags, prep_minutes, cook_minutes, image_path, servings, notes, source_url, ingredients (id, quantity, quantityMax:quantity_max, unit, name, note, section), steps (id, text)',
       )
       .eq('id', id)
       .order('position', { referencedTable: 'ingredients' })
@@ -161,8 +163,9 @@ const recipeRow = (recipe: RecipeInput) => ({
 })
 
 const ingredientRows = (recipeId: string, recipe: RecipeInput) =>
-  recipe.ingredients.map(({ id, ...ingredient }, index) => ({
+  recipe.ingredients.map(({ id, quantityMax, ...ingredient }, index) => ({
     ...ingredient,
+    quantity_max: quantityMax,
     id: id ?? crypto.randomUUID(),
     recipe_id: recipeId,
     position: index + 1,
