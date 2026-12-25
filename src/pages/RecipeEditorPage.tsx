@@ -19,8 +19,9 @@ type IngredientDraft = {
   unit: string
   name: string
   note: string
+  unsure?: string | null
 }
-type StepDraft = { key: string; id?: string; text: string }
+type StepDraft = { key: string; id?: string; text: string; unsure?: string | null }
 type PhotoDraft = { kind: 'saved'; path: string } | { kind: 'new'; photo: PreparedPhoto } | null
 
 const newIngredient = (): IngredientDraft => ({
@@ -121,7 +122,7 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
     recipe?.steps.length
       ? withHeadingRows(recipe.steps.map((s) => ({ key: s.id, id: s.id, text: s.text, section: s.section })))
       : draft?.steps.length
-        ? withHeadingRows(draft.steps.map(({ text, section }) => ({ ...newStep(text), section })))
+        ? withHeadingRows(draft.steps.map(({ text, ...rest }) => ({ ...newStep(text), ...rest })))
         : [newStep(), newStep()],
   )
   const [photo, setPhoto] = useState<PhotoDraft>(recipe?.imagePath ? { kind: 'saved', path: recipe.imagePath } : null)
@@ -185,11 +186,13 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
   const dirty = snapshot !== initialSnapshot.current
 
   const unreadAmounts = draft ? ingredients.filter((i) => !isHeading(i) && hasUnreadAmount(i)).length : 0
+  const unsureCount = [...ingredients, ...steps].filter((row) => !isHeading(row) && row.unsure).length
   const problems = draft
     ? [
         servings === null && 'Fant ikke hvor mange mengdene gjelder for.',
         draft.ingredients.length === 0 && 'Fant ingen ingredienser.',
         unreadAmounts > 0 && `Klarte ikke å lese mengden for ${unreadAmounts} ${unreadAmounts === 1 ? 'ingrediens' : 'ingredienser'}.`,
+        unsureCount > 0 && `Claude er usikker på ${unsureCount} ${unsureCount === 1 ? 'rad' : 'rader'}, merket under.`,
         draft.steps.length === 0 && 'Fant ingen fremgangsmåte.',
         photoFailed && !photo && 'Fikk ikke hentet bildet.',
       ].filter((problem) => problem !== false)
@@ -481,6 +484,9 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
                       {draft && hasUnreadAmount(ingredient) && (
                         <p className="editor-row-problem">Mengden ble ikke lest. Flytt den til Mengde for at den skal skaleres.</p>
                       )}
+                      {ingredient.unsure && (
+                        <UnsureNote text={ingredient.unsure} onChecked={() => updateIngredient(ingredient.key, { unsure: null })} />
+                      )}
                     </div>
                   </li>
                 ),
@@ -529,6 +535,7 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
                       label={`steg ${index + 1}`}
                       onRemove={() => setSteps((prev) => prev.filter((s) => s.key !== step.key))}
                     />
+                    {step.unsure && <UnsureNote text={step.unsure} onChecked={() => updateStep(step.key, { unsure: null })} />}
                   </li>
                 ),
               )}
@@ -573,6 +580,17 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
       </form>
       {confirmDialog}
     </>
+  )
+}
+
+function UnsureNote({ text, onChecked }: { text: string; onChecked: () => void }) {
+  return (
+    <div className="editor-row-problem editor-unsure">
+      <span>Usikker: {text}</span>
+      <button type="button" className="text-button" onClick={onChecked}>
+        Sjekket
+      </button>
+    </div>
   )
 }
 

@@ -1422,6 +1422,21 @@ textarea.editor-input {
   line-height: 1.4;
 }
 
+.editor-unsure {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.editor-unsure .text-button {
+  flex-shrink: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.editor-steps .editor-unsure {
+  grid-column: 3 / -1;
+}
+
 .new-recipe {
   padding-top: 24px;
 }
