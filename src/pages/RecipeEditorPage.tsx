@@ -8,6 +8,7 @@ import { useFlip } from '../lib/motion'
 import { parseIngredient } from '../lib/parseIngredient'
 import { photoUrl, preparePhoto, removePhoto, uploadPhoto, type PreparedPhoto } from '../lib/photos'
 import { parseQuantity, UNITS } from '../lib/scale'
+import { fahrenheitToCelsius } from '../lib/temperature'
 import { createRecipe, deleteRecipe, updateRecipe, useRecipe, type Recipe } from '../lib/useRecipes'
 
 type IngredientDraft = {
@@ -106,7 +107,7 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
     recipe?.steps.length
       ? recipe.steps.map((s) => ({ key: s.id, id: s.id, text: s.text }))
       : draft?.steps.length
-        ? draft.steps.map((text) => newStep(text))
+        ? draft.steps.map((text) => newStep(fahrenheitToCelsius(text)))
         : [newStep(), newStep()],
   )
   const [photo, setPhoto] = useState<PhotoDraft>(recipe?.imagePath ? { kind: 'saved', path: recipe.imagePath } : null)
@@ -269,8 +270,8 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
         <h1 className="page-title">{recipe ? 'Endre oppskrift' : 'Ny oppskrift'}</h1>
         {draft && (
           <p className="editor-hint">
-            Hentet fra {siteName(draft.sourceUrl)}. Sjekk at mengdene stemmer. Ingredienser uten noe i Mengde blir ikke
-            skalert.
+            Hentet fra {siteName(draft.sourceUrl)}. Sjekk at mengdene stemmer. Cups, oz, lb og °F regnes om til norske mål.
+            Ingredienser uten noe i Mengde blir ikke skalert.
           </p>
         )}
         {error && (
