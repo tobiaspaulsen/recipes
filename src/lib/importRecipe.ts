@@ -60,8 +60,8 @@ async function post(path: string, payload: object | FormData, signal?: AbortSign
   return response
 }
 
-export async function importFromUrl(url: string): Promise<RecipeDraft> {
-  const result: LinkResult = await (await post('/api/import-url', { url })).json()
+export async function importFromUrl(url: string, signal: AbortSignal): Promise<RecipeDraft> {
+  const result: LinkResult = await (await post('/api/import-url', { url }, signal)).json()
   if (result.readByClaude) return { ...toDraft(result), imageUrl: result.imageUrl, sourceUrl: result.sourceUrl }
   return {
     ...result,
@@ -71,14 +71,14 @@ export async function importFromUrl(url: string): Promise<RecipeDraft> {
   }
 }
 
-export async function importFromText(text: string): Promise<RecipeDraft> {
-  return toDraft(await (await post('/api/parse', { text })).json())
+export async function importFromText(text: string, signal: AbortSignal): Promise<RecipeDraft> {
+  return toDraft(await (await post('/api/parse', { text }, signal)).json())
 }
 
 // Same limit as in api/parse.ts.
 const MAX_PHOTOS = 3
 
-export async function importFromPhotos(files: File[]): Promise<RecipeDraft> {
+export async function importFromPhotos(files: File[], signal: AbortSignal): Promise<RecipeDraft> {
   if (files.length > MAX_PHOTOS) throw new Error(`Velg høyst ${MAX_PHOTOS} bilder.`)
   // Large enough for small print, while all of them fit in Vercel's 4.5 MB request limit.
   const side = files.length === 1 ? 2200 : 1800
@@ -89,7 +89,7 @@ export async function importFromPhotos(files: File[]): Promise<RecipeDraft> {
   } catch {
     throw new Error('Kunne ikke lese bildet. Prøv et annet.')
   }
-  return toDraft(await (await post('/api/parse', form)).json())
+  return toDraft(await (await post('/api/parse', form, signal)).json())
 }
 
 function toDraft(result: ParseResult): RecipeDraft {

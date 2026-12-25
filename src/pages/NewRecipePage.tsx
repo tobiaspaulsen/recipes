@@ -1,34 +1,42 @@
 import { Camera, ChevronLeft } from 'lucide-react'
-import { useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { importFromPhotos, importFromText, importFromUrl, type RecipeDraft } from '../lib/importRecipe'
 
 type Source = 'link' | 'text' | 'photo'
+type Load = (signal: AbortSignal) => Promise<RecipeDraft>
 
 export function NewRecipePage() {
   const navigate = useNavigate()
   const location = useLocation()
   const photoInput = useRef<HTMLInputElement>(null)
+  const running = useRef<AbortController>(null)
   const [url, setUrl] = useState('')
   const [text, setText] = useState('')
   const [busy, setBusy] = useState<Source | null>(null)
   const [error, setError] = useState<string | null>(null)
 
-  async function openDraft(source: Source, load: () => Promise<RecipeDraft>) {
+  // Otherwise a finished import would open the editor on top of the page you went to.
+  useEffect(() => () => running.current?.abort(), [])
+
+  async function openDraft(source: Source, load: Load) {
     if (busy) return
+    const { signal } = (running.current = new AbortController())
     setBusy(source)
     setError(null)
     try {
-      const draft = await load()
+      const draft = await load(signal)
+      if (signal.aborted) return
       // Replaced so closing the editor goes back to the recipe list, not here.
       navigate('/oppskrifter/ny/skriv', { replace: true, state: { draft } })
     } catch (failed) {
+      if (signal.aborted) return
       setError(failed instanceof Error ? failed.message : 'Noe gikk galt. Prøv igjen.')
       setBusy(null)
     }
   }
 
-  function submit(event: FormEvent, source: Source, load: () => Promise<RecipeDraft>) {
+  function submit(event: FormEvent, source: Source, load: Load) {
     event.preventDefault()
     openDraft(source, load)
   }
@@ -52,7 +60,7 @@ export function NewRecipePage() {
         Lim inn en lenke eller tekst, eller ta bilde av en kokebok eller en lapp. Du kan endre alt før du lagrer.
       </p>
 
-      <form className="add-bar surface" onSubmit={(event) => submit(event, 'link', () => importFromUrl(url.trim()))} noValidate>
+      <form className="add-bar surface" onSubmit={(event) => submit(event, 'link', (signal) => importFromUrl(url.trim(), signal))} noValidate>
         <input
           type="url"
           inputMode="url"
@@ -68,7 +76,7 @@ export function NewRecipePage() {
         </button>
       </form>
 
-      <form className="paste-text" onSubmit={(event) => submit(event, 'text', () => importFromText(text))}>
+      <form className="paste-text" onSubmit={(event) => submit(event, 'text', (signal) => importFromText(text, signal))}>
         <textarea
           className="surface"
           aria-label="Tekst med oppskrift"
@@ -98,7 +106,7 @@ export function NewRecipePage() {
             const files = [...(event.target.files ?? [])]
             // Lets the same photo be picked again after an error.
             event.target.value = ''
-            if (files.length) openDraft('photo', () => importFromPhotos(files))
+            if (files.length) openDraft('photo', (signal) => importFromPhotos(files, signal))
           }}
         />
         <button type="button" className="button-secondary" disabled={busy !== null} onClick={() => photoInput.current?.click()}>
