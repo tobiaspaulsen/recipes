@@ -225,7 +225,6 @@ body {
 }
 /* Beside grey text, colour alone doesn't show that these are links. */
 .suggest-row .text-button,
-.done-header .text-button,
 .editor-photo-actions .text-button {
   text-decoration: underline;
   text-underline-offset: 3px;
