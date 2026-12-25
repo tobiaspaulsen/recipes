@@ -1,7 +1,8 @@
 import { Check, X } from 'lucide-react'
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { IngredientList } from '../components/IngredientList'
+import { bySection } from '../lib/sections'
 import { useRecipe } from '../lib/useRecipes'
 import { useWakeLock } from '../lib/useWakeLock'
 
@@ -63,27 +64,33 @@ export function CookPage() {
 
         <section>
           <h2 className="section-title">Fremgangsmåte</h2>
-          <ol className="steps">
-            {recipe.steps.map((step, index) => {
-              const done = doneSteps.has(index)
-              return (
-                <li key={step.id}>
-                  <button
-                    type="button"
-                    className="step-toggle"
-                    role="checkbox"
-                    aria-checked={done}
-                    onClick={() => toggleStep(index)}
-                  >
-                    <span className="step-check" aria-hidden="true">
-                      {done ? <Check size={16} strokeWidth={3} /> : index + 1}
-                    </span>
-                    <span>{step.text}</span>
-                  </button>
-                </li>
-              )
-            })}
-          </ol>
+          {bySection(recipe.steps).map((part, partIndex) => (
+            <Fragment key={partIndex}>
+              {part.section && <h3 className="part-title">{part.section}</h3>}
+              <ol className="steps">
+                {part.items.map((step, index) => {
+                  const position = recipe.steps.indexOf(step)
+                  const done = doneSteps.has(position)
+                  return (
+                    <li key={step.id}>
+                      <button
+                        type="button"
+                        className="step-toggle"
+                        role="checkbox"
+                        aria-checked={done}
+                        onClick={() => toggleStep(position)}
+                      >
+                        <span className="step-check" aria-hidden="true">
+                          {done ? <Check size={16} strokeWidth={3} /> : index + 1}
+                        </span>
+                        <span>{step.text}</span>
+                      </button>
+                    </li>
+                  )
+                })}
+              </ol>
+            </Fragment>
+          ))}
 
           {recipe.notes && (
             <>

@@ -5,7 +5,7 @@ import { useConfirm } from '../components/ConfirmDialog'
 import { ServingsStepper } from '../components/ServingsStepper'
 import { TagPicker } from '../components/TagPicker'
 import { importImage, siteName, type RecipeDraft } from '../lib/importRecipe'
-import { isHeading, newHeading, withHeadingRows, withSections, type HeadingRow } from '../lib/ingredientRows'
+import { isHeading, newHeading, withHeadingRows, withSections, type HeadingRow } from '../lib/sections'
 import { useFlip } from '../lib/motion'
 import { photoUrl, preparePhoto, removePhoto, uploadPhoto, type PreparedPhoto } from '../lib/photos'
 import { amountText, parseAmount, UNITS } from '../lib/scale'
@@ -111,11 +111,11 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
         ? withHeadingRows(draft.ingredients.map((ingredient) => ({ ...newIngredient(), ...ingredient })))
         : [newIngredient(), newIngredient(), newIngredient()],
   )
-  const [steps, setSteps] = useState<StepDraft[]>(() =>
+  const [steps, setSteps] = useState<(StepDraft | HeadingRow)[]>(() =>
     recipe?.steps.length
-      ? recipe.steps.map((s) => ({ key: s.id, id: s.id, text: s.text }))
+      ? withHeadingRows(recipe.steps.map((s) => ({ key: s.id, id: s.id, text: s.text, section: s.section })))
       : draft?.steps.length
-        ? draft.steps.map((text) => newStep(text))
+        ? withHeadingRows(draft.steps.map(({ text, section }) => ({ ...newStep(text), section })))
         : [newStep(), newStep()],
   )
   const [photo, setPhoto] = useState<PhotoDraft>(recipe?.imagePath ? { kind: 'saved', path: recipe.imagePath } : null)
@@ -135,9 +135,10 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
 
   useEffect(() => {
     if (!focusKey.current) return
-    ingredientsRef.current?.querySelector<HTMLInputElement>(`[data-flip-id='${focusKey.current}'] input`)?.focus()
+    const field = `[data-flip-id='${focusKey.current}'] :is(input, textarea)`
+    for (const list of [ingredientsRef, stepsRef]) list.current?.querySelector<HTMLElement>(field)?.focus()
     focusKey.current = null
-  }, [ingredients])
+  }, [ingredients, steps])
 
   useFlip(stepsRef, mounted.current)
 
@@ -189,16 +190,22 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
     setIngredients((prev) => [...prev.slice(0, index + 1), added, ...prev.slice(index + 1)])
   }
 
-  function addHeading() {
+  function insertStepAfter(index: number) {
+    const added = newStep()
+    focusKey.current = added.key
+    setSteps((prev) => [...prev.slice(0, index + 1), added, ...prev.slice(index + 1)])
+  }
+
+  function focusedHeading() {
     const added = newHeading()
     focusKey.current = added.key
-    setIngredients((prev) => [...prev, added])
+    return added
   }
 
   const updateIngredient = (key: string, patch: Partial<IngredientDraft> | Partial<HeadingRow>) =>
     setIngredients((prev) => prev.map((i) => (i.key === key ? { ...i, ...patch } : i)))
-  const updateStep = (key: string, text: string) =>
-    setSteps((prev) => prev.map((s) => (s.key === key ? { ...s, text } : s)))
+  const updateStep = (key: string, patch: Partial<StepDraft> | Partial<HeadingRow>) =>
+    setSteps((prev) => prev.map((s) => (s.key === key ? { ...s, ...patch } : s)))
 
   async function pickPhoto(file: File | undefined) {
     if (!file) return
@@ -251,7 +258,9 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
         note: i.note.trim() || null,
         section: i.section,
       })),
-      steps: steps.filter((s) => s.text.trim()).map((s) => ({ id: s.id, text: s.text.trim() })),
+      steps: withSections<StepDraft>(steps)
+        .filter((s) => s.text.trim())
+        .map((s) => ({ id: s.id, text: s.text.trim(), section: s.section })),
     }
 
     setError(null)
@@ -375,28 +384,16 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
             <ul className="editor-ingredients" ref={ingredientsRef}>
               {ingredients.map((ingredient, index) =>
                 isHeading(ingredient) ? (
-                  <li
+                  <PartRow
                     key={ingredient.key}
-                    className="editor-heading"
-                    data-flip-id={ingredient.key}
-                    onKeyDown={(e) => isEnterInInput(e) && insertIngredientAfter(index)}
-                  >
-                    <input
-                      className="editor-input"
-                      aria-label="Navn på delen"
-                      placeholder="Navn på delen, f.eks. Saus"
-                      value={ingredient.heading}
-                      onChange={(e) => updateIngredient(ingredient.key, { heading: e.target.value })}
-                      autoComplete="off"
-                    />
-                    <RowActions
-                      label={`del ${ingredient.heading}`.trim()}
-                      index={index}
-                      count={ingredients.length}
-                      onMove={(delta) => setIngredients((prev) => moved(prev, index, delta))}
-                      onRemove={() => setIngredients((prev) => prev.filter((i) => i.key !== ingredient.key))}
-                    />
-                  </li>
+                    row={ingredient}
+                    index={index}
+                    count={ingredients.length}
+                    onRename={(heading) => updateIngredient(ingredient.key, { heading })}
+                    onEnter={() => insertIngredientAfter(index)}
+                    onMove={(delta) => setIngredients((prev) => moved(prev, index, delta))}
+                    onRemove={() => setIngredients((prev) => prev.filter((i) => i.key !== ingredient.key))}
+                  />
                 ) : (
                   <li
                     key={ingredient.key}
@@ -462,7 +459,7 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
                 <Plus size={18} aria-hidden />
                 Legg til ingrediens
               </button>
-              <button type="button" className="text-button add-row" onClick={addHeading}>
+              <button type="button" className="text-button add-row" onClick={() => setIngredients((prev) => [...prev, focusedHeading()])}>
                 <Plus size={18} aria-hidden />
                 Legg til ny del
               </button>
@@ -470,35 +467,58 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
 
             <h2 className="section-title">Fremgangsmåte</h2>
             <ol className="editor-steps" ref={stepsRef}>
-              {steps.map((step, index) => (
-                <li key={step.key} data-flip-id={step.key}>
-                  <span className="step-number">{index + 1}</span>
-                  <textarea
-                    className="editor-input"
-                    aria-label={`Steg ${index + 1}`}
-                    placeholder="Beskriv steget"
-                    rows={1}
-                    value={step.text}
-                    ref={growToFit}
-                    onChange={(e) => {
-                      updateStep(step.key, e.target.value)
-                      growToFit(e.target)
-                    }}
-                  />
-                  <RowActions
-                    label={`steg ${index + 1}`}
+              {steps.map((step, index) =>
+                isHeading(step) ? (
+                  <PartRow
+                    key={step.key}
+                    row={step}
                     index={index}
                     count={steps.length}
+                    onRename={(heading) => updateStep(step.key, { heading })}
+                    onEnter={() => insertStepAfter(index)}
                     onMove={(delta) => setSteps((prev) => moved(prev, index, delta))}
                     onRemove={() => setSteps((prev) => prev.filter((s) => s.key !== step.key))}
                   />
-                </li>
-              ))}
+                ) : (
+                  <li key={step.key} data-flip-id={step.key}>
+                    <span className="step-number">{index - steps.slice(0, index).map(isHeading).lastIndexOf(true)}</span>
+                    <textarea
+                      className="editor-input"
+                      aria-label={`Steg ${index + 1}`}
+                      placeholder="Beskriv steget"
+                      rows={1}
+                      value={step.text}
+                      ref={growToFit}
+                      onChange={(e) => {
+                        updateStep(step.key, { text: e.target.value })
+                        growToFit(e.target)
+                      }}
+                    />
+                    <RowActions
+                      label={`steg ${index + 1}`}
+                      index={index}
+                      count={steps.length}
+                      onMove={(delta) => setSteps((prev) => moved(prev, index, delta))}
+                      onRemove={() => setSteps((prev) => prev.filter((s) => s.key !== step.key))}
+                    />
+                  </li>
+                ),
+              )}
             </ol>
-            <button type="button" className="text-button add-row" onClick={() => setSteps((prev) => [...prev, newStep()])}>
-              <Plus size={18} aria-hidden />
-              Legg til steg
-            </button>
+            <div className="editor-add">
+              <button type="button" className="text-button add-row" onClick={() => setSteps((prev) => [...prev, newStep()])}>
+                <Plus size={18} aria-hidden />
+                Legg til steg
+              </button>
+              <button
+                type="button"
+                className="text-button add-row"
+                onClick={() => setSteps((prev) => [...prev, focusedHeading()])}
+              >
+                <Plus size={18} aria-hidden />
+                Legg til ny del
+              </button>
+            </div>
 
             <h2 className="section-title">Notater</h2>
             <textarea
@@ -525,6 +545,32 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
       </form>
       {confirmDialog}
     </>
+  )
+}
+
+type PartRowProps = {
+  row: HeadingRow
+  index: number
+  count: number
+  onRename: (heading: string) => void
+  onEnter: () => void
+  onMove: (delta: number) => void
+  onRemove: () => void
+}
+
+function PartRow({ row, index, count, onRename, onEnter, onMove, onRemove }: PartRowProps) {
+  return (
+    <li className="editor-heading" data-flip-id={row.key} onKeyDown={(e) => isEnterInInput(e) && onEnter()}>
+      <input
+        className="editor-input"
+        aria-label="Navn på delen"
+        placeholder="Navn på delen, f.eks. Saus"
+        value={row.heading}
+        onChange={(e) => onRename(e.target.value)}
+        autoComplete="off"
+      />
+      <RowActions label={`del ${row.heading}`.trim()} index={index} count={count} onMove={onMove} onRemove={onRemove} />
+    </li>
   )
 }
 

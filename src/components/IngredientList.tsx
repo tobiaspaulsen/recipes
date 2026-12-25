@@ -1,6 +1,7 @@
 import { Check } from 'lucide-react'
 import { Fragment } from 'react'
 import { ingredientAmount } from '../lib/scale'
+import { bySection } from '../lib/sections'
 import type { Ingredient } from '../lib/useRecipes'
 
 type Props = {
@@ -11,20 +12,10 @@ type Props = {
   checkable?: { isChecked: (id: string) => boolean; onToggle: (id: string) => void }
 }
 
-function bySection(ingredients: Ingredient[]) {
-  const groups: { section: string | null; items: Ingredient[] }[] = []
-  for (const ingredient of ingredients) {
-    const last = groups[groups.length - 1]
-    if (last && last.section === ingredient.section) last.items.push(ingredient)
-    else groups.push({ section: ingredient.section, items: [ingredient] })
-  }
-  return groups
-}
-
 export function IngredientList({ ingredients, fromServings, toServings, className, checkable }: Props) {
   return bySection(ingredients).map((group, index) => (
     <Fragment key={index}>
-      {group.section && <h3 className="ingredient-section">{group.section}</h3>}
+      {group.section && <h3 className="part-title">{group.section}</h3>}
       <IngredientRows
         ingredients={group.items}
         fromServings={fromServings}

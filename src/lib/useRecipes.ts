@@ -22,7 +22,7 @@ export type RecipeSummary = {
   ingredientNames: string[]
 }
 
-export type Step = { id: string; text: string }
+export type Step = { id: string; text: string; section: string | null }
 
 export type Recipe = RecipeSummary & {
   servings: number
@@ -98,7 +98,7 @@ export function useRecipe(id: string) {
     supabase
       .from('recipes')
       .select(
-        'id, title, tags, prep_minutes, cook_minutes, image_path, servings, notes, source_url, ingredients (id, quantity, quantityMax:quantity_max, unit, name, note, section), steps (id, text)',
+        'id, title, tags, prep_minutes, cook_minutes, image_path, servings, notes, source_url, ingredients (id, quantity, quantityMax:quantity_max, unit, name, note, section), steps (id, text, section)',
       )
       .eq('id', id)
       .order('position', { referencedTable: 'ingredients' })
@@ -148,7 +148,7 @@ export type RecipeInput = {
   sourceUrl: string | null
   // Rows without an id are new.
   ingredients: (Omit<Ingredient, 'id'> & { id?: string })[]
-  steps: { id?: string; text: string }[]
+  steps: (Omit<Step, 'id'> & { id?: string })[]
 }
 
 const recipeRow = (recipe: RecipeInput) => ({
@@ -172,7 +172,12 @@ const ingredientRows = (recipeId: string, recipe: RecipeInput) =>
   }))
 
 const stepRows = (recipeId: string, recipe: RecipeInput) =>
-  recipe.steps.map(({ id, text }, index) => ({ id: id ?? crypto.randomUUID(), recipe_id: recipeId, position: index + 1, text }))
+  recipe.steps.map(({ id, ...step }, index) => ({
+    ...step,
+    id: id ?? crypto.randomUUID(),
+    recipe_id: recipeId,
+    position: index + 1,
+  }))
 
 function throwFirstError(results: ({ error: unknown } | null)[]) {
   const failed = results.find((result) => result?.error)

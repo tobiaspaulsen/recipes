@@ -9,10 +9,14 @@ type DraftBasics = {
   servings: number | null
   prepMinutes: number | null
   cookMinutes: number | null
-  steps: string[]
 }
 
+type DraftStep = { text: string; section: string | null }
+
+type ResultBasics = DraftBasics & { steps: string[]; stepSections?: (string | null)[] }
+
 export type RecipeDraft = DraftBasics & {
+  steps: DraftStep[]
   ingredients: DraftIngredient[]
   imageUrl: string | null
   sourceUrl: string | null
@@ -21,12 +25,12 @@ export type RecipeDraft = DraftBasics & {
 
 // Mirrors api/import-url.ts, where Claude reads the pages that have no recipe data.
 type LinkResult = { imageUrl: string | null; sourceUrl: string } & (
-  | (DraftBasics & { ingredients: string[]; readByClaude?: undefined })
-  | (TextResult & { readByClaude: true })
+  | (ResultBasics & { ingredients: string[]; readByClaude?: undefined })
+  | (ParseResult & { readByClaude: true })
 )
 
 // Mirrors the format in api/parse.ts.
-type TextResult = DraftBasics & { ingredients: { line: string; note: string | null; section: string | null }[] }
+type ParseResult = ResultBasics & { ingredients: { line: string; note: string | null; section: string | null }[] }
 
 async function post(path: string, payload: object, signal?: AbortSignal) {
   const { data } = await supabase.auth.getSession()
@@ -57,7 +61,7 @@ export async function importFromUrl(url: string): Promise<RecipeDraft> {
     ...result,
     readByClaude: false,
     ingredients: result.ingredients.map((line) => ({ ...parseIngredient(line), note: '', section: null })),
-    steps: result.steps.map(fahrenheitToCelsius),
+    steps: draftSteps(result),
   }
 }
 
@@ -65,7 +69,7 @@ export async function importFromText(text: string): Promise<RecipeDraft> {
   return toDraft(await (await post('/api/parse', { text })).json())
 }
 
-function toDraft(result: TextResult): RecipeDraft {
+function toDraft(result: ParseResult): RecipeDraft {
   return {
     ...result,
     servings: result.servings && Math.min(50, Math.max(1, result.servings)),
@@ -74,12 +78,15 @@ function toDraft(result: TextResult): RecipeDraft {
       note: note ?? '',
       section,
     })),
-    steps: result.steps.map(fahrenheitToCelsius),
+    steps: draftSteps(result),
     imageUrl: null,
     sourceUrl: null,
     readByClaude: true,
   }
 }
+
+const draftSteps = ({ steps, stepSections }: ResultBasics): DraftStep[] =>
+  steps.map((text, index) => ({ text: fahrenheitToCelsius(text), section: stepSections?.[index]?.trim() || null }))
 
 export async function importImage(url: string, signal: AbortSignal) {
   return (await post('/api/import-image', { url }, signal)).blob()
