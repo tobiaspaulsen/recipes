@@ -124,7 +124,7 @@ Phone-first, but the same app works in a desktop browser (and can be installed a
 ## Offline
 
 - Service worker (`public/sw.js`) caches the app shell: the page is fetched network-first with a 3 s timeout, then falls back to the cached copy; hashed assets are cache-first and pruned on each new deploy.
-- When the app comes back to the foreground it checks for a new version and reloads itself, but waits while someone is adding, editing or cooking a recipe, or typing (`src/lib/updates.ts`).
+- When the app comes back to the foreground it checks for a new version and reloads itself, but waits while someone is editing or cooking a recipe, has text in a field, or is importing a photo (`src/lib/updates.ts`).
 - The shopping list is kept in `localStorage` so it's readable offline (e.g. bad reception in the store).
 - Shopping-list edits are queued in `localStorage` and sent in order when back online; the list shows the server copy with queued edits on top. Last write wins (conflicts are rare with two users).
 - Offline with an expired login token, the app stays open on the stored login instead of showing the login form.
