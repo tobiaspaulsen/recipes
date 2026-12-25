@@ -124,11 +124,7 @@ export function parseIngredient(line: string): ParsedIngredient {
   if (!main) return whole
 
   const unit = unitOf(main)
-  if (!unit) {
-    // Amounts without a unit are shown rounded to halves, which would turn ¼ into ½.
-    const showsExactly = ends(main.amount).every((value) => Number.isInteger(value * 2))
-    return showsExactly ? { quantity: amountText(main.amount), unit: '', name: rest } : whole
-  }
+  if (!unit) return { quantity: amountText(main.amount), unit: '', name: rest }
 
   const others = MEASURES.has(unit) ? takeOtherMeasures(afterUnit) : { measures: [], name: afterUnit }
   if (!others) return whole

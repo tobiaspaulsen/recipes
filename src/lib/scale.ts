@@ -32,9 +32,10 @@ export function formatAmount(quantity: number, unit: string | null) {
   }
   if (unit === 'dl' && quantity >= 10) return `${decimal(roundTo(quantity, 1) / 10)} l`
 
+  // Spoons and dl are rounded to what can be measured; things you count show the real amount.
   const counted = unit === null || COUNTED_UNITS.has(unit)
-  const step = counted ? 0.5 : unit === 'ts' && quantity < 0.19 ? 0.125 : 0.25
-  const amount = withFraction(roundTo(quantity, step))
+  const step = unit === 'ts' && quantity < 0.19 ? 0.125 : 0.25
+  const amount = counted ? decimal(Math.max(0.01, quantity)) : withFraction(roundTo(quantity, step))
   return unit ? `${amount} ${unit}` : amount
 }
 

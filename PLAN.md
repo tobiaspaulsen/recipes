@@ -44,7 +44,7 @@ A phone-first recipe app for our household (me + partner) to store dinner recipe
 
 ### Scaling (`src/lib/scale.ts`)
 - `factor = desiredServings / recipe.servings`, applied to every `quantity` and `quantity_max`; ingredients without one ("salt etter smak") are left as they are.
-- Smart rounding: whole items (`stk`, `fedd`, `boks`) round to nearest 0.5/1; small spoon amounts shown as fractions (½, ¼); large amounts promote units (1000 g → 1 kg, 10 dl → 1 l, 15 ml ↔ 1 ss where sensible).
+- Smart rounding: counted items (`stk`, `fedd`, `boks` or no unit) show the real amount with up to two decimals (0,67 løk); small spoon amounts shown as fractions (½, ¼); large amounts promote units (1000 g → 1 kg, 10 dl → 1 l, 15 ml ↔ 1 ss where sensible).
 - Display with Norwegian number formatting (comma decimal).
 
 ### Shopping list
