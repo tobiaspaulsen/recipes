@@ -1481,9 +1481,8 @@ textarea.editor-input {
 }
 
 .tag-filter {
-  gap: 0;
   margin-top: 6px;
-  padding: 0 12px;
+  padding: 0 13px;
 }
 .tag-filter button {
   color: var(--accent);
@@ -1491,14 +1490,14 @@ textarea.editor-input {
   font-weight: 500;
 }
 .tag-filter span {
-  padding: 6px 12px;
+  padding: 5px 10px;
   border-color: transparent;
 }
 /* A mouse can't swipe the row, so show every tag. */
 @media (min-width: 640px) {
   .tag-filter {
     flex-wrap: wrap;
-    margin-inline: -12px;
+    margin-inline: -11px;
     padding: 0;
   }
 }

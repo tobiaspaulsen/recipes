@@ -110,7 +110,7 @@ export function RecipesPage() {
           <h2>Ingen treff</h2>
           <p>
             {query.trim() ? `Ingen oppskrifter med «${query.trim()}»` : 'Ingen oppskrifter'}
-            {selectedTags.length > 0 ? ` og ${selectedTags.length === 1 ? 'taggen' : 'taggene'} ${selectedTags.join(' + ')}` : ''}.
+            {selectedTags.length > 0 ? ` har ${selectedTags.length === 1 ? 'taggen' : 'taggene'} ${selectedTags.join(' + ')}` : ''}.
           </p>
         </div>
       )}
