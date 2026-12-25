@@ -35,7 +35,7 @@ export function RecipePage() {
   if (recipe === null) return <Navigate to="/oppskrifter" replace />
 
   const backLink = (
-    <Link to="/oppskrifter" className="float-button glass" aria-label="Tilbake til oppskrifter">
+    <Link to="/oppskrifter" className="float-button surface" aria-label="Tilbake til oppskrifter">
       <ChevronLeft size={22} aria-hidden />
     </Link>
   )
@@ -84,7 +84,7 @@ export function RecipePage() {
   return (
     <article>
       {backLink}
-      <Link to={`/oppskrifter/${recipe.id}/rediger`} className="float-button float-button-right glass" aria-label="Endre oppskrift">
+      <Link to={`/oppskrifter/${recipe.id}/rediger`} className="float-button float-button-right surface" aria-label="Endre oppskrift">
         <Pencil size={19} aria-hidden />
       </Link>
 
@@ -115,7 +115,7 @@ export function RecipePage() {
         ) : (
           <button
             type="button"
-            className="pill-button glass-static"
+            className="pill-button surface"
             disabled={!suggestions}
             onClick={() => suggest(recipe.id)}
           >
@@ -126,7 +126,7 @@ export function RecipePage() {
       </div>
       {suggestError && <p className="error">{suggestError}</p>}
 
-      <div className="stepper glass-static">
+      <div className="stepper">
         <button
           type="button"
           aria-label="Færre porsjoner"
@@ -186,7 +186,7 @@ export function RecipePage() {
       )}
 
       {added !== null && (
-        <div className="toast glass" role="status">
+        <div className="toast surface" role="status">
           <span>La til {countText(added)}</span>
           <Link to="/" className="text-button">
             Se listen
@@ -194,27 +194,29 @@ export function RecipePage() {
         </div>
       )}
 
-      <div className="add-bar-space" />
-      <div className="action-bar glass">
-        {selecting ? (
-          <>
-            <button type="button" className="primary" disabled={chosen.length === 0} onClick={addChosen}>
-              Legg til {countText(chosen.length)}
-            </button>
-            <button type="button" onClick={() => setSelecting(false)}>
-              Avbryt
-            </button>
-          </>
-        ) : (
-          <>
-            <button type="button" className="primary" onClick={startSelecting}>
-              Legg i handleliste
-            </button>
-            <button type="button" onClick={() => navigate(`/oppskrifter/${recipe.id}/lag?porsjoner=${servings}`)}>
-              Start matlaging
-            </button>
-          </>
-        )}
+      <div className="dock-space" />
+      <div className="dock">
+        <div className="action-bar">
+          {selecting ? (
+            <>
+              <button type="button" className="primary" disabled={chosen.length === 0} onClick={addChosen}>
+                Legg til {countText(chosen.length)}
+              </button>
+              <button type="button" onClick={() => setSelecting(false)}>
+                Avbryt
+              </button>
+            </>
+          ) : (
+            <>
+              <button type="button" className="primary" onClick={startSelecting}>
+                Legg i handleliste
+              </button>
+              <button type="button" onClick={() => navigate(`/oppskrifter/${recipe.id}/lag?porsjoner=${servings}`)}>
+                Start matlaging
+              </button>
+            </>
+          )}
+        </div>
       </div>
     </article>
   )

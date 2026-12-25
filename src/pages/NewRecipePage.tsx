@@ -29,7 +29,7 @@ export function NewRecipePage() {
     <div className="new-recipe">
       <button
         type="button"
-        className="float-button glass"
+        className="float-button surface"
         aria-label="Avbryt"
         onClick={() => (location.key === 'default' ? navigate('/oppskrifter', { replace: true }) : navigate(-1))}
       >

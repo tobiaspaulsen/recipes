@@ -67,7 +67,7 @@ function EditRecipe({ id }: { id: string }) {
   if (!recipe) {
     return (
       <div>
-        <button type="button" className="float-button glass" aria-label="Avbryt" onClick={() => navigate(-1)}>
+        <button type="button" className="float-button surface" aria-label="Avbryt" onClick={() => navigate(-1)}>
           <X size={22} aria-hidden />
         </button>
         {error && <p className="error recipe-error">{error}</p>}
@@ -260,7 +260,7 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
   return (
     <>
       <form className="editor" onSubmit={save} noValidate>
-        <button type="button" className="float-button glass" aria-label="Avbryt" onClick={close}>
+        <button type="button" className="float-button surface" aria-label="Avbryt" onClick={close}>
           <X size={22} aria-hidden />
         </button>
         <button type="submit" className="save-button" disabled={busy || readingPhoto}>
@@ -319,7 +319,7 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
 
         <div className="field">
           <span className="field-label">Porsjoner</span>
-          <div className="stepper glass-static">
+          <div className="stepper">
             <button type="button" aria-label="Færre porsjoner" onClick={() => setServings((s) => Math.max(1, s - 1))}>
               <Minus size={18} aria-hidden />
             </button>

@@ -1,46 +1,48 @@
+/* One breakpoint, 640px: the phone's bottom tab bar becomes a top menu. */
 :root {
   --bg: #f5efe6;
-  --ink: #2a211b;
-  --muted: #6f6255;
-  --line: #e6dccd;
-  --accent: #6b2e4a;
-  --on-accent: #fff8f0;
-  --ring: #968774;
-  --pill: rgba(42, 33, 27, 0.07);
-  --glass-fill: linear-gradient(180deg, rgba(255, 252, 247, 0.22), rgba(255, 248, 240, 0.08));
-  --glass-border: rgba(255, 255, 255, 0.75);
-  /* What .glass looks like over the plain page background, worked out from its fill and saturate(180%). */
-  --glass-static-fill: linear-gradient(180deg, #faf2e4, #f9f0df);
-  /* Outer shadows reach at most ~8px below: further and iOS cuts them off at the viewport edge (seam). */
-  --glass-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.95), inset 0 -1px 0.5px rgba(255, 255, 255, 0.35),
-    0 -6px 20px -8px rgba(70, 45, 25, 0.22), 0 4px 14px -10px rgba(70, 45, 25, 0.3);
+  --field: #fffbf4;
+  --tile: #dfc4cc;
+  --ink: #2c1a22;
+  --muted: #6b565c;
+  --line: #dccfc4;
+  --ring: #8b7378;
+  /* Aubergine as text and icons; --fill is aubergine behind --on-fill. */
+  --accent: #5f2442;
+  --fill: #5f2442;
+  --on-fill: #fff6ec;
 
-  --font-serif: 'Newsreader', Georgia, serif;
-  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
-  /* Overlaps the home-indicator area like iOS 26's own floating tab bars. */
-  --tabbar-bottom: max(12px, calc(env(safe-area-inset-bottom) - 12px));
-  --tabbar-space: calc(100px + env(safe-area-inset-bottom));
-  --tint-fill: linear-gradient(180deg, rgba(123, 62, 90, 0.96), rgba(107, 46, 74, 0.94));
+  --font-serif: 'Vollkorn', Georgia, serif;
+  --font-sans: 'Schibsted Grotesk', system-ui, -apple-system, sans-serif;
+
+  /* Reaches into the home-indicator area, which is taller than the indicator needs. */
+  --tabbar-inset: max(8px, calc(env(safe-area-inset-bottom) - 10px));
+  --tabbar-height: calc(61px + var(--tabbar-inset));
+  --topnav-height: 0px;
 
   color-scheme: light dark;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #1e1915;
-    --ink: #f2e9dd;
-    --muted: #b3a594;
-    --line: #362e27;
-    --accent: #b86e94;
-    --on-accent: #f2e9dd;
-    --ring: #7d6f61;
-    --tint-fill: linear-gradient(180deg, rgba(152, 80, 117, 0.96), rgba(142, 70, 107, 0.94));
-    --pill: rgba(255, 240, 225, 0.12);
-    --glass-fill: linear-gradient(180deg, rgba(255, 240, 225, 0.05), rgba(255, 240, 225, 0));
-    --glass-border: rgba(255, 240, 225, 0.16);
-    --glass-static-fill: linear-gradient(180deg, #2c231b, #211811);
-    --glass-shadow: inset 0 1px 0.5px rgba(255, 240, 225, 0.5), inset 0 -1px 0.5px rgba(255, 240, 225, 0.12),
-      0 -6px 20px -8px rgba(0, 0, 0, 0.55), 0 4px 14px -10px rgba(0, 0, 0, 0.6);
+    --bg: #221a1b;
+    --field: #302527;
+    --tile: #4a2c3b;
+    --ink: #f3e8dc;
+    --muted: #bba6a5;
+    --line: #43363a;
+    --ring: #96808a;
+    --accent: #e2a9c2;
+    --fill: #8c3f65;
+  }
+}
+
+@media (min-width: 640px) {
+  :root {
+    --tabbar-height: 0px;
+  }
+  .page:has(+ .tabbar) {
+    --topnav-height: 64px;
   }
 }
 
@@ -55,6 +57,8 @@ body {
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-sans);
+  /* Vollkorn's default figures are old-style. */
+  font-variant-numeric: lining-nums;
   line-height: 1.45;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
@@ -68,7 +72,7 @@ body {
 .page {
   max-width: 640px;
   margin: 0 auto;
-  padding: 48px 24px var(--tabbar-space);
+  padding: calc(var(--topnav-height) + 48px) 24px calc(var(--tabbar-height) + 40px);
 }
 
 .page-title {
@@ -78,6 +82,11 @@ body {
   font-size: 40px;
   letter-spacing: -0.02em;
   line-height: 1.1;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 14px;
 }
 
 .empty {
@@ -172,15 +181,14 @@ body {
   cursor: pointer;
 }
 .button-primary {
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  background: var(--tint-fill);
-  box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.5);
-  color: var(--on-accent);
+  border: 0;
+  background: var(--fill);
+  color: var(--on-fill);
 }
 .button-secondary {
-  border: 0;
-  background: var(--pill);
-  color: var(--ink);
+  border: 1px solid var(--ring);
+  background: transparent;
+  color: var(--accent);
 }
 .button-primary:disabled,
 .button-secondary:disabled {
@@ -209,18 +217,32 @@ body {
   cursor: pointer;
 }
 
-.add-bar {
+.dock {
   position: fixed;
   z-index: 10;
-  left: 16px;
-  right: 16px;
-  bottom: calc(var(--tabbar-bottom) + 74px);
-  max-width: 440px;
+  left: 0;
+  right: 0;
+  bottom: var(--tabbar-height);
+  padding: 8px 16px;
+  background: var(--bg);
+}
+.dock:has(.action-bar) {
+  border-top: 1px solid var(--line);
+}
+.page:has(.action-bar) + .tabbar {
+  border-top-color: transparent;
+}
+.dock-space {
+  height: 72px;
+}
+
+.add-bar {
+  max-width: 592px;
   margin: 0 auto;
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 5px 5px 5px 20px;
+  padding: 4px 4px 4px 20px;
   border-radius: 999px;
 }
 .add-bar input {
@@ -245,19 +267,18 @@ body {
   flex-shrink: 0;
   width: 44px;
   height: 44px;
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border: 0;
   border-radius: 50%;
-  background: var(--tint-fill);
-  box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.5);
-  color: var(--on-accent);
+  background: var(--fill);
+  color: var(--on-fill);
   cursor: pointer;
 }
 .add-bar button:disabled {
-  opacity: 0.45;
   cursor: default;
 }
-.add-bar-space {
-  height: 74px;
+.add-bar:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }
 
 .toast {
@@ -265,7 +286,7 @@ body {
   z-index: 11;
   left: 16px;
   right: 16px;
-  bottom: calc(var(--tabbar-bottom) + 136px);
+  bottom: calc(var(--tabbar-height) + 84px);
   max-width: 440px;
   margin: 0 auto;
   display: flex;
@@ -291,7 +312,7 @@ body {
 .pull-indicator {
   position: fixed;
   z-index: 11;
-  top: 12px;
+  top: calc(var(--topnav-height) + 12px);
   left: 50%;
   display: flex;
   align-items: center;
@@ -348,13 +369,14 @@ body {
   flex: 1;
   min-width: 0;
   min-height: 52px;
-  padding: 0;
+  padding: 8px 0;
   border: 0;
   background: transparent;
   color: var(--ink);
   font: inherit;
   font-size: 17px;
   text-align: left;
+  line-height: 1.3;
 }
 .item-name {
   cursor: text;
@@ -375,9 +397,9 @@ body {
 }
 .item[data-checked='true'] .check,
 .check[data-on='true'] {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--on-accent);
+  border-color: var(--fill);
+  background: var(--fill);
+  color: var(--on-fill);
 }
 .item[data-pop][data-checked='true'] .check {
   animation: check-fill 200ms ease-out;
@@ -428,7 +450,7 @@ body {
 .section-title {
   margin: 36px 0 8px;
   /* Keeps the heading clear of the floating back button when scrolled to. */
-  scroll-margin-top: 72px;
+  scroll-margin-top: calc(var(--topnav-height) + 72px);
   font-family: var(--font-serif);
   font-weight: 500;
   font-size: 24px;
@@ -475,17 +497,17 @@ body {
   align-items: center;
   justify-content: center;
   aspect-ratio: 1;
-  border-radius: 18px;
-  background: color-mix(in srgb, var(--accent) 14%, var(--bg));
+  border-radius: 8px;
+  background: var(--tile);
   color: var(--accent);
 }
 
 .float-button {
   position: fixed;
   z-index: 10;
-  top: 12px;
+  top: calc(var(--topnav-height) + 12px);
   /* Lines up with the content column on wide screens instead of the window corner. */
-  left: max(16px, calc(50vw - 308px));
+  left: max(16px, calc(50vw - 296px));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -500,7 +522,7 @@ body {
   margin: -48px -24px 24px;
   border-radius: 0;
   overflow: hidden;
-  background: color-mix(in srgb, var(--accent) 14%, var(--bg));
+  background: var(--tile);
 }
 .recipe-photo img {
   display: block;
@@ -510,42 +532,35 @@ body {
 }
 @media (min-width: 640px) {
   .recipe-photo {
-    margin: 0 0 24px;
-    border-radius: 20px;
+    /* Clears the back and edit buttons. */
+    margin: 24px 0;
+    border-radius: 8px;
   }
 }
 
 .action-bar {
-  position: fixed;
-  z-index: 10;
-  left: 16px;
-  right: 16px;
-  bottom: calc(var(--tabbar-bottom) + 74px);
-  max-width: 440px;
+  max-width: 592px;
   margin: 0 auto;
   display: flex;
-  gap: 6px;
-  padding: 5px;
-  border-radius: 999px;
+  gap: 10px;
 }
 .action-bar button {
   flex: 1;
   min-height: 48px;
-  border: 0;
+  padding: 0 8px;
+  border: 1px solid var(--ring);
   border-radius: 999px;
-  background: var(--pill);
-  color: var(--ink);
+  background: transparent;
+  color: var(--accent);
   font: inherit;
   font-size: 15px;
   font-weight: 500;
   cursor: pointer;
 }
 .action-bar .primary {
-  flex: 1.2;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  background: var(--tint-fill);
-  box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.5);
-  color: var(--on-accent);
+  border-color: var(--fill);
+  background: var(--fill);
+  color: var(--on-fill);
 }
 .action-bar button:disabled {
   opacity: 0.5;
@@ -557,11 +572,12 @@ body {
   align-items: center;
   justify-content: space-between;
   margin-top: 24px;
-  padding: 5px;
+  border: 1px solid var(--ring);
   border-radius: 999px;
+  background: var(--field);
 }
 .stepper span {
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 .stepper button {
   display: flex;
@@ -571,8 +587,8 @@ body {
   height: 44px;
   border: 0;
   border-radius: 50%;
-  background: var(--pill);
-  color: var(--ink);
+  background: transparent;
+  color: var(--accent);
   cursor: pointer;
 }
 
@@ -592,7 +608,7 @@ body {
 }
 .ingredients .amount {
   font-weight: 500;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 .ingredients .note {
   color: var(--muted);
@@ -626,6 +642,8 @@ body {
 }
 .cook .steps li {
   display: block;
+  font-family: inherit;
+  font-size: inherit;
 }
 .step-toggle {
   display: grid;
@@ -655,12 +673,12 @@ body {
   color: var(--muted);
   font-size: 14px;
   font-weight: 500;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 .step-toggle[aria-checked='true'] .step-check {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--on-accent);
+  border-color: var(--fill);
+  background: var(--fill);
+  color: var(--on-fill);
 }
 .steps {
   display: flex;
@@ -671,7 +689,9 @@ body {
   display: grid;
   grid-template-columns: 28px minmax(0, 1fr);
   gap: 12px;
-  line-height: 1.5;
+  font-family: var(--font-serif);
+  font-size: 18px;
+  line-height: 1.45;
 }
 .step-number {
   font-family: var(--font-serif);
@@ -680,55 +700,72 @@ body {
   color: var(--accent);
 }
 
-.glass {
-  background: var(--glass-fill);
-  -webkit-backdrop-filter: blur(8px) saturate(180%);
-  backdrop-filter: blur(8px) saturate(180%);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow);
-}
-
-/* For glass that sits on the page rather than over scrolling content: Chrome renders backdrop-filter grainy. */
-.glass-static {
-  background: var(--glass-static-fill);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow);
+.surface {
+  border: 1px solid var(--line);
+  background: var(--field);
 }
 
 .tabbar {
   position: fixed;
   z-index: 10;
-  left: 16px;
-  right: 16px;
-  bottom: var(--tabbar-bottom);
-  max-width: 440px;
-  margin: 0 auto;
+  left: 0;
+  right: 0;
+  bottom: 0;
   display: flex;
-  gap: 4px;
-  padding: 5px;
-  border-radius: 999px;
+  padding: 8px 8px var(--tabbar-inset);
+  border-top: 1px solid var(--line);
+  background: var(--bg);
 }
-
 .tabbar a {
   flex: 1;
   min-height: 52px;
-  border-radius: 999px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  color: var(--ink);
+  gap: 4px;
+  color: var(--muted);
   text-decoration: none;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 500;
-  transition: background-color 160ms ease, color 160ms ease;
+  line-height: 1.2;
 }
-
 .tabbar a.active {
-  background: var(--pill);
   color: var(--accent);
   font-weight: 600;
+}
+
+@media (min-width: 640px) {
+  .tabbar {
+    top: 0;
+    bottom: auto;
+    gap: 32px;
+    height: 64px;
+    /* Lines up with the content column. */
+    padding: 0 max(24px, calc(50% - 296px));
+    border-top: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .tabbar a {
+    flex: none;
+    font-size: 16px;
+  }
+  /* Same weight as the others, or the neighbours shift when the page changes. */
+  .tabbar a.active {
+    font-weight: 500;
+    box-shadow: inset 0 -3px var(--accent);
+  }
+  .tabbar a:last-child {
+    margin-left: auto;
+  }
+  .tabbar svg {
+    display: none;
+  }
+}
+@media (hover: hover) {
+  .tabbar a:not(.active):hover {
+    color: var(--ink);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -751,21 +788,21 @@ body {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  color: var(--ink);
+  background: var(--fill);
+  color: var(--on-fill);
 }
 
 .save-button {
   position: fixed;
   z-index: 10;
   top: 12px;
-  right: max(16px, calc(50vw - 308px));
+  right: max(16px, calc(50vw - 296px));
   min-height: 44px;
   padding: 0 20px;
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border: 0;
   border-radius: 999px;
-  background: var(--tint-fill);
-  box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.5);
-  color: var(--on-accent);
+  background: var(--fill);
+  color: var(--on-fill);
   font: inherit;
   font-size: 15px;
   font-weight: 600;
@@ -903,7 +940,7 @@ textarea.editor-input {
 
 .float-button-right {
   left: auto;
-  right: max(16px, calc(50vw - 308px));
+  right: max(16px, calc(50vw - 296px));
 }
 .delete-recipe {
   gap: 6px;
@@ -944,8 +981,8 @@ textarea.editor-input {
   width: 100%;
   aspect-ratio: 1;
   object-fit: cover;
-  border-radius: 18px;
-  background: color-mix(in srgb, var(--accent) 14%, var(--bg));
+  border-radius: 8px;
+  background: var(--tile);
 }
 
 .editor-photo {
@@ -958,8 +995,8 @@ textarea.editor-input {
   display: block;
   aspect-ratio: 4 / 3;
   overflow: hidden;
-  border-radius: 18px;
-  background: color-mix(in srgb, var(--accent) 14%, var(--bg));
+  border-radius: 8px;
+  background: var(--tile);
   cursor: pointer;
 }
 .editor-photo-frame:focus-within {
@@ -1053,8 +1090,9 @@ textarea.editor-input {
   gap: 8px;
   margin: 20px 0 0;
   padding: 0 6px 0 16px;
+  border: 1px solid var(--line);
   border-radius: 999px;
-  background: var(--pill);
+  background: var(--field);
   color: var(--muted);
 }
 .search input {
@@ -1128,9 +1166,9 @@ textarea.editor-input {
   border-radius: 999px;
 }
 .tag-chips button[aria-pressed='true'] span {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--on-accent);
+  border-color: var(--fill);
+  background: var(--fill);
+  color: var(--on-fill);
 }
 
 .dinner {
@@ -1178,7 +1216,7 @@ textarea.editor-input {
   display: flex;
   width: 64px;
   height: 64px;
-  border-radius: 14px;
+  border-radius: 12px;
   object-fit: cover;
 }
 .dinner-recipe > svg {
@@ -1234,10 +1272,9 @@ textarea.editor-input {
   color: var(--accent);
 }
 .pill-button[data-primary] {
-  border-color: rgba(255, 255, 255, 0.3);
-  background: var(--tint-fill);
-  box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.5);
-  color: var(--on-accent);
+  border-color: var(--fill);
+  background: var(--fill);
+  color: var(--on-fill);
 }
 .pill-button:disabled {
   opacity: 0.5;

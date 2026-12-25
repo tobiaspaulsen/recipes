@@ -109,7 +109,7 @@ function SuggestionCard({ recipeId, summary, own, onDismiss, onAdd }: CardProps)
           <>
             <button
               type="button"
-              className="pill-button glass-static"
+              className="pill-button surface"
               data-primary
               disabled={chosen.length === 0}
               onClick={addChosen}
@@ -123,7 +123,7 @@ function SuggestionCard({ recipeId, summary, own, onDismiss, onAdd }: CardProps)
         ) : (
           <button
             type="button"
-            className="pill-button glass-static"
+            className="pill-button surface"
             disabled={!recipe || recipe.ingredients.length === 0}
             onClick={() => {
               setUnticked(new Set())
