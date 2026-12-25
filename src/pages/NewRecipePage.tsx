@@ -38,7 +38,7 @@ export function NewRecipePage() {
 
       <h1 className="page-title">Ny oppskrift</h1>
 
-      <form className="form" onSubmit={fetchRecipe}>
+      <form className="form" onSubmit={fetchRecipe} noValidate>
         <div className="field">
           <label htmlFor="url">Lenke til oppskrift</label>
           <input

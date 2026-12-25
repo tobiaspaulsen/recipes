@@ -69,12 +69,14 @@ export function extractRecipe(html: string, sourceUrl: string): RecipeDraft | nu
   for (const [, body] of scripts) {
     let parsed: Json
     try {
-      parsed = JSON.parse(body.trim())
+      // Some sites leave raw line breaks inside strings, which JSON forbids.
+      parsed = JSON.parse(body.replace(/[\u0000-\u001f]+/g, ' ').trim())
     } catch {
       continue
     }
     const found = findRecipe(parsed)
-    if (found) return toDraft(found, sourceUrl)
+    const draft = found && toDraft(found, sourceUrl)
+    if (draft) return draft
   }
   return null
 }
@@ -89,8 +91,8 @@ function findRecipe(node: Json): JsonObject | null {
   }
   if (!node || typeof node !== 'object') return null
   const type = node['@type']
-  if (type === 'Recipe' || (Array.isArray(type) && type.includes('Recipe'))) return node
-  return findRecipe(node['@graph'] ?? null)
+  if (type === 'Recipe' || (Array.isArray(type) && type.includes('Recipe'))) return text(node.name) ? node : null
+  return findRecipe(node['@graph'] ?? null) ?? findRecipe(node.mainEntity ?? null)
 }
 
 function toDraft(recipe: JsonObject, sourceUrl: string): RecipeDraft | null {
@@ -126,7 +128,7 @@ function decodeEntities(value: string) {
   return value.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (entity, code: string) => {
     if (code[0] === '#') {
       const point = code[1].toLowerCase() === 'x' ? parseInt(code.slice(2), 16) : Number(code.slice(1))
-      return Number.isFinite(point) ? String.fromCodePoint(point) : entity
+      return point <= 0x10ffff ? String.fromCodePoint(point) : entity
     }
     return ENTITIES[code.toLowerCase()] ?? entity
   })
@@ -136,7 +138,7 @@ function decodeEntities(value: string) {
 function steps(value: Json | undefined): string[] {
   return list(value).flatMap((item): string[] => {
     if (typeof item === 'string') {
-      return item.includes('\n') ? item.split(/\n+/).map(text).filter(Boolean) : [text(item)].filter(Boolean)
+      return item.split(/\n|<br\s*\/?>|<\/(?:li|p|div)>/i).map(text).filter(Boolean)
     }
     if (!item || typeof item !== 'object' || Array.isArray(item)) return []
     if (item.itemListElement) return steps(item.itemListElement)
