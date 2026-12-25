@@ -1104,7 +1104,7 @@ textarea.editor-input {
   z-index: 1;
   border-radius: 4px;
   background: var(--field);
-  box-shadow: 0 0 0 6px var(--field);
+  box-shadow: 0 0 0 6px var(--field), 0 0 0 7px var(--ring);
 }
 @media (prefers-reduced-motion: no-preference) {
   .editor-ingredients[data-sorting] li:not([data-dragged]),
@@ -1134,9 +1134,9 @@ textarea.editor-input {
 }
 .editor-ingredient-main {
   display: grid;
-  grid-template-columns: 72px 68px minmax(0, 1fr);
+  grid-template-columns: 64px 52px minmax(0, 1fr);
   align-items: end;
-  gap: 8px;
+  gap: 6px;
 }
 .editor-ingredient-extra {
   display: grid;
