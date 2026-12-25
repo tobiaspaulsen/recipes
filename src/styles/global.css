@@ -1756,8 +1756,7 @@ button:disabled {
 .search button:active {
   background-image: linear-gradient(var(--pressed), var(--pressed));
 }
-.text-button:not(:disabled):active,
-.tag-chips button:active {
+.text-button:not(:disabled):active {
   opacity: 0.6;
 }
 @media (min-width: 640px) {
