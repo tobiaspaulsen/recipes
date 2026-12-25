@@ -12,7 +12,7 @@ export function photoUrl(path: string, size: 'full' | 'small') {
   return supabase.storage.from(BUCKET).getPublicUrl(size === 'small' ? smallPath(path) : path).data.publicUrl
 }
 
-async function resized(file: Blob, maxSide: number) {
+export async function resized(file: Blob, maxSide: number) {
   const url = URL.createObjectURL(file)
   try {
     const image = new Image()

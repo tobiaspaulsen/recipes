@@ -1381,7 +1381,10 @@ textarea.editor-input {
 .new-recipe .error {
   margin: 12px 0 0;
 }
-.new-recipe .button-secondary {
+.new-recipe-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
   margin-top: 24px;
 }
 @media (min-width: 640px) {

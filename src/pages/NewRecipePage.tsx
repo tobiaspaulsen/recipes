@@ -1,18 +1,20 @@
-import { ChevronLeft } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
+import { Camera, ChevronLeft } from 'lucide-react'
+import { useRef, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { importFromText, importFromUrl, type RecipeDraft } from '../lib/importRecipe'
+import { importFromPhotos, importFromText, importFromUrl, type RecipeDraft } from '../lib/importRecipe'
+
+type Source = 'link' | 'text' | 'photo'
 
 export function NewRecipePage() {
   const navigate = useNavigate()
   const location = useLocation()
+  const photoInput = useRef<HTMLInputElement>(null)
   const [url, setUrl] = useState('')
   const [text, setText] = useState('')
-  const [busy, setBusy] = useState<'link' | 'text' | null>(null)
+  const [busy, setBusy] = useState<Source | null>(null)
   const [error, setError] = useState<string | null>(null)
 
-  async function openDraft(event: FormEvent, source: 'link' | 'text', load: () => Promise<RecipeDraft>) {
-    event.preventDefault()
+  async function openDraft(source: Source, load: () => Promise<RecipeDraft>) {
     if (busy) return
     setBusy(source)
     setError(null)
@@ -24,6 +26,11 @@ export function NewRecipePage() {
       setError(failed instanceof Error ? failed.message : 'Noe gikk galt. Prøv igjen.')
       setBusy(null)
     }
+  }
+
+  function submit(event: FormEvent, source: Source, load: () => Promise<RecipeDraft>) {
+    event.preventDefault()
+    openDraft(source, load)
   }
 
   return (
@@ -42,11 +49,10 @@ export function NewRecipePage() {
 
       <h1 className="page-title">Ny oppskrift</h1>
       <p className="new-recipe-intro">
-        Lim inn en lenke for å hente ingredienser, fremgangsmåte og bilde, eller lim inn selve teksten. Du kan endre alt
-        før du lagrer.
+        Lim inn en lenke eller tekst, eller ta bilde av en kokebok eller en lapp. Du kan endre alt før du lagrer.
       </p>
 
-      <form className="add-bar surface" onSubmit={(event) => openDraft(event, 'link', () => importFromUrl(url.trim()))} noValidate>
+      <form className="add-bar surface" onSubmit={(event) => submit(event, 'link', () => importFromUrl(url.trim()))} noValidate>
         <input
           type="url"
           inputMode="url"
@@ -62,7 +68,7 @@ export function NewRecipePage() {
         </button>
       </form>
 
-      <form className="paste-text" onSubmit={(event) => openDraft(event, 'text', () => importFromText(text))}>
+      <form className="paste-text" onSubmit={(event) => submit(event, 'text', () => importFromText(text))}>
         <textarea
           className="surface"
           aria-label="Tekst med oppskrift"
@@ -81,9 +87,28 @@ export function NewRecipePage() {
         </p>
       )}
 
-      <Link to="/oppskrifter/ny/skriv" replace className="button-secondary">
-        Legg inn manuelt
-      </Link>
+      <div className="new-recipe-actions">
+        <input
+          ref={photoInput}
+          type="file"
+          accept="image/*"
+          multiple
+          hidden
+          onChange={(event) => {
+            const files = [...(event.target.files ?? [])]
+            // Lets the same photo be picked again after an error.
+            event.target.value = ''
+            if (files.length) openDraft('photo', () => importFromPhotos(files))
+          }}
+        />
+        <button type="button" className="button-secondary" disabled={busy !== null} onClick={() => photoInput.current?.click()}>
+          <Camera size={20} strokeWidth={1.5} aria-hidden />
+          {busy === 'photo' ? 'Leser bildet…' : 'Les fra bilde'}
+        </button>
+        <Link to="/oppskrifter/ny/skriv" replace className="button-secondary">
+          Legg inn manuelt
+        </Link>
+      </div>
     </div>
   )
 }

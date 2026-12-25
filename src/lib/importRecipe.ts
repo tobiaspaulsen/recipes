@@ -1,4 +1,5 @@
 import { parseIngredient } from './parseIngredient'
+import { resized } from './photos'
 import { supabase } from './supabase'
 import { fahrenheitToCelsius } from './temperature'
 
@@ -22,18 +23,23 @@ export type RecipeDraft = DraftBasics & {
 type LinkResult = DraftBasics & { ingredients: string[]; imageUrl: string | null; sourceUrl: string }
 
 // Mirrors the format in api/parse.ts.
-type TextResult = DraftBasics & { ingredients: { line: string; note: string | null; section: string | null }[] }
+type ParseResult = DraftBasics & { ingredients: { line: string; note: string | null; section: string | null }[] }
 
-async function post(path: string, payload: object, signal?: AbortSignal) {
+async function post(path: string, payload: object | FormData, signal?: AbortSignal) {
   const { data } = await supabase.auth.getSession()
   if (!data.session) throw new Error('Du må være logget inn.')
+
+  const isForm = payload instanceof FormData
+  const headers: Record<string, string> = { Authorization: `Bearer ${data.session.access_token}` }
+  // For a form, the browser sets the type itself, with the boundary.
+  if (!isForm) headers['Content-Type'] = 'application/json'
 
   let response: Response
   try {
     response = await fetch(path, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${data.session.access_token}` },
-      body: JSON.stringify(payload),
+      headers,
+      body: isForm ? payload : JSON.stringify(payload),
       signal,
     })
   } catch {
@@ -55,8 +61,27 @@ export async function importFromUrl(url: string): Promise<RecipeDraft> {
   }
 }
 
-export async function importFromText(text: string): Promise<RecipeDraft> {
-  const result: TextResult = await (await post('/api/parse', { text })).json()
+export const importFromText = (text: string) => parseRecipe({ text })
+
+// Same limit as in api/parse.ts.
+const MAX_PHOTOS = 3
+
+export async function importFromPhotos(files: File[]) {
+  if (files.length > MAX_PHOTOS) throw new Error(`Velg høyst ${MAX_PHOTOS} bilder.`)
+  // Large enough for small print, while all of them fit in Vercel's 4.5 MB request limit.
+  const side = files.length === 1 ? 2200 : 1800
+  const form = new FormData()
+  try {
+    // One at a time: decoding several full-size photos at once can run iOS out of memory.
+    for (const file of files) form.append('photo', await resized(file, side), 'photo.jpg')
+  } catch {
+    throw new Error('Kunne ikke lese bildet. Prøv et annet.')
+  }
+  return parseRecipe(form)
+}
+
+async function parseRecipe(payload: { text: string } | FormData): Promise<RecipeDraft> {
+  const result: ParseResult = await (await post('/api/parse', payload)).json()
   return {
     ...result,
     servings: result.servings && Math.min(50, Math.max(1, result.servings)),
