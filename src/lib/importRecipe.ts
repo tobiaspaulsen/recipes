@@ -16,10 +16,14 @@ export type RecipeDraft = DraftBasics & {
   ingredients: DraftIngredient[]
   imageUrl: string | null
   sourceUrl: string | null
+  readByClaude: boolean
 }
 
-// Mirrors RecipeDraft in api/import-url.ts.
-type LinkResult = DraftBasics & { ingredients: string[]; imageUrl: string | null; sourceUrl: string }
+// Mirrors api/import-url.ts, where Claude reads the pages that have no recipe data.
+type LinkResult = { imageUrl: string | null; sourceUrl: string } & (
+  | (DraftBasics & { ingredients: string[]; readByClaude?: undefined })
+  | (TextResult & { readByClaude: true })
+)
 
 // Mirrors the format in api/parse.ts.
 type TextResult = DraftBasics & { ingredients: { line: string; note: string | null; section: string | null }[] }
@@ -48,15 +52,20 @@ async function post(path: string, payload: object, signal?: AbortSignal) {
 
 export async function importFromUrl(url: string): Promise<RecipeDraft> {
   const result: LinkResult = await (await post('/api/import-url', { url })).json()
+  if (result.readByClaude) return { ...toDraft(result), imageUrl: result.imageUrl, sourceUrl: result.sourceUrl }
   return {
     ...result,
+    readByClaude: false,
     ingredients: result.ingredients.map((line) => ({ ...parseIngredient(line), note: '', section: null })),
     steps: result.steps.map(fahrenheitToCelsius),
   }
 }
 
 export async function importFromText(text: string): Promise<RecipeDraft> {
-  const result: TextResult = await (await post('/api/parse', { text })).json()
+  return toDraft(await (await post('/api/parse', { text })).json())
+}
+
+function toDraft(result: TextResult): RecipeDraft {
   return {
     ...result,
     servings: result.servings && Math.min(50, Math.max(1, result.servings)),
@@ -68,6 +77,7 @@ export async function importFromText(text: string): Promise<RecipeDraft> {
     steps: result.steps.map(fahrenheitToCelsius),
     imageUrl: null,
     sourceUrl: null,
+    readByClaude: true,
   }
 }
 
