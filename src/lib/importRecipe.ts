@@ -4,7 +4,7 @@ import { resized } from './photos'
 import { supabase } from './supabase'
 import { fahrenheitToCelsius } from './temperature'
 
-type DraftIngredient = { quantity: string; unit: string; name: string; note: string; section: string | null }
+type DraftIngredient = { quantity: string; unit: string; name: string; note: string; section: string | null; unsure: string | null }
 
 type DraftBasics = {
   title: string
@@ -13,9 +13,9 @@ type DraftBasics = {
   cookMinutes: number | null
 }
 
-type DraftStep = { text: string; section: string | null }
+type DraftStep = { text: string; section: string | null; unsure: string | null }
 
-type ResultBasics = DraftBasics & { steps: string[]; stepSections?: (string | null)[] }
+type ResultBasics = DraftBasics & { steps: string[]; stepSections?: (string | null)[]; stepsUnsure?: (string | null)[] }
 
 export type RecipeDraft = DraftBasics & {
   steps: DraftStep[]
@@ -32,7 +32,7 @@ type LinkResult = { imageUrl: string | null; sourceUrl: string } & (
 )
 
 // Mirrors the format in api/parse.ts.
-type ParseResult = ResultBasics & { ingredients: { line: string; note: string | null; section: string | null }[] }
+type ParseResult = ResultBasics & { ingredients: { line: string; note: string | null; section: string | null; unsure: string | null }[] }
 
 async function post(path: string, payload: object | FormData, signal?: AbortSignal) {
   const { data } = await supabase.auth.getSession()
@@ -68,7 +68,7 @@ export async function importFromUrl(url: string, signal: AbortSignal): Promise<R
     ...result,
     servings: usableServings(result.servings),
     readByClaude: false,
-    ingredients: result.ingredients.map((line) => ({ ...parseIngredient(line), note: '', section: null })),
+    ingredients: result.ingredients.map((line) => ({ ...parseIngredient(line), note: '', section: null, unsure: null })),
     steps: draftSteps(result),
   }
 }
@@ -98,10 +98,11 @@ function toDraft(result: ParseResult): RecipeDraft {
   return {
     ...result,
     servings: usableServings(result.servings),
-    ingredients: result.ingredients.map(({ line, note, section }) => ({
+    ingredients: result.ingredients.map(({ line, note, section, unsure }) => ({
       ...parseIngredient(line),
       note: note ?? '',
       section,
+      unsure: unsure?.trim() || null,
     })),
     steps: draftSteps(result),
     imageUrl: null,
@@ -114,8 +115,12 @@ function toDraft(result: ParseResult): RecipeDraft {
 const usableServings = (servings: number | null) =>
   servings !== null && servings >= 1 && servings <= MAX_SERVINGS ? servings : null
 
-const draftSteps = ({ steps, stepSections }: ResultBasics): DraftStep[] =>
-  steps.map((text, index) => ({ text: fahrenheitToCelsius(text), section: stepSections?.[index]?.trim() || null }))
+const draftSteps = ({ steps, stepSections, stepsUnsure }: ResultBasics): DraftStep[] =>
+  steps.map((text, index) => ({
+    text: fahrenheitToCelsius(text),
+    section: stepSections?.[index]?.trim() || null,
+    unsure: stepsUnsure?.[index]?.trim() || null,
+  }))
 
 export async function importImage(url: string, signal: AbortSignal) {
   return (await post('/api/import-image', { url }, signal)).blob()
