@@ -12,7 +12,7 @@ export function photoUrl(path: string, size: 'full' | 'small') {
   return supabase.storage.from(BUCKET).getPublicUrl(size === 'small' ? smallPath(path) : path).data.publicUrl
 }
 
-async function resized(file: File, maxSide: number) {
+async function resized(file: Blob, maxSide: number) {
   const url = URL.createObjectURL(file)
   try {
     const image = new Image()
@@ -31,7 +31,7 @@ async function resized(file: File, maxSide: number) {
   }
 }
 
-export async function preparePhoto(file: File): Promise<PreparedPhoto> {
+export async function preparePhoto(file: Blob): Promise<PreparedPhoto> {
   const [full, small] = await Promise.all([resized(file, FULL_SIDE), resized(file, SMALL_SIDE)])
   return { full, small, preview: URL.createObjectURL(small) }
 }

@@ -8,26 +8,38 @@ export type RecipeDraft = {
   cookMinutes: number | null
   ingredients: string[]
   steps: string[]
+  imageUrl: string | null
   sourceUrl: string
 }
 
-export async function importFromUrl(url: string): Promise<RecipeDraft> {
+async function post(path: string, url: string, signal?: AbortSignal) {
   const { data } = await supabase.auth.getSession()
   if (!data.session) throw new Error('Du må være logget inn.')
 
   let response: Response
   try {
-    response = await fetch('/api/import-url', {
+    response = await fetch(path, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${data.session.access_token}` },
       body: JSON.stringify({ url }),
+      signal,
     })
   } catch {
     throw new Error('Fikk ikke kontakt. Sjekk nettet og prøv igjen.')
   }
-  const body = await response.json().catch(() => null)
-  if (!response.ok) throw new Error(body?.error ?? 'Noe gikk galt. Prøv igjen.')
-  return body as RecipeDraft
+  if (!response.ok) {
+    const body = await response.json().catch(() => null)
+    throw new Error(body?.error ?? 'Noe gikk galt. Prøv igjen.')
+  }
+  return response
+}
+
+export async function importFromUrl(url: string): Promise<RecipeDraft> {
+  return (await post('/api/import-url', url)).json()
+}
+
+export async function importImage(url: string, signal: AbortSignal) {
+  return (await post('/api/import-image', url, signal)).blob()
 }
 
 export const siteName = (url: string) => new URL(url).hostname.replace(/^www\./, '')
