@@ -14,7 +14,7 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <ShoppingListPage /> },
       { path: 'oppskrifter', element: <RecipesPage />, handle: { wide: true } },
-      { path: 'oppskrifter/ny', element: <NewRecipePage />, handle: { fullscreen: true } },
+      { path: 'oppskrifter/ny', element: <NewRecipePage /> },
       { path: 'oppskrifter/ny/skriv', element: <RecipeEditorPage />, handle: { fullscreen: true, wide: true } },
       { path: 'oppskrifter/:id', element: <RecipePage />, handle: { wide: true } },
       { path: 'oppskrifter/:id/lag', element: <CookPage />, handle: { fullscreen: true, wide: true } },

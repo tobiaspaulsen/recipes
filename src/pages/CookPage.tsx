@@ -47,12 +47,13 @@ export function CookPage() {
 
   return (
     <article className="cook">
-      {closeButton}
-
-      <p className="cook-header">
-        {servings} {servings === 1 ? 'person' : 'personer'}
-      </p>
-      <h1 className="page-title">{recipe.title}</h1>
+      <div className="task-header">
+        {closeButton}
+        <h1 className="page-title">{recipe.title}</h1>
+        <p className="cook-servings">
+          {servings} {servings === 1 ? 'person' : 'personer'}
+        </p>
+      </div>
 
       <div className="recipe-body">
         <section className="recipe-ingredients">

@@ -285,7 +285,7 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
   return (
     <>
       <form className="editor" onSubmit={save} onKeyDown={keepOpenOnEnter} noValidate>
-        <div className="editor-header">
+        <div className="task-header">
           <button type="button" className="float-button surface" aria-label="Avbryt" onClick={close}>
             <X size={22} aria-hidden />
           </button>
