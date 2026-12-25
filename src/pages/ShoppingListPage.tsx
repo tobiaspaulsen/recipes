@@ -7,7 +7,7 @@ import { PULL_THRESHOLD, usePullToRefresh } from '../lib/usePullToRefresh'
 import { useRecipes } from '../lib/useRecipes'
 import { useShoppingList, type ShoppingItem } from '../lib/useShoppingList'
 
-type Undo = { label: string; items: ShoppingItem[] }
+type Undo = { label: string; run: () => void }
 
 export function ShoppingListPage() {
   const { items, loading, offline, pendingCount, error, refresh, add, toggle, rename, remove, clearChecked, restore } = useShoppingList()
@@ -37,7 +37,7 @@ export function ShoppingListPage() {
 
   function removeWithUndo(id: string) {
     const removed = remove(id)
-    if (removed.length) setUndo({ label: `Slettet «${removed[0].name}»`, items: removed })
+    if (removed.length) setUndo({ label: `Slettet «${removed[0].name}»`, run: () => restore(removed) })
   }
 
   async function clearCheckedWithUndo() {
@@ -47,12 +47,12 @@ export function ShoppingListPage() {
     clearing.current = false
     const removed = clearChecked()
     if (removed.length) {
-      setUndo({ label: removed.length === 1 ? 'Fjernet 1 vare' : `Fjernet ${removed.length} varer`, items: removed })
+      setUndo({ label: removed.length === 1 ? 'Fjernet 1 vare' : `Fjernet ${removed.length} varer`, run: () => restore(removed) })
     }
   }
 
   function undoRemoval() {
-    if (undo) restore(undo.items)
+    undo?.run()
     setUndo(null)
   }
 
@@ -139,7 +139,7 @@ export function ShoppingListPage() {
         </form>
       </div>
 
-      <DinnerSuggestions onAdd={add} />
+      <DinnerSuggestions onAdd={add} onDismissed={(title, run) => setUndo({ label: `Fjernet forslaget «${title}»`, run })} />
 
       {!loading && items.length === 0 && (
         <div className="empty">

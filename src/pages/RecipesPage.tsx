@@ -28,6 +28,12 @@ function search(recipes: RecipeSummary[], query: string) {
     .map((result) => result.recipe)
 }
 
+// The selection is kept between visits, so a selected tag can start outside the scrolled row.
+function revealSelected(row: HTMLDivElement | null) {
+  const selected = row?.querySelector<HTMLElement>('[aria-pressed="true"]')
+  if (row && selected) row.scrollLeft = selected.offsetLeft - row.offsetLeft - 24
+}
+
 export function RecipesPage() {
   const { recipes, error } = useRecipes()
   const [query, setQuery] = useState(lastQuery)
@@ -42,6 +48,11 @@ export function RecipesPage() {
     const next = selectedTags.includes(tag) ? selectedTags.filter((t) => t !== tag) : [...selectedTags, tag]
     lastTags = next
     setSelectedTags(next)
+  }
+
+  function clearTags() {
+    lastTags = []
+    setSelectedTags([])
   }
 
   function changeQuery(next: string) {
@@ -80,14 +91,14 @@ export function RecipesPage() {
             )}
           </form>
         )}
-        <Link to="/oppskrifter/ny" className="new-recipe-link" aria-label="Ny oppskrift">
+        <Link to="/oppskrifter/ny" className="button-primary new-recipe-link" aria-label="Ny oppskrift">
           <Plus size={20} aria-hidden />
           <span>Ny oppskrift</span>
         </Link>
       </div>
 
       {allTags.length > 0 && (
-        <div className="tag-chips tag-filter" role="group" aria-label="Filtrer på tagg">
+        <div ref={revealSelected} className="tag-chips tag-filter" role="group" aria-label="Filtrer på tagg">
           {allTags.map((tag) => (
             <button key={tag} type="button" aria-pressed={selectedTags.includes(tag)} onClick={() => toggleTag(tag)}>
               <span>{tag}</span>
@@ -112,6 +123,11 @@ export function RecipesPage() {
             {query.trim() ? `Ingen oppskrifter med «${query.trim()}»` : 'Ingen oppskrifter'}
             {selectedTags.length > 0 ? ` har ${selectedTags.length === 1 ? 'taggen' : 'taggene'} ${selectedTags.join(' + ')}` : ''}.
           </p>
+          {selectedTags.length > 0 && (
+            <button type="button" className="text-button" onClick={clearTags}>
+              Fjern filter
+            </button>
+          )}
         </div>
       )}
 

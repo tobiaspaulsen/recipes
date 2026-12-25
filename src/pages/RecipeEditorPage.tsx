@@ -1,7 +1,8 @@
-import { Camera, ChevronDown, ChevronUp, Minus, Plus, Trash2, X } from 'lucide-react'
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { Camera, ChevronDown, ChevronUp, Plus, Trash2, X } from 'lucide-react'
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useConfirm } from '../components/ConfirmDialog'
+import { ServingsStepper } from '../components/ServingsStepper'
 import { TagPicker } from '../components/TagPicker'
 import { importImage, siteName, type RecipeDraft } from '../lib/importRecipe'
 import { useFlip } from '../lib/motion'
@@ -54,6 +55,14 @@ function growToFit(element: HTMLTextAreaElement | null) {
   if (!element) return
   element.style.height = 'auto'
   element.style.height = `${element.scrollHeight}px`
+}
+
+const isEnterInInput = (event: KeyboardEvent) =>
+  event.key === 'Enter' && !event.nativeEvent.isComposing && event.target instanceof HTMLInputElement && event.target.type !== 'file'
+
+// Enter in a field would otherwise save the recipe and close the editor.
+function keepOpenOnEnter(event: KeyboardEvent) {
+  if (isEnterInInput(event)) event.preventDefault()
 }
 
 export function RecipeEditorPage() {
@@ -118,6 +127,7 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
   const [busy, setBusy] = useState(false)
   const [confirm, confirmDialog] = useConfirm()
   const ingredientsRef = useRef<HTMLUListElement>(null)
+  const focusKey = useRef<string | null>(null)
   const stepsRef = useRef<HTMLOListElement>(null)
   // False during the first layout pass, so the rows don't all fade in when the form opens.
   const mounted = useRef(false)
@@ -125,6 +135,13 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
     mounted.current = true
   }, [])
   useFlip(ingredientsRef, mounted.current)
+
+  useEffect(() => {
+    if (!focusKey.current) return
+    ingredientsRef.current?.querySelector<HTMLInputElement>(`[data-flip-id='${focusKey.current}'] input`)?.focus()
+    focusKey.current = null
+  }, [ingredients])
+
   useFlip(stepsRef, mounted.current)
 
   const importedImageUrl = draft?.imageUrl
@@ -167,6 +184,12 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
   async function close() {
     if (dirty && !(await confirm(recipe ? 'Forkaste endringene?' : 'Forkaste oppskriften?', 'Forkast'))) return
     leave()
+  }
+
+  function insertIngredientAfter(index: number) {
+    const added = { ...newIngredient(), section: ingredients[index].section }
+    focusKey.current = added.key
+    setIngredients((prev) => [...prev.slice(0, index + 1), added, ...prev.slice(index + 1)])
   }
 
   const updateIngredient = (key: string, patch: Partial<IngredientDraft>) =>
@@ -261,13 +284,13 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
 
   return (
     <>
-      <form className="editor" onSubmit={save} noValidate>
+      <form className="editor" onSubmit={save} onKeyDown={keepOpenOnEnter} noValidate>
         <div className="editor-header">
           <button type="button" className="float-button surface" aria-label="Avbryt" onClick={close}>
             <X size={22} aria-hidden />
           </button>
           <h1 className="page-title">{recipe ? 'Endre oppskrift' : 'Ny oppskrift'}</h1>
-          <button type="submit" className="save-button" disabled={busy || readingPhoto}>
+          <button type="submit" className="button-primary save-button" disabled={busy || readingPhoto}>
             {busy ? 'Lagrer…' : 'Lagre'}
           </button>
         </div>
@@ -309,7 +332,7 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
               </label>
               {photo && (
                 <div className="editor-photo-actions">
-                  <span className="editor-photo-hint">Trykk på bildet for å bytte</span>
+                  <span className="editor-photo-hint">{readingPhoto ? 'Leser bildet…' : 'Trykk på bildet for å bytte'}</span>
                   <button type="button" className="text-button" onClick={() => setPhoto(null)}>
                     Fjern bilde
                   </button>
@@ -322,19 +345,9 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
               <input id="title" value={title} onChange={(e) => setTitle(e.target.value)} autoComplete="off" />
             </div>
 
-            <div className="field">
-              <span className="field-label">Porsjoner</span>
-              <div className="stepper">
-                <button type="button" aria-label="Færre porsjoner" onClick={() => setServings((s) => Math.max(1, s - 1))}>
-                  <Minus size={18} aria-hidden />
-                </button>
-                <span aria-live="polite">
-                  {servings} {servings === 1 ? 'person' : 'personer'}
-                </span>
-                <button type="button" aria-label="Flere porsjoner" onClick={() => setServings((s) => Math.min(50, s + 1))}>
-                  <Plus size={18} aria-hidden />
-                </button>
-              </div>
+            <div className="field-inline">
+              <span className="field-label">Mengdene gjelder for</span>
+              <ServingsStepper value={servings} onChange={setServings} />
             </div>
 
             <div className="field-row">
@@ -355,7 +368,11 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
             <h2 className="section-title">Ingredienser</h2>
             <ul className="editor-ingredients" ref={ingredientsRef}>
               {ingredients.map((ingredient, index) => (
-                <li key={ingredient.key} data-flip-id={ingredient.key}>
+                <li
+                  key={ingredient.key}
+                  data-flip-id={ingredient.key}
+                  onKeyDown={(e) => isEnterInInput(e) && insertIngredientAfter(index)}
+                >
                   {ingredient.section && ingredient.section !== ingredients[index - 1]?.section && (
                     <p className="editor-section">{ingredient.section}</p>
                   )}

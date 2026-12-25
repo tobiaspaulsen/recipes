@@ -11,6 +11,9 @@
   --accent: #6b2e4a;
   --fill: #6b2e4a;
   --on-fill: #fff6ec;
+  --tint: color-mix(in srgb, var(--accent) 12%, transparent);
+  --shade: color-mix(in srgb, var(--ink) 14%, transparent);
+  --pressed: color-mix(in srgb, var(--ink) 24%, transparent);
 
   --font-serif: 'Vollkorn', Georgia, serif;
   --font-sans: 'Schibsted Grotesk', system-ui, -apple-system, sans-serif;
@@ -20,7 +23,7 @@
   --tabbar-height: calc(61px + var(--tabbar-inset));
   --topnav-height: 0px;
   /* Edge of the 592px content column, for controls fixed to the window. */
-  --column-edge: max(16px, calc(50vw - 296px));
+  --column-edge: max(24px, calc(50vw - 296px));
 
   color-scheme: light dark;
 }
@@ -128,7 +131,7 @@ body {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 20px;
+  gap: 24px;
 }
 .form p {
   margin: 0;
@@ -179,28 +182,26 @@ body {
 
 .button-primary,
 .button-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   min-height: 48px;
   padding: 0 24px;
+  border: 1px solid var(--ring);
   border-radius: 999px;
+  background: transparent;
+  color: var(--accent);
   font: inherit;
   font-size: 15px;
   font-weight: 500;
+  text-decoration: none;
   cursor: pointer;
 }
 .button-primary {
-  border: 0;
+  border-color: var(--fill);
   background: var(--fill);
   color: var(--on-fill);
-}
-.button-secondary {
-  border: 1px solid var(--ring);
-  background: transparent;
-  color: var(--accent);
-}
-.button-primary:disabled,
-.button-secondary:disabled {
-  opacity: 0.5;
-  cursor: default;
 }
 
 .page-header {
@@ -219,7 +220,8 @@ body {
   background: transparent;
   color: var(--accent);
   font: inherit;
-  font-size: 14px;
+  font-size: 15px;
+  font-weight: 500;
   text-decoration: none;
   cursor: pointer;
 }
@@ -235,7 +237,7 @@ body {
   left: 0;
   right: 0;
   bottom: var(--tabbar-height);
-  padding: 8px 16px;
+  padding: 8px 24px;
   background: var(--bg);
 }
 .dock:has(.action-bar) {
@@ -247,7 +249,7 @@ body {
 .page:has(.dock) {
   padding-bottom: calc(var(--tabbar-height) + 112px);
 }
-@media (min-width: 1024px) {
+@media (min-width: 640px) {
   .dock-add {
     position: sticky;
     top: var(--topnav-height);
@@ -255,6 +257,11 @@ body {
     margin-top: 12px;
     padding: 8px 0;
   }
+  .page:has(.dock-add) {
+    padding-bottom: 40px;
+  }
+}
+@media (min-width: 1024px) {
   .page:has(.dock:not([data-selecting])) {
     padding-bottom: 40px;
   }
@@ -297,9 +304,6 @@ body {
   color: var(--on-fill);
   cursor: pointer;
 }
-.add-bar button:disabled {
-  cursor: default;
-}
 .add-bar:focus-within {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
@@ -308,8 +312,8 @@ body {
 .toast {
   position: fixed;
   z-index: 11;
-  left: 16px;
-  right: 16px;
+  left: 24px;
+  right: 24px;
   bottom: calc(var(--tabbar-height) + 84px);
   max-width: 440px;
   margin: 0 auto;
@@ -327,10 +331,6 @@ body {
     opacity: 0;
     transform: translateY(8px);
   }
-}
-.toast .text-button {
-  font-size: 15px;
-  font-weight: 600;
 }
 
 .pull-indicator {
@@ -460,7 +460,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 36px;
+  margin-top: 32px;
 }
 .done-header h2 {
   margin: 0;
@@ -472,7 +472,7 @@ body {
 }
 
 .section-title {
-  margin: 36px 0 8px;
+  margin: 32px 0 8px;
   /* Keeps the heading clear of the floating back button when scrolled to. */
   scroll-margin-top: calc(var(--topnav-height) + 72px);
   font-family: var(--font-serif);
@@ -494,7 +494,7 @@ body {
   display: grid;
   grid-template: 'title new' auto 'search search' auto / minmax(0, 1fr) auto;
   align-items: center;
-  gap: 18px 16px;
+  gap: 16px;
 }
 .recipes-header .search {
   grid-area: search;
@@ -502,17 +502,9 @@ body {
 }
 .new-recipe-link {
   grid-area: new;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
   min-width: 44px;
   min-height: 44px;
-  border-radius: 999px;
-  background: var(--fill);
-  color: var(--on-fill);
-  font-weight: 500;
-  text-decoration: none;
+  padding: 0;
 }
 .new-recipe-link span {
   display: none;
@@ -520,7 +512,7 @@ body {
 @media (min-width: 640px) {
   .new-recipe-link {
     min-height: 48px;
-    padding: 0 24px 0 20px;
+    padding: 0 24px;
   }
   .new-recipe-link span {
     display: inline;
@@ -538,8 +530,8 @@ body {
 .recipe-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 28px 16px;
-  margin: 14px 0 0;
+  gap: 24px 16px;
+  margin: 16px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -630,7 +622,7 @@ body {
   }
 }
 .recipe-intro .recipe-meta {
-  margin-top: 10px;
+  margin-top: 8px;
   font-size: 15px;
 }
 .ingredients-head {
@@ -638,18 +630,15 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  margin: 28px 0 8px;
+  margin: 32px 0 8px;
 }
 .ingredients-head .section-title {
-  margin: 0;
-}
-.ingredients-head .stepper {
-  width: 176px;
   margin: 0;
 }
 
 @media (min-width: 1024px) {
   .page-wide {
+    --column-edge: max(24px, calc(50vw - 560px));
     max-width: 1168px;
   }
   .recipe-head {
@@ -661,7 +650,7 @@ body {
   .recipe-links {
     grid-area: links;
     display: flex;
-    gap: 28px;
+    gap: 24px;
     /* Lines the text up with the top of the photo, not the 44px tap target. */
     margin-top: -12px;
   }
@@ -717,7 +706,7 @@ body {
     display: grid;
     grid-template-columns: 380px minmax(0, 1fr);
     gap: 64px;
-    margin-top: 40px;
+    margin-top: 32px;
     padding-top: 32px;
     border-top: 1px solid var(--line);
   }
@@ -730,6 +719,21 @@ body {
     margin: -4px;
     padding: 4px;
     overflow-y: auto;
+  }
+  .cook .recipe-ingredients {
+    /* Clears the close button. */
+    top: 72px;
+    max-height: calc(100vh - 96px);
+  }
+  .recipe-head:has([data-selecting]) + .recipe-body .recipe-ingredients {
+    /* Leaves room for the docked buttons too. */
+    max-height: calc(100vh - var(--topnav-height) - 113px);
+  }
+  .dock[data-selecting] .action-bar {
+    max-width: 1120px;
+  }
+  .dock[data-selecting] button {
+    flex: 0 0 186px;
   }
   .ingredients-head {
     margin-top: 0;
@@ -750,37 +754,19 @@ body {
   max-width: 592px;
   margin: 0 auto;
   display: flex;
-  gap: 10px;
+  gap: 8px;
 }
 .action-bar button {
   flex: 1;
-  min-height: 48px;
   padding: 0 8px;
-  border: 1px solid var(--ring);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--accent);
-  font: inherit;
-  font-size: 15px;
-  font-weight: 500;
-  cursor: pointer;
-}
-.action-bar .primary {
-  border-color: var(--fill);
-  background: var(--fill);
-  color: var(--on-fill);
-}
-.action-bar button:disabled {
-  opacity: 0.5;
-  cursor: default;
 }
 
 .stepper {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 24px;
-  border: 1px solid var(--ring);
+  width: 176px;
+  border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--field);
 }
@@ -793,9 +779,11 @@ body {
   justify-content: center;
   width: 44px;
   height: 44px;
+  padding: 4px;
   border: 0;
   border-radius: 50%;
-  background: transparent;
+  /* The circle is 36px, the tap target 44px. */
+  background: var(--tint) content-box;
   color: var(--accent);
   cursor: pointer;
 }
@@ -848,17 +836,20 @@ body {
   color: var(--muted);
   font-size: 14px;
 }
+.cook .steps {
+  gap: 0;
+}
 .cook .steps li {
   display: block;
   font-family: inherit;
-  font-size: inherit;
+  font-size: 20px;
 }
 .step-toggle {
   display: grid;
   grid-template-columns: 28px minmax(0, 1fr);
   gap: 12px;
   width: 100%;
-  padding: 0;
+  padding: 8px 0;
   border: 0;
   background: transparent;
   color: inherit;
@@ -891,7 +882,7 @@ body {
 .steps {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
 }
 .steps li {
   display: grid;
@@ -901,6 +892,14 @@ body {
   font-size: 18px;
   line-height: 1.45;
   text-wrap: pretty;
+}
+.section-title + .steps {
+  margin-top: 16px;
+}
+.servings-note {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 14px;
 }
 .step-number {
   font-family: var(--font-serif);
@@ -996,18 +995,6 @@ body {
   top: 12px;
   right: var(--column-edge);
   min-height: 44px;
-  padding: 0 20px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--fill);
-  color: var(--on-fill);
-  font: inherit;
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.save-button:disabled {
-  opacity: 0.6;
 }
 
 .editor,
@@ -1016,7 +1003,7 @@ body {
 .editor-content {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 24px;
 }
 .editor .page-title {
   margin-top: 24px;
@@ -1027,12 +1014,15 @@ body {
 .editor .section-title {
   margin: 16px 0 -8px;
 }
-.editor .stepper {
-  margin-top: 0;
-}
 .field-label {
   font-size: 14px;
   color: var(--muted);
+}
+.field-inline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
 }
 .field-row {
   display: grid;
@@ -1082,7 +1072,7 @@ textarea.editor-input {
 .editor-steps {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1164,7 +1154,6 @@ textarea.editor-input {
   }
   .editor-header .save-button {
     margin-left: auto;
-    padding: 0 28px;
   }
   .editor-columns {
     display: grid;
@@ -1224,10 +1213,10 @@ textarea.editor-input {
   }
 }
 .confirm-body {
-  padding: 24px 20px 20px;
+  padding: 24px;
 }
 .confirm p {
-  margin: 0 0 20px;
+  margin: 0 0 24px;
   font-size: 17px;
   line-height: 1.4;
 }
@@ -1294,7 +1283,7 @@ textarea.editor-input {
 }
 
 .ingredient-section {
-  margin: 20px 0 0;
+  margin: 24px 0 0;
   font-size: 13px;
   font-weight: 500;
   letter-spacing: 0.06em;
@@ -1333,11 +1322,6 @@ textarea.editor-input {
   padding-top: 32px;
   border-top: 1px solid var(--line);
 }
-.new-recipe-or .button-secondary {
-  display: inline-flex;
-  align-items: center;
-  text-decoration: none;
-}
 .editor-section {
   margin: 0 0 4px;
   font-size: 13px;
@@ -1352,7 +1336,7 @@ textarea.editor-input {
   align-items: center;
   gap: 8px;
   margin: 20px 0 0;
-  padding: 0 6px 0 16px;
+  padding: 0 2px 0 16px;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--field);
@@ -1383,8 +1367,8 @@ textarea.editor-input {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -1478,18 +1462,13 @@ textarea.editor-input {
   margin-left: 8px;
   color: var(--accent);
 }
-.dinner-add:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
 .dinner-skip {
   border: 0;
   background: transparent;
   color: var(--muted);
 }
 .dinner-label {
-  display: block;
-  margin-bottom: 2px;
+  margin: 0 0 2px;
   color: var(--muted);
   font-size: 13px;
   font-weight: 500;
@@ -1499,6 +1478,12 @@ textarea.editor-input {
   font-family: var(--font-serif);
   font-size: 18px;
   line-height: 1.2;
+}
+.dinner-time {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 13px;
 }
 .dinner .ingredients {
   margin-right: 6px;
@@ -1511,11 +1496,8 @@ textarea.editor-input {
 .dinner-actions {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 8px;
   margin-top: 16px;
-}
-.dinner-actions .text-button {
-  font-size: 15px;
 }
 
 .suggest-button {
@@ -1524,19 +1506,18 @@ textarea.editor-input {
   gap: 8px;
   min-height: 44px;
   margin-top: 16px;
-  padding: 0 18px;
-  border: 1px solid var(--ring);
+  padding: 0 16px;
+  border: 0;
   border-radius: 999px;
-  background: transparent;
+  background: var(--tint);
   color: var(--accent);
   font: inherit;
   font-size: 15px;
   font-weight: 500;
   cursor: pointer;
 }
-.suggest-button:disabled {
-  opacity: 0.5;
-  cursor: default;
+.suggest-button[data-suggested] {
+  background: var(--tile);
 }
 
 .tag-filter {
@@ -1558,6 +1539,8 @@ textarea.editor-input {
     flex-wrap: wrap;
     margin-inline: -11px;
     padding: 0;
+    /* Scrolling would clip the focus outline. */
+    overflow: visible;
   }
 }
 
@@ -1574,4 +1557,81 @@ textarea.editor-input {
   border-style: dashed;
   border-color: var(--accent);
   color: var(--accent);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+/* Faded aubergine still looks active in dark mode. */
+.button-primary:disabled,
+.add-bar button:disabled {
+  border-color: transparent;
+  background: var(--tint);
+  color: var(--muted);
+  opacity: 1;
+}
+/* Floats over the form on phones, so the tint needs something behind it. */
+.button-primary.save-button:disabled {
+  background: linear-gradient(var(--tint), var(--tint)) var(--bg);
+}
+
+@media (hover: hover) {
+  .check-button[aria-checked='false']:hover .check,
+  .ingredient-toggle[aria-checked='false']:hover .check,
+  .step-toggle[aria-checked='false']:hover .step-check {
+    background: var(--tint);
+  }
+  .button-secondary:not(:disabled):hover,
+  .suggest-button:not(:disabled):hover,
+  .float-button:hover,
+  .stepper button:not(:disabled):hover,
+  .dinner-add:not(:disabled):hover,
+  .dinner-skip:hover,
+  .delete-button:hover,
+  .editor-row-actions button:not(:disabled):hover,
+  .search button:hover {
+    background-image: linear-gradient(var(--tint), var(--tint));
+  }
+  .button-primary:not(:disabled):hover,
+  .add-bar button:not(:disabled):hover {
+    background-image: linear-gradient(var(--shade), var(--shade));
+  }
+  .text-button:not(:disabled):hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .tag-chips button:hover span {
+    background: var(--tint);
+    color: var(--ink);
+  }
+  .tag-chips button[aria-pressed='true']:hover span {
+    background: linear-gradient(var(--shade), var(--shade)) var(--fill);
+    color: var(--on-fill);
+  }
+}
+.button-primary:not(:disabled):active,
+.button-secondary:not(:disabled):active,
+.suggest-button:not(:disabled):active,
+.float-button:active,
+.stepper button:not(:disabled):active,
+.dinner-add:not(:disabled):active,
+.dinner-skip:active,
+.delete-button:active,
+.add-bar button:not(:disabled):active,
+.editor-row-actions button:not(:disabled):active,
+.search button:active {
+  background-image: linear-gradient(var(--pressed), var(--pressed));
+}
+.text-button:not(:disabled):active,
+.tag-chips button:active {
+  opacity: 0.6;
+}
+@media (min-width: 1024px) {
+  .recipe-links .float-button:hover,
+  .recipe-links .float-button:active {
+    background-image: none;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }

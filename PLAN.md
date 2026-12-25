@@ -87,6 +87,8 @@ Warm paper, serif headings, hairline rows and one accent, aubergine. Everything 
 **Type:** Vollkorn for headings and recipe steps; Schibsted Grotesk for UI and body, and for steps in cooking mode; tabular figures for amounts.
 
 **Controls:**
+- One filled button (main action), one outlined (second choice), text links for smaller actions, round icon buttons, and a tinted toggle used only for the dinner suggestion.
+- Gaps: 4, 8, 12, 16, 24, 32, 48, 64. 8-16 within a group, 24-32 between groups.
 - Buttons, search, add field and servings control are fully rounded on every screen size. Photos have 8px corners.
 - Phone: flat tab bar at the bottom, with the add field or the recipe's two buttons in an opaque dock above it.
 - From 640px: the menu is text only, along the top.
@@ -96,7 +98,7 @@ Warm paper, serif headings, hairline rows and one accent, aubergine. Everything 
 
 ## Screens
 
-1. **Handleliste** (home — the screen opened most often, so the app launches here) — shared list, quick-add input (above the menu on phone, under the title from 1024px), tick off, clear checked. Items added from a recipe show a small recipe label.
+1. **Handleliste** (home — the screen opened most often, so the app launches here) — shared list, quick-add input (above the menu on phone, under the title from 640px, where the menu moves to the top), tick off, clear checked. Items added from a recipe show a small recipe label.
 2. **Oppskrifter** — recipe cards with photo, search box (matches title, tags and ingredient names; every word must match, title matches first), tag filter chips.
 3. **Recipe view** — photo, servings stepper (− 4 +) that rescales live, ingredients, steps, "Legg i handleliste" button, "Start matlaging" button.
 4. **Cooking mode** — the whole recipe on one page (no tab bar, no step-by-step paging), steps can be ticked off, screen kept awake via the Wake Lock API, ingredient amounts at the servings chosen on the recipe.
