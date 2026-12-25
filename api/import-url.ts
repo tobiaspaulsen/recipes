@@ -1,4 +1,4 @@
-import { createClient } from '@supabase/supabase-js'
+import { fail, fetchPublic, readUpTo, rejectUnlessLoggedIn, requestedUrl } from './_shared.js'
 
 export type RecipeDraft = {
   title: string
@@ -7,61 +7,34 @@ export type RecipeDraft = {
   cookMinutes: number | null
   ingredients: string[]
   steps: string[]
+  imageUrl: string | null
   sourceUrl: string
 }
 
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json }
 type JsonObject = { [key: string]: Json }
 
-const json = (body: unknown, status = 200) => Response.json(body, { status })
-const fail = (status: number, error: string) => json({ error }, status)
+const MAX_BYTES = 5_000_000
 
 export async function POST(request: Request) {
-  // The Supabase URL and publishable key are public; Vercel needs them as project env vars at runtime.
-  const supabaseUrl = process.env.VITE_SUPABASE_URL
-  const supabaseKey = process.env.VITE_SUPABASE_PUBLISHABLE_KEY
-  if (!supabaseUrl || !supabaseKey) return fail(500, 'Serveren mangler Supabase-oppsett.')
+  const rejected = await rejectUnlessLoggedIn(request)
+  if (rejected) return rejected
 
-  const token = request.headers.get('authorization')?.replace(/^Bearer /, '')
-  if (!token) return fail(401, 'Ikke logget inn.')
-  const { data, error } = await createClient(supabaseUrl, supabaseKey).auth.getUser(token)
-  if (error || !data.user) return fail(401, 'Ikke logget inn.')
-
-  const { url } = (await request.json().catch(() => ({}))) as { url?: unknown }
-  const pageUrl = typeof url === 'string' ? parseUrl(url.trim()) : null
+  const pageUrl = await requestedUrl(request)
   if (!pageUrl) return fail(400, 'Det ser ikke ut som en lenke.')
 
   let html: string
   try {
-    const page = await fetch(pageUrl, {
-      headers: {
-        // Several recipe sites turn away requests that don't look like a browser.
-        'User-Agent':
-          'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
-        Accept: 'text/html,application/xhtml+xml',
-        'Accept-Language': 'nb-NO,nb;q=0.9,en;q=0.8',
-      },
-      redirect: 'follow',
-      signal: AbortSignal.timeout(10_000),
-    })
+    const page = await fetchPublic(pageUrl, 'text/html,application/xhtml+xml')
     if (!page.ok) return fail(502, `Siden svarte med feil (${page.status}).`)
-    html = await page.text()
+    html = new TextDecoder().decode(await readUpTo(page, MAX_BYTES))
   } catch {
     return fail(502, 'Fikk ikke hentet siden.')
   }
 
   const recipe = extractRecipe(html, pageUrl.href)
   if (!recipe) return fail(422, 'Fant ingen oppskrift på siden.')
-  return json(recipe)
-}
-
-function parseUrl(text: string) {
-  try {
-    const url = new URL(/^https?:\/\//i.test(text) ? text : `https://${text}`)
-    return url.protocol === 'http:' || url.protocol === 'https:' ? url : null
-  } catch {
-    return null
-  }
+  return Response.json(recipe)
 }
 
 export function extractRecipe(html: string, sourceUrl: string): RecipeDraft | null {
@@ -108,6 +81,7 @@ function toDraft(recipe: JsonObject, sourceUrl: string): RecipeDraft | null {
     cookMinutes: prepMinutes === null && cookMinutes === null ? minutes(recipe.totalTime) : cookMinutes,
     ingredients: list(recipe.recipeIngredient).map(text).filter(Boolean),
     steps: steps(recipe.recipeInstructions),
+    imageUrl: imageUrl(recipe.image, sourceUrl),
     sourceUrl,
   }
 }
@@ -144,6 +118,15 @@ function steps(value: Json | undefined): string[] {
     if (item.itemListElement) return steps(item.itemListElement)
     return [text(item.text ?? item.name)].filter(Boolean)
   })
+}
+
+// image is a URL, an ImageObject, or a list of either.
+function imageUrl(value: Json | undefined, pageUrl: string) {
+  for (const item of list(value)) {
+    const address = text(item && typeof item === 'object' && !Array.isArray(item) ? (item.url ?? item.contentUrl) : item)
+    if (address && URL.canParse(address, pageUrl)) return new URL(address, pageUrl).href
+  }
+  return null
 }
 
 function servings(value: Json | undefined) {

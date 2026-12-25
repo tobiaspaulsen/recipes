@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useConfirm } from '../components/ConfirmDialog'
 import { TagPicker } from '../components/TagPicker'
-import { siteName, type RecipeDraft } from '../lib/importRecipe'
+import { importImage, siteName, type RecipeDraft } from '../lib/importRecipe'
 import { useFlip } from '../lib/motion'
 import { parseIngredient } from '../lib/parseIngredient'
 import { photoUrl, preparePhoto, removePhoto, uploadPhoto, type PreparedPhoto } from '../lib/photos'
@@ -110,7 +110,7 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
         : [newStep(), newStep()],
   )
   const [photo, setPhoto] = useState<PhotoDraft>(recipe?.imagePath ? { kind: 'saved', path: recipe.imagePath } : null)
-  const [readingPhoto, setReadingPhoto] = useState(false)
+  const [readingPhoto, setReadingPhoto] = useState(Boolean(draft?.imageUrl))
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [confirm, confirmDialog] = useConfirm()
@@ -123,6 +123,31 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
   }, [])
   useFlip(ingredientsRef, mounted.current)
   useFlip(stepsRef, mounted.current)
+
+  const importedImageUrl = draft?.imageUrl
+  useEffect(() => {
+    if (!importedImageUrl) return
+    const controller = new AbortController()
+    // Saving waits for the photo, so a slow site must not hold it up for long.
+    const timeout = setTimeout(() => controller.abort(), 15_000)
+    let left = false
+    importImage(importedImageUrl, controller.signal)
+      .then(preparePhoto)
+      .then((prepared) => {
+        // Keeps a photo picked while this one was loading.
+        if (!left) setPhoto((current) => current ?? { kind: 'new', photo: prepared })
+      })
+      // The photo is a bonus; the recipe can be saved without it.
+      .catch(() => {})
+      .finally(() => {
+        clearTimeout(timeout)
+        if (!left) setReadingPhoto(false)
+      })
+    return () => {
+      left = true
+      controller.abort()
+    }
+  }, [importedImageUrl])
 
   const photoSrc = photo?.kind === 'new' ? photo.photo.preview : photo ? photoUrl(photo.path, 'small') : null
   const snapshot = JSON.stringify([title, servings, prep, cook, tags, notes, ingredients, steps, photo])
@@ -237,7 +262,7 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
         <button type="button" className="float-button glass" aria-label="Avbryt" onClick={close}>
           <X size={22} aria-hidden />
         </button>
-        <button type="submit" className="save-button" disabled={busy}>
+        <button type="submit" className="save-button" disabled={busy || readingPhoto}>
           {busy ? 'Lagrer…' : 'Lagre'}
         </button>
 
