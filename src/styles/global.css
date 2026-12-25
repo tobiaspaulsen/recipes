@@ -466,18 +466,83 @@ body {
   color: var(--ink);
   font-weight: 600;
 }
+.recipes-header {
+  display: grid;
+  grid-template: 'title new' auto 'search search' auto / minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px 16px;
+}
+.recipes-header .search {
+  grid-area: search;
+  margin: 0;
+}
+.new-recipe-link {
+  grid-area: new;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--on-fill);
+  font-weight: 500;
+  text-decoration: none;
+}
+.new-recipe-link span {
+  display: none;
+}
+@media (min-width: 640px) {
+  .new-recipe-link {
+    min-height: 48px;
+    padding: 0 24px 0 20px;
+  }
+  .new-recipe-link span {
+    display: inline;
+  }
+}
+@media (min-width: 1024px) {
+  .recipes-header {
+    grid-template: 'title search new' auto / minmax(0, 1fr) 400px auto;
+  }
+  .recipes-header .page-title {
+    font-size: 46px;
+  }
+}
 
 .recipe-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 28px 16px;
-  margin: 28px 0 0;
+  margin: 14px 0 0;
   padding: 0;
   list-style: none;
 }
-@media (min-width: 720px) {
+@media (min-width: 640px) {
   .recipe-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .recipe-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 32px 24px;
+  }
+  .recipe-grid .recipe-card-photo,
+  .recipe-grid .photo-fallback {
+    aspect-ratio: 4 / 3;
+  }
+  .recipe-grid .recipe-card-title {
+    font-size: 21px;
+  }
+}
+@media (hover: hover) {
+  .recipe-grid a:hover .recipe-card-title {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
   }
 }
 .recipe-grid a {
@@ -905,19 +970,6 @@ body {
   .toast {
     animation: none !important;
   }
-}
-
-.icon-button {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  align-self: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: var(--fill);
-  color: var(--on-fill);
 }
 
 .save-button {
@@ -1413,6 +1465,29 @@ textarea.editor-input {
   gap: 6px;
   color: var(--muted);
   font-size: 15px;
+}
+
+.tag-filter {
+  gap: 0;
+  margin-top: 6px;
+  padding: 0 12px;
+}
+.tag-filter button {
+  color: var(--accent);
+  font-size: 16px;
+  font-weight: 500;
+}
+.tag-filter span {
+  padding: 6px 12px;
+  border-color: transparent;
+}
+/* A mouse can't swipe the row, so show every tag. */
+@media (min-width: 640px) {
+  .tag-filter {
+    flex-wrap: wrap;
+    margin-inline: -12px;
+    padding: 0;
+  }
 }
 
 .tag-picker {

@@ -51,43 +51,43 @@ export function RecipesPage() {
 
   return (
     <>
-      <div className="page-header">
+      <div className="recipes-header">
         <h1 className="page-title">Oppskrifter</h1>
-        <Link to="/oppskrifter/ny" className="icon-button" aria-label="Ny oppskrift">
-          <Plus size={22} aria-hidden />
+        {recipes && recipes.length > 0 && (
+          <form
+            className="search"
+            role="search"
+            onSubmit={(event) => {
+              event.preventDefault()
+              // Hides the keyboard so the results are visible.
+              if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+            }}
+          >
+            <Search size={18} aria-hidden />
+            <input
+              type="search"
+              aria-label="Søk i oppskrifter"
+              placeholder="Søk etter oppskrift eller ingrediens"
+              value={query}
+              onChange={(event) => changeQuery(event.target.value)}
+              enterKeyHint="search"
+              autoComplete="off"
+            />
+            {query && (
+              <button type="button" aria-label="Tøm søket" onClick={() => changeQuery('')}>
+                <X size={18} aria-hidden />
+              </button>
+            )}
+          </form>
+        )}
+        <Link to="/oppskrifter/ny" className="new-recipe-link" aria-label="Ny oppskrift">
+          <Plus size={20} aria-hidden />
+          <span>Ny oppskrift</span>
         </Link>
       </div>
 
-      {recipes && recipes.length > 0 && (
-        <form
-          className="search"
-          role="search"
-          onSubmit={(event) => {
-            event.preventDefault()
-            // Hides the keyboard so the results are visible.
-            if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
-          }}
-        >
-          <Search size={18} aria-hidden />
-          <input
-            type="search"
-            aria-label="Søk i oppskrifter"
-            placeholder="Søk etter oppskrift eller ingrediens"
-            value={query}
-            onChange={(event) => changeQuery(event.target.value)}
-            enterKeyHint="search"
-            autoComplete="off"
-          />
-          {query && (
-            <button type="button" aria-label="Tøm søket" onClick={() => changeQuery('')}>
-              <X size={18} aria-hidden />
-            </button>
-          )}
-        </form>
-      )}
-
       {allTags.length > 0 && (
-        <div className="tag-chips" role="group" aria-label="Filtrer på tagg">
+        <div className="tag-chips tag-filter" role="group" aria-label="Filtrer på tagg">
           {allTags.map((tag) => (
             <button key={tag} type="button" aria-pressed={selectedTags.includes(tag)} onClick={() => toggleTag(tag)}>
               <span>{tag}</span>
