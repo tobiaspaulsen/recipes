@@ -584,7 +584,7 @@ function RemoveButton({ label, onRemove }: { label: string; onRemove: () => void
 
 function DragHandle({ label, ...handlers }: { label: string } & DragHandlers) {
   return (
-    <button type="button" className="drag-handle" aria-label={`Flytt ${label}`} aria-keyshortcuts="ArrowUp ArrowDown" {...handlers}>
+    <button type="button" className="drag-handle" aria-label={`Flytt ${label}`} {...handlers}>
       <GripVertical size={20} aria-hidden />
     </button>
   )

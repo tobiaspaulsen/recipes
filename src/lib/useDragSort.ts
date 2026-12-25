@@ -7,7 +7,7 @@ const MAX_SCROLL_STEP = 14
 
 const marginTop = (row: HTMLElement) => parseFloat(getComputedStyle(row).marginTop)
 
-// The blocks that trade places when the row with this key moves: whole parts for a heading with rows under it, otherwise single rows.
+// A heading with rows under it trades places with whole parts, anything else with single rows.
 function blocksFor(list: HTMLElement, key: string) {
   const rows = [...list.querySelectorAll<HTMLElement>('[data-flip-id]')]
   const parts: HTMLElement[][] = []
