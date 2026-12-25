@@ -78,6 +78,8 @@ async function networkFirst(request) {
 self.addEventListener('fetch', (event) => {
   const { request } = event
   if (request.method !== 'GET') return
+  // The update check needs the real page, and must not store it without its assets.
+  if (request.cache === 'no-store') return
   const url = new URL(request.url)
 
   if (request.mode === 'navigate') return event.respondWith(navigate(event))

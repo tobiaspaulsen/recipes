@@ -1,5 +1,6 @@
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom'
 import { Layout } from './components/Layout'
+import { watchForUpdates } from './lib/updates'
 import { CookPage } from './pages/CookPage'
 import { NewRecipePage } from './pages/NewRecipePage'
 import { RecipeEditorPage } from './pages/RecipeEditorPage'
@@ -24,6 +25,8 @@ const router = createBrowserRouter([
     ],
   },
 ])
+
+if (import.meta.env.PROD) watchForUpdates(router)
 
 export function App() {
   return <RouterProvider router={router} />
