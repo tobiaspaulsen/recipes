@@ -41,10 +41,57 @@ export async function POST(request: Request) {
   }
 
   const recipe = extractRecipe(html, pageUrl.href)
-  if (recipe?.ingredients.length) return Response.json(recipe)
+  if (recipe?.ingredients.length) return Response.json(await cleanUp(recipe, html))
 
   const response = await readPage(html, pageUrl.href)
-  return !response.ok && recipe ? Response.json(recipe) : response
+  return !response.ok && recipe ? Response.json({ ...recipe, cleanUpFailed: true }) : response
+}
+
+// Recipe data has the ingredients as plain lines, so Claude splits out the notes and finds the parts on the page.
+async function cleanUp(recipe: RecipeDraft, html: string) {
+  try {
+    const page = pageText(html).slice(0, MAX_PAGE_CHARACTERS)
+    const cleaned = await readRecipe([
+      { type: 'text', text: `<recipe_data>\n${recipeText(recipe)}\n</recipe_data>\n<page_text>\n${page}\n</page_text>` },
+    ])
+    const kept = cleaned.ingredients.map(({ line, note }) => `${line} ${note ?? ''}`)
+    if (!keepsAmounts(recipe.ingredients, kept)) throw new Error('The amounts were changed')
+    if (recipe.steps.length && !cleaned.steps.length) throw new Error('The steps were left out')
+    return {
+      ...cleaned,
+      title: recipe.title,
+      servings: recipe.servings ?? cleaned.servings,
+      prepMinutes: recipe.prepMinutes ?? (recipe.cookMinutes === null ? cleaned.prepMinutes : null),
+      cookMinutes: recipe.cookMinutes ?? (recipe.prepMinutes === null ? cleaned.cookMinutes : null),
+      imageUrl: recipe.imageUrl ?? sharedImage(html, recipe.sourceUrl),
+      sourceUrl: recipe.sourceUrl,
+      readByClaude: true,
+    }
+  } catch (error) {
+    console.error('Cleaning up the recipe failed:', error instanceof Error ? error.message : error)
+    return { ...recipe, cleanUpFailed: true }
+  }
+}
+
+function recipeText(recipe: RecipeDraft) {
+  const steps = recipe.steps.flatMap((step, index) => {
+    const section = recipe.stepSections[index]
+    return section && section !== recipe.stepSections[index - 1] ? [`${section}:`, step] : [step]
+  })
+  return [recipe.title, '', 'Ingredients:', ...recipe.ingredients, '', 'Steps:', ...steps].join('\n')
+}
+
+const FRACTIONS: Record<string, string> = { '½': '1/2', '¼': '1/4', '¾': '3/4', '⅓': '1/3', '⅔': '2/3', '⅛': '1/8' }
+
+// Catches amounts that were changed, dropped or made up. One line can become two, as in "1/2 tsp each thyme and oregano".
+export function keepsAmounts(before: string[], after: string[]) {
+  const numbers = (lines: string[]) => {
+    const text = lines.join('\n').replace(/\bnotes?\s*\d+/gi, '')
+    const plain = text.replace(/[½¼¾⅓⅔⅛]/g, (fraction) => ` ${FRACTIONS[fraction]} `)
+    return [...new Set(plain.match(/\d+/g))].sort().join(' ')
+  }
+  const withAmount = before.filter((line) => /[\d½¼¾⅓⅔⅛]/.test(line))
+  return numbers(before) === numbers(after) && after.length >= withAmount.length
 }
 
 async function readPage(html: string, sourceUrl: string) {

@@ -47,6 +47,8 @@ const INSTRUCTIONS = `You turn pasted text or photos into a recipe for a househo
 
 Text is often copied from a web page, so skip menus, ads, comments and life stories. Photos show a cookbook page, a handwritten note or a screen. Several photos belong to the same recipe, but may be in the wrong order. If they show more than one recipe, use the most complete one. Read amounts carefully, fractions above all. Never guess at something you can't read: leave it out and say so in unsure.
 
+Recipes from a link can come as recipe_data, which the site has written for machines, and page_text, the text of the same page. Take the ingredients, amounts and steps from recipe_data, and include every one. Keep its steps as they are divided, so don't split them. Use page_text only for what recipe_data lacks: the sub-headings ingredients and steps are listed under, and any part of the recipe that is missing. A difference between the two is not a reason to be unsure if recipe_data is clear.
+
 Keep the original language. Don't translate, and don't add anything the source doesn't say. Use null for what is missing.
 
 - title: the name of the dish. If the recipe has no name, write a short one in the same language.
