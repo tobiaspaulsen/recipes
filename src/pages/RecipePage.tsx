@@ -1,8 +1,9 @@
-import { Check, ChevronLeft, CookingPot, Minus, Pencil, Plus, Utensils } from 'lucide-react'
+import { Check, ChevronLeft, CookingPot, Pencil, Utensils, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { IngredientList } from '../components/IngredientList'
 import { RecipeMeta } from '../components/RecipeMeta'
+import { ServingsStepper } from '../components/ServingsStepper'
 import { siteName } from '../lib/importRecipe'
 import { photoUrl } from '../lib/photos'
 import { shoppingName } from '../lib/scale'
@@ -24,6 +25,7 @@ export function RecipePage() {
   const [chosenServings, setChosenServings] = useState<number | undefined>(() => servingsByRecipe.get(id))
   const [selecting, setSelecting] = useState(false)
   const [skipped, setSkipped] = useState<Set<string>>(new Set())
+  const [suggesting, setSuggesting] = useState(false)
   const [added, setAdded] = useState<number | null>(null)
   const ingredientsRef = useRef<HTMLHeadingElement>(null)
 
@@ -58,6 +60,12 @@ export function RecipePage() {
   function setServings(next: number) {
     servingsByRecipe.set(id, next)
     setChosenServings(next)
+  }
+
+  async function suggestRecipe() {
+    setSuggesting(true)
+    await suggest(id)
+    setSuggesting(false)
   }
 
   function startSelecting() {
@@ -108,29 +116,24 @@ export function RecipePage() {
           <h1 className="page-title">{recipe.title}</h1>
           <RecipeMeta {...recipe} />
 
-          <div className="suggest-row">
-            {suggested ? (
-              <>
-                <span className="suggest-status">
-                  <Check size={16} aria-hidden />
-                  Foreslått til middag
-                </span>
-                <button type="button" className="text-button" onClick={() => withdraw(recipe.id)}>
-                  Trekk tilbake
-                </button>
-              </>
-            ) : (
-              <button
-                type="button"
-                className="pill-button surface"
-                disabled={!suggestions}
-                onClick={() => suggest(recipe.id)}
-              >
-                <Utensils size={16} aria-hidden />
-                Foreslå til middag
-              </button>
-            )}
-          </div>
+          {suggested ? (
+            <button
+              type="button"
+              className="suggest-button"
+              data-suggested
+              aria-label="Foreslått til middag, fjern forslaget"
+              onClick={() => withdraw(recipe.id)}
+            >
+              <Check size={18} aria-hidden />
+              Foreslått til middag
+              <X size={16} aria-hidden />
+            </button>
+          ) : (
+            <button type="button" className="suggest-button" disabled={!suggestions || suggesting} onClick={suggestRecipe}>
+              <Utensils size={18} aria-hidden />
+              {suggesting ? 'Foreslår…' : 'Foreslå til middag'}
+            </button>
+          )}
           {suggestError && <p className="error">{suggestError}</p>}
 
           <div className="recipe-actions">
@@ -138,19 +141,23 @@ export function RecipePage() {
               <div className="action-bar">
                 {selecting ? (
                   <>
-                    <button type="button" className="primary" disabled={chosen.length === 0} onClick={addChosen}>
+                    <button type="button" className="button-primary" disabled={chosen.length === 0} onClick={addChosen}>
                       Legg til {countText(chosen.length)}
                     </button>
-                    <button type="button" onClick={() => setSelecting(false)}>
+                    <button type="button" className="button-secondary" onClick={() => setSelecting(false)}>
                       Avbryt
                     </button>
                   </>
                 ) : (
                   <>
-                    <button type="button" className="primary" onClick={startSelecting}>
+                    <button type="button" className="button-primary" onClick={startSelecting}>
                       Legg i handleliste
                     </button>
-                    <button type="button" onClick={() => navigate(`/oppskrifter/${recipe.id}/lag?porsjoner=${servings}`)}>
+                    <button
+                      type="button"
+                      className="button-secondary"
+                      onClick={() => navigate(`/oppskrifter/${recipe.id}/lag?porsjoner=${servings}`)}
+                    >
                       Start matlaging
                     </button>
                   </>
@@ -167,26 +174,13 @@ export function RecipePage() {
             <h2 className="section-title" ref={ingredientsRef}>
               Ingredienser
             </h2>
-            <div className="stepper">
-              <button
-                type="button"
-                aria-label="Færre porsjoner"
-                onClick={() => setServings(Math.max(1, servings - 1))}
-              >
-                <Minus size={18} aria-hidden />
-              </button>
-              <span aria-live="polite">
-                {servings} {servings === 1 ? 'person' : 'personer'}
-              </span>
-              <button
-                type="button"
-                aria-label="Flere porsjoner"
-                onClick={() => setServings(Math.min(20, servings + 1))}
-              >
-                <Plus size={18} aria-hidden />
-              </button>
-            </div>
+            <ServingsStepper value={servings} onChange={setServings} />
           </div>
+          {servings !== recipe.servings && (
+            <p className="servings-note">
+              Regnet om fra {recipe.servings} {recipe.servings === 1 ? 'person' : 'personer'}
+            </p>
+          )}
           <IngredientList
             className="choose-ingredients"
             ingredients={recipe.ingredients}

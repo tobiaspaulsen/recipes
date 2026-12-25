@@ -1,7 +1,8 @@
-import { Camera, ChevronDown, ChevronUp, Minus, Plus, Trash2, X } from 'lucide-react'
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { Camera, ChevronDown, ChevronUp, Plus, Trash2, X } from 'lucide-react'
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useConfirm } from '../components/ConfirmDialog'
+import { ServingsStepper } from '../components/ServingsStepper'
 import { TagPicker } from '../components/TagPicker'
 import { importImage, siteName, type RecipeDraft } from '../lib/importRecipe'
 import { useFlip } from '../lib/motion'
@@ -49,9 +50,19 @@ function moved<T>(list: T[], index: number, delta: number) {
 }
 
 function growToFit(element: HTMLTextAreaElement | null) {
+  // The CSS does it where supported, and also follows font loading and window resizing.
+  if (CSS.supports('field-sizing', 'content')) return
   if (!element) return
   element.style.height = 'auto'
   element.style.height = `${element.scrollHeight}px`
+}
+
+const isEnterInInput = (event: KeyboardEvent) =>
+  event.key === 'Enter' && !event.nativeEvent.isComposing && event.target instanceof HTMLInputElement && event.target.type !== 'file'
+
+// Enter in a field would otherwise save the recipe and close the editor.
+function keepOpenOnEnter(event: KeyboardEvent) {
+  if (isEnterInInput(event)) event.preventDefault()
 }
 
 export function RecipeEditorPage() {
@@ -116,6 +127,7 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
   const [busy, setBusy] = useState(false)
   const [confirm, confirmDialog] = useConfirm()
   const ingredientsRef = useRef<HTMLUListElement>(null)
+  const focusKey = useRef<string | null>(null)
   const stepsRef = useRef<HTMLOListElement>(null)
   // False during the first layout pass, so the rows don't all fade in when the form opens.
   const mounted = useRef(false)
@@ -123,6 +135,13 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
     mounted.current = true
   }, [])
   useFlip(ingredientsRef, mounted.current)
+
+  useEffect(() => {
+    if (!focusKey.current) return
+    ingredientsRef.current?.querySelector<HTMLInputElement>(`[data-flip-id='${focusKey.current}'] input`)?.focus()
+    focusKey.current = null
+  }, [ingredients])
+
   useFlip(stepsRef, mounted.current)
 
   const importedImageUrl = draft?.imageUrl
@@ -165,6 +184,12 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
   async function close() {
     if (dirty && !(await confirm(recipe ? 'Forkaste endringene?' : 'Forkaste oppskriften?', 'Forkast'))) return
     leave()
+  }
+
+  function insertIngredientAfter(index: number) {
+    const added = { ...newIngredient(), section: ingredients[index].section }
+    focusKey.current = added.key
+    setIngredients((prev) => [...prev.slice(0, index + 1), added, ...prev.slice(index + 1)])
   }
 
   const updateIngredient = (key: string, patch: Partial<IngredientDraft>) =>
@@ -259,15 +284,16 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
 
   return (
     <>
-      <form className="editor" onSubmit={save} noValidate>
-        <button type="button" className="float-button surface" aria-label="Avbryt" onClick={close}>
-          <X size={22} aria-hidden />
-        </button>
-        <button type="submit" className="save-button" disabled={busy || readingPhoto}>
-          {busy ? 'Lagrer…' : 'Lagre'}
-        </button>
-
-        <h1 className="page-title">{recipe ? 'Endre oppskrift' : 'Ny oppskrift'}</h1>
+      <form className="editor" onSubmit={save} onKeyDown={keepOpenOnEnter} noValidate>
+        <div className="task-header">
+          <button type="button" className="float-button surface" aria-label="Avbryt" onClick={close}>
+            <X size={22} aria-hidden />
+          </button>
+          <h1 className="page-title">{recipe ? 'Endre oppskrift' : 'Ny oppskrift'}</h1>
+          <button type="submit" className="button-primary save-button" disabled={busy || readingPhoto}>
+            {busy ? 'Lagrer…' : 'Lagre'}
+          </button>
+        </div>
         {draft && (
           <p className="editor-hint">
             Hentet fra {siteName(draft.sourceUrl)}. Sjekk at mengdene stemmer. Cups, oz, lb og °F regnes om til norske mål.
@@ -280,188 +306,188 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
           </p>
         )}
 
-        <div className="editor-photo">
-          <label className="editor-photo-frame" aria-busy={readingPhoto}>
-            {photoSrc ? (
-              <img src={photoSrc} alt="" />
-            ) : (
-              <span className="editor-photo-empty">
-                <Camera size={28} strokeWidth={1.5} aria-hidden />
-                {readingPhoto ? 'Leser bildet…' : 'Legg til bilde'}
-              </span>
-            )}
-            <input
-              type="file"
-              accept="image/*"
-              className="sr-only"
-              aria-label={photo ? 'Bytt bilde' : 'Legg til bilde'}
+        <div className="editor-columns">
+          <div className="editor-about">
+            <div className="editor-photo">
+              <label className="editor-photo-frame" aria-busy={readingPhoto}>
+                {photoSrc ? (
+                  <img src={photoSrc} alt="" />
+                ) : (
+                  <span className="editor-photo-empty">
+                    <Camera size={28} strokeWidth={1.5} aria-hidden />
+                    {readingPhoto ? 'Leser bildet…' : 'Legg til bilde'}
+                  </span>
+                )}
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="sr-only"
+                  aria-label={photo ? 'Bytt bilde' : 'Legg til bilde'}
+                  onChange={(e) => {
+                    pickPhoto(e.target.files?.[0])
+                    // Lets the same file be picked again after removing it.
+                    e.target.value = ''
+                  }}
+                />
+              </label>
+              {photo && (
+                <div className="editor-photo-actions">
+                  <span className="editor-photo-hint">{readingPhoto ? 'Leser bildet…' : 'Trykk på bildet for å bytte'}</span>
+                  <button type="button" className="text-button" onClick={() => setPhoto(null)}>
+                    Fjern bilde
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <div className="field">
+              <label htmlFor="title">Tittel</label>
+              <input id="title" value={title} onChange={(e) => setTitle(e.target.value)} autoComplete="off" />
+            </div>
+
+            <div className="field-inline">
+              <span className="field-label">Mengdene gjelder for</span>
+              <ServingsStepper value={servings} onChange={setServings} />
+            </div>
+
+            <div className="field-row">
+              <div className="field">
+                <label htmlFor="prep">Forberedelse (min)</label>
+                <input id="prep" value={prep} onChange={(e) => setPrep(e.target.value)} inputMode="numeric" autoComplete="off" />
+              </div>
+              <div className="field">
+                <label htmlFor="cook">Tilberedning (min)</label>
+                <input id="cook" value={cook} onChange={(e) => setCook(e.target.value)} inputMode="numeric" autoComplete="off" />
+              </div>
+            </div>
+
+            <TagPicker value={tags} onChange={setTags} />
+          </div>
+
+          <div className="editor-content">
+            <h2 className="section-title">Ingredienser</h2>
+            <ul className="editor-ingredients" ref={ingredientsRef}>
+              {ingredients.map((ingredient, index) => (
+                <li
+                  key={ingredient.key}
+                  data-flip-id={ingredient.key}
+                  onKeyDown={(e) => isEnterInInput(e) && insertIngredientAfter(index)}
+                >
+                  {ingredient.section && ingredient.section !== ingredients[index - 1]?.section && (
+                    <p className="editor-section">{ingredient.section}</p>
+                  )}
+                  <div className="editor-ingredient-main">
+                    <input
+                      className="editor-input editor-quantity"
+                      aria-label={`Mengde, ingrediens ${index + 1}`}
+                      placeholder="Mengde"
+                      value={ingredient.quantity}
+                      onChange={(e) => updateIngredient(ingredient.key, { quantity: e.target.value })}
+                      inputMode="decimal"
+                      autoComplete="off"
+                    />
+                    <select
+                      className="editor-input editor-unit"
+                      aria-label={`Enhet, ingrediens ${index + 1}`}
+                      value={ingredient.unit}
+                      data-empty={!ingredient.unit || undefined}
+                      onChange={(e) => updateIngredient(ingredient.key, { unit: e.target.value })}
+                    >
+                      <option value="">Enhet</option>
+                      {UNITS.map((unit) => (
+                        <option key={unit} value={unit}>
+                          {unit}
+                        </option>
+                      ))}
+                    </select>
+                    <input
+                      className="editor-input"
+                      aria-label={`Navn, ingrediens ${index + 1}`}
+                      placeholder="Ingrediens"
+                      value={ingredient.name}
+                      onChange={(e) => updateIngredient(ingredient.key, { name: e.target.value })}
+                      autoComplete="off"
+                    />
+                  </div>
+                  <div className="editor-ingredient-extra">
+                    <input
+                      className="editor-input"
+                      aria-label={`Notat, ingrediens ${index + 1}`}
+                      placeholder="Notat, f.eks. finhakket"
+                      value={ingredient.note}
+                      onChange={(e) => updateIngredient(ingredient.key, { note: e.target.value })}
+                      autoComplete="off"
+                    />
+                    <RowActions
+                      label={`ingrediens ${index + 1}`}
+                      index={index}
+                      count={ingredients.length}
+                      onMove={(delta) => setIngredients((prev) => moved(prev, index, delta))}
+                      onRemove={() => setIngredients((prev) => prev.filter((i) => i.key !== ingredient.key))}
+                    />
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <button type="button" className="text-button add-row" onClick={() => setIngredients((prev) => [...prev, newIngredient()])}>
+              <Plus size={18} aria-hidden />
+              Legg til ingrediens
+            </button>
+
+            <h2 className="section-title">Fremgangsmåte</h2>
+            <ol className="editor-steps" ref={stepsRef}>
+              {steps.map((step, index) => (
+                <li key={step.key} data-flip-id={step.key}>
+                  <span className="step-number">{index + 1}</span>
+                  <textarea
+                    className="editor-input"
+                    aria-label={`Steg ${index + 1}`}
+                    placeholder="Beskriv steget"
+                    rows={1}
+                    value={step.text}
+                    ref={growToFit}
+                    onChange={(e) => {
+                      updateStep(step.key, e.target.value)
+                      growToFit(e.target)
+                    }}
+                  />
+                  <RowActions
+                    label={`steg ${index + 1}`}
+                    index={index}
+                    count={steps.length}
+                    onMove={(delta) => setSteps((prev) => moved(prev, index, delta))}
+                    onRemove={() => setSteps((prev) => prev.filter((s) => s.key !== step.key))}
+                  />
+                </li>
+              ))}
+            </ol>
+            <button type="button" className="text-button add-row" onClick={() => setSteps((prev) => [...prev, newStep()])}>
+              <Plus size={18} aria-hidden />
+              Legg til steg
+            </button>
+
+            <h2 className="section-title">Notater</h2>
+            <textarea
+              className="editor-input"
+              aria-label="Notater"
+              placeholder="Tips, bytter eller hva som funket sist"
+              rows={1}
+              value={notes}
+              ref={growToFit}
               onChange={(e) => {
-                pickPhoto(e.target.files?.[0])
-                // Lets the same file be picked again after removing it.
-                e.target.value = ''
+                setNotes(e.target.value)
+                growToFit(e.target)
               }}
             />
-          </label>
-          {photo && (
-            <div className="editor-photo-actions">
-              <span className="editor-photo-hint">Trykk på bildet for å bytte</span>
-              <button type="button" className="text-button" onClick={() => setPhoto(null)}>
-                Fjern bilde
+
+            {recipe && (
+              <button type="button" className="text-button delete-recipe" onClick={remove} disabled={busy}>
+                <Trash2 size={18} aria-hidden />
+                Slett oppskrift
               </button>
-            </div>
-          )}
-        </div>
-
-        <div className="field">
-          <label htmlFor="title">Tittel</label>
-          <input id="title" value={title} onChange={(e) => setTitle(e.target.value)} autoComplete="off" />
-        </div>
-
-        <div className="field">
-          <span className="field-label">Porsjoner</span>
-          <div className="stepper">
-            <button type="button" aria-label="Færre porsjoner" onClick={() => setServings((s) => Math.max(1, s - 1))}>
-              <Minus size={18} aria-hidden />
-            </button>
-            <span aria-live="polite">
-              {servings} {servings === 1 ? 'person' : 'personer'}
-            </span>
-            <button type="button" aria-label="Flere porsjoner" onClick={() => setServings((s) => Math.min(50, s + 1))}>
-              <Plus size={18} aria-hidden />
-            </button>
+            )}
           </div>
         </div>
-
-        <div className="field-row">
-          <div className="field">
-            <label htmlFor="prep">Forberedelse (min)</label>
-            <input id="prep" value={prep} onChange={(e) => setPrep(e.target.value)} inputMode="numeric" autoComplete="off" />
-          </div>
-          <div className="field">
-            <label htmlFor="cook">Tilberedning (min)</label>
-            <input id="cook" value={cook} onChange={(e) => setCook(e.target.value)} inputMode="numeric" autoComplete="off" />
-          </div>
-        </div>
-
-        <TagPicker value={tags} onChange={setTags} />
-
-        <h2 className="section-title">Ingredienser</h2>
-        <ul className="editor-ingredients" ref={ingredientsRef}>
-          {ingredients.map((ingredient, index) => (
-            <li key={ingredient.key} data-flip-id={ingredient.key}>
-              {ingredient.section && ingredient.section !== ingredients[index - 1]?.section && (
-                <p className="editor-section">{ingredient.section}</p>
-              )}
-              <div className="editor-ingredient-main">
-                <input
-                  className="editor-input editor-quantity"
-                  aria-label={`Mengde, ingrediens ${index + 1}`}
-                  placeholder="Mengde"
-                  value={ingredient.quantity}
-                  onChange={(e) => updateIngredient(ingredient.key, { quantity: e.target.value })}
-                  inputMode="decimal"
-                  autoComplete="off"
-                />
-                <select
-                  className="editor-input editor-unit"
-                  aria-label={`Enhet, ingrediens ${index + 1}`}
-                  value={ingredient.unit}
-                  data-empty={!ingredient.unit || undefined}
-                  onChange={(e) => updateIngredient(ingredient.key, { unit: e.target.value })}
-                >
-                  <option value="">Enhet</option>
-                  {UNITS.map((unit) => (
-                    <option key={unit} value={unit}>
-                      {unit}
-                    </option>
-                  ))}
-                </select>
-                <input
-                  className="editor-input"
-                  aria-label={`Navn, ingrediens ${index + 1}`}
-                  placeholder="Ingrediens"
-                  value={ingredient.name}
-                  onChange={(e) => updateIngredient(ingredient.key, { name: e.target.value })}
-                  autoComplete="off"
-                />
-              </div>
-              <div className="editor-ingredient-extra">
-                <input
-                  className="editor-input"
-                  aria-label={`Notat, ingrediens ${index + 1}`}
-                  placeholder="Notat, f.eks. finhakket"
-                  value={ingredient.note}
-                  onChange={(e) => updateIngredient(ingredient.key, { note: e.target.value })}
-                  autoComplete="off"
-                />
-                <RowActions
-                  label={`ingrediens ${index + 1}`}
-                  index={index}
-                  count={ingredients.length}
-                  onMove={(delta) => setIngredients((prev) => moved(prev, index, delta))}
-                  onRemove={() => setIngredients((prev) => prev.filter((i) => i.key !== ingredient.key))}
-                />
-              </div>
-            </li>
-          ))}
-        </ul>
-        <button type="button" className="text-button add-row" onClick={() => setIngredients((prev) => [...prev, newIngredient()])}>
-          <Plus size={18} aria-hidden />
-          Legg til ingrediens
-        </button>
-
-        <h2 className="section-title">Fremgangsmåte</h2>
-        <ol className="editor-steps" ref={stepsRef}>
-          {steps.map((step, index) => (
-            <li key={step.key} data-flip-id={step.key}>
-              <span className="step-number">{index + 1}</span>
-              <textarea
-                className="editor-input"
-                aria-label={`Steg ${index + 1}`}
-                placeholder="Beskriv steget"
-                rows={1}
-                value={step.text}
-                ref={growToFit}
-                onChange={(e) => {
-                  updateStep(step.key, e.target.value)
-                  growToFit(e.target)
-                }}
-              />
-              <RowActions
-                label={`steg ${index + 1}`}
-                index={index}
-                count={steps.length}
-                onMove={(delta) => setSteps((prev) => moved(prev, index, delta))}
-                onRemove={() => setSteps((prev) => prev.filter((s) => s.key !== step.key))}
-              />
-            </li>
-          ))}
-        </ol>
-        <button type="button" className="text-button add-row" onClick={() => setSteps((prev) => [...prev, newStep()])}>
-          <Plus size={18} aria-hidden />
-          Legg til steg
-        </button>
-
-        <h2 className="section-title">Notater</h2>
-        <textarea
-          className="editor-input"
-          aria-label="Notater"
-          placeholder="Tips, bytter eller hva som funket sist"
-          rows={1}
-          value={notes}
-          ref={growToFit}
-          onChange={(e) => {
-            setNotes(e.target.value)
-            growToFit(e.target)
-          }}
-        />
-
-        {recipe && (
-          <button type="button" className="text-button delete-recipe" onClick={remove} disabled={busy}>
-            <Trash2 size={18} aria-hidden />
-            Slett oppskrift
-          </button>
-        )}
       </form>
       {confirmDialog}
     </>

@@ -47,45 +47,52 @@ export function CookPage() {
 
   return (
     <article className="cook">
-      {closeButton}
+      <div className="task-header">
+        {closeButton}
+        <h1 className="page-title">{recipe.title}</h1>
+        <p className="cook-servings">
+          {servings} {servings === 1 ? 'person' : 'personer'}
+        </p>
+      </div>
 
-      <p className="cook-header">
-        {servings} {servings === 1 ? 'person' : 'personer'}
-      </p>
-      <h1 className="page-title">{recipe.title}</h1>
+      <div className="recipe-body">
+        <section className="recipe-ingredients">
+          <h2 className="section-title">Ingredienser</h2>
+          <IngredientList ingredients={recipe.ingredients} fromServings={recipe.servings} toServings={servings} />
+        </section>
 
-      <h2 className="section-title">Ingredienser</h2>
-      <IngredientList ingredients={recipe.ingredients} fromServings={recipe.servings} toServings={servings} />
+        <section>
+          <h2 className="section-title">Fremgangsmåte</h2>
+          <ol className="steps">
+            {recipe.steps.map((step, index) => {
+              const done = doneSteps.has(index)
+              return (
+                <li key={step.id}>
+                  <button
+                    type="button"
+                    className="step-toggle"
+                    role="checkbox"
+                    aria-checked={done}
+                    onClick={() => toggleStep(index)}
+                  >
+                    <span className="step-check" aria-hidden="true">
+                      {done ? <Check size={16} strokeWidth={3} /> : index + 1}
+                    </span>
+                    <span>{step.text}</span>
+                  </button>
+                </li>
+              )
+            })}
+          </ol>
 
-      <h2 className="section-title">Fremgangsmåte</h2>
-      <ol className="steps">
-        {recipe.steps.map((step, index) => {
-          const done = doneSteps.has(index)
-          return (
-            <li key={step.id}>
-              <button
-                type="button"
-                className="step-toggle"
-                role="checkbox"
-                aria-checked={done}
-                onClick={() => toggleStep(index)}
-              >
-                <span className="step-check" aria-hidden="true">
-                  {done ? <Check size={16} strokeWidth={3} /> : index + 1}
-                </span>
-                <span>{step.text}</span>
-              </button>
-            </li>
-          )
-        })}
-      </ol>
-
-      {recipe.notes && (
-        <>
-          <h2 className="section-title">Notater</h2>
-          <p className="recipe-notes">{recipe.notes}</p>
-        </>
-      )}
+          {recipe.notes && (
+            <>
+              <h2 className="section-title">Notater</h2>
+              <p className="recipe-notes">{recipe.notes}</p>
+            </>
+          )}
+        </section>
+      </div>
     </article>
   )
 }

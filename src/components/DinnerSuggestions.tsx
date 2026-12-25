@@ -1,4 +1,4 @@
-import { CookingPot, Plus, X } from 'lucide-react'
+import { CookingPot, ListPlus, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { photoUrl } from '../lib/photos'
@@ -9,10 +9,11 @@ import { IngredientList } from './IngredientList'
 
 type Props = {
   onAdd: (names: string[], recipeId: string) => void
+  onDismissed: (title: string, undo: () => void) => void
 }
 
-export function DinnerSuggestions({ onAdd }: Props) {
-  const { suggestions, userId, withdraw } = useDinnerSuggestions()
+export function DinnerSuggestions({ onAdd, onDismissed }: Props) {
+  const { suggestions, userId, restore, withdraw } = useDinnerSuggestions()
   if (!suggestions) return null
 
   return suggestions.map((suggestion) => (
@@ -21,7 +22,10 @@ export function DinnerSuggestions({ onAdd }: Props) {
       recipeId={suggestion.recipeId}
       summary={suggestion.recipe}
       own={suggestion.suggestedBy === userId}
-      onDismiss={() => withdraw(suggestion.recipeId)}
+      onDismiss={() => {
+        withdraw(suggestion.recipeId)
+        onDismissed(suggestion.recipe.title, () => restore(suggestion))
+      }}
       onAdd={(names) => {
         onAdd(names, suggestion.recipeId)
         withdraw(suggestion.recipeId)
@@ -68,35 +72,39 @@ function SuggestionCard({ recipeId, summary, own, onDismiss, onAdd }: CardProps)
               <CookingPot size={24} strokeWidth={1.5} />
             </div>
           )}
-          <span>
-            <span className="dinner-label" id={labelId}>
+          <div>
+            <h2 className="dinner-label" id={labelId}>
               {own ? 'Ditt forslag til middag' : 'Forslag til middag'}
-            </span>
+            </h2>
             <span className="dinner-title">{summary.title}</span>
-          </span>
+            {summary.minutes !== null && <span className="dinner-time">{summary.minutes} min</span>}
+          </div>
         </Link>
         {!picking && (
-          <button
-            type="button"
-            className="dinner-add surface"
-            aria-label={`Legg ${summary.title} i handleliste`}
-            disabled={!recipe || recipe.ingredients.length === 0}
-            onClick={() => {
-              setUnticked(new Set())
-              setPicking(true)
-            }}
-          >
-            <Plus size={20} aria-hidden />
-          </button>
+          <>
+            <button
+              type="button"
+              className="dinner-add surface"
+              aria-label={`Legg ${summary.title} i handleliste`}
+              title="Legg i handleliste"
+              disabled={!recipe || recipe.ingredients.length === 0}
+              onClick={() => {
+                setUnticked(new Set())
+                setPicking(true)
+              }}
+            >
+              <ListPlus size={20} aria-hidden />
+            </button>
+            <button
+              type="button"
+              className="dinner-skip"
+              aria-label={own ? 'Trekk tilbake forslaget' : 'Avvis forslaget'}
+              onClick={onDismiss}
+            >
+              <X size={18} aria-hidden />
+            </button>
+          </>
         )}
-        <button
-          type="button"
-          className="dinner-skip"
-          aria-label={own ? 'Trekk tilbake forslaget' : 'Avvis forslaget'}
-          onClick={onDismiss}
-        >
-          <X size={18} aria-hidden />
-        </button>
       </div>
 
       {picking && recipe && (
@@ -118,7 +126,7 @@ function SuggestionCard({ recipeId, summary, own, onDismiss, onAdd }: CardProps)
             <button type="button" className="button-primary" disabled={chosen.length === 0} onClick={addChosen}>
               Legg til {chosen.length} {chosen.length === 1 ? 'vare' : 'varer'}
             </button>
-            <button type="button" className="text-button" onClick={() => setPicking(false)}>
+            <button type="button" className="button-secondary" onClick={() => setPicking(false)}>
               Avbryt
             </button>
           </div>
