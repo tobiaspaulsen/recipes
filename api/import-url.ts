@@ -1,5 +1,5 @@
 import { fail, fetchPublic, readUpTo, rejectUnlessLoggedIn, requestedUrl } from './_shared.js'
-import { readRecipe } from './parse.js'
+import { pastedText, readRecipe } from './parse.js'
 
 export type RecipeDraft = {
   title: string
@@ -53,7 +53,7 @@ async function readPage(html: string, sourceUrl: string) {
   // Pages built with JavaScript arrive almost empty.
   if (page.length < MIN_PAGE_CHARACTERS) return fail(422, notFound)
   try {
-    const recipe = await readRecipe(page)
+    const recipe = await readRecipe(pastedText(page))
     if (!recipe.title.trim() || (!recipe.ingredients.length && !recipe.steps.length)) return fail(422, notFound)
     return Response.json({ ...recipe, readByClaude: true, imageUrl: sharedImage(html, sourceUrl), sourceUrl })
   } catch (error) {
