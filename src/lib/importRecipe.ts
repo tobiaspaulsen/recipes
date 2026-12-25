@@ -1,18 +1,30 @@
+import { parseIngredient } from './parseIngredient'
 import { supabase } from './supabase'
+import { fahrenheitToCelsius } from './temperature'
 
-// Mirrors RecipeDraft in api/import-url.ts.
-export type RecipeDraft = {
+type DraftIngredient = { quantity: string; unit: string; name: string; note: string; section: string | null }
+
+type DraftBasics = {
   title: string
   servings: number | null
   prepMinutes: number | null
   cookMinutes: number | null
-  ingredients: string[]
   steps: string[]
-  imageUrl: string | null
-  sourceUrl: string
 }
 
-async function post(path: string, url: string, signal?: AbortSignal) {
+export type RecipeDraft = DraftBasics & {
+  ingredients: DraftIngredient[]
+  imageUrl: string | null
+  sourceUrl: string | null
+}
+
+// Mirrors RecipeDraft in api/import-url.ts.
+type LinkResult = DraftBasics & { ingredients: string[]; imageUrl: string | null; sourceUrl: string }
+
+// Mirrors the format in api/parse.ts.
+type TextResult = DraftBasics & { ingredients: { line: string; note: string | null; section: string | null }[] }
+
+async function post(path: string, payload: object, signal?: AbortSignal) {
   const { data } = await supabase.auth.getSession()
   if (!data.session) throw new Error('Du må være logget inn.')
 
@@ -21,7 +33,7 @@ async function post(path: string, url: string, signal?: AbortSignal) {
     response = await fetch(path, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${data.session.access_token}` },
-      body: JSON.stringify({ url }),
+      body: JSON.stringify(payload),
       signal,
     })
   } catch {
@@ -35,11 +47,32 @@ async function post(path: string, url: string, signal?: AbortSignal) {
 }
 
 export async function importFromUrl(url: string): Promise<RecipeDraft> {
-  return (await post('/api/import-url', url)).json()
+  const result: LinkResult = await (await post('/api/import-url', { url })).json()
+  return {
+    ...result,
+    ingredients: result.ingredients.map((line) => ({ ...parseIngredient(line), note: '', section: null })),
+    steps: result.steps.map(fahrenheitToCelsius),
+  }
+}
+
+export async function importFromText(text: string): Promise<RecipeDraft> {
+  const result: TextResult = await (await post('/api/parse', { text })).json()
+  return {
+    ...result,
+    servings: result.servings && Math.min(50, Math.max(1, result.servings)),
+    ingredients: result.ingredients.map(({ line, note, section }) => ({
+      ...parseIngredient(line),
+      note: note ?? '',
+      section,
+    })),
+    steps: result.steps.map(fahrenheitToCelsius),
+    imageUrl: null,
+    sourceUrl: null,
+  }
 }
 
 export async function importImage(url: string, signal: AbortSignal) {
-  return (await post('/api/import-image', url, signal)).blob()
+  return (await post('/api/import-image', { url }, signal)).blob()
 }
 
 export const siteName = (url: string) => new URL(url).hostname.replace(/^www\./, '')

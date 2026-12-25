@@ -6,10 +6,8 @@ import { ServingsStepper } from '../components/ServingsStepper'
 import { TagPicker } from '../components/TagPicker'
 import { importImage, siteName, type RecipeDraft } from '../lib/importRecipe'
 import { useFlip } from '../lib/motion'
-import { parseIngredient } from '../lib/parseIngredient'
 import { photoUrl, preparePhoto, removePhoto, uploadPhoto, type PreparedPhoto } from '../lib/photos'
 import { parseQuantity, UNITS } from '../lib/scale'
-import { fahrenheitToCelsius } from '../lib/temperature'
 import { createRecipe, deleteRecipe, updateRecipe, useRecipe, type Recipe } from '../lib/useRecipes'
 
 type IngredientDraft = {
@@ -25,9 +23,11 @@ type IngredientDraft = {
 type StepDraft = { key: string; id?: string; text: string }
 type PhotoDraft = { kind: 'saved'; path: string } | { kind: 'new'; photo: PreparedPhoto } | null
 
-const newIngredient = (parsed = { quantity: '', unit: '', name: '' }): IngredientDraft => ({
+const newIngredient = (): IngredientDraft => ({
   key: crypto.randomUUID(),
-  ...parsed,
+  quantity: '',
+  unit: '',
+  name: '',
   note: '',
   section: null,
 })
@@ -111,14 +111,14 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
           section: i.section,
         }))
       : draft?.ingredients.length
-        ? draft.ingredients.map((line) => newIngredient(parseIngredient(line)))
+        ? draft.ingredients.map((ingredient) => ({ ...newIngredient(), ...ingredient }))
         : [newIngredient(), newIngredient(), newIngredient()],
   )
   const [steps, setSteps] = useState<StepDraft[]>(() =>
     recipe?.steps.length
       ? recipe.steps.map((s) => ({ key: s.id, id: s.id, text: s.text }))
       : draft?.steps.length
-        ? draft.steps.map((text) => newStep(fahrenheitToCelsius(text)))
+        ? draft.steps.map((text) => newStep(text))
         : [newStep(), newStep()],
   )
   const [photo, setPhoto] = useState<PhotoDraft>(recipe?.imagePath ? { kind: 'saved', path: recipe.imagePath } : null)
@@ -296,7 +296,7 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
         </div>
         {draft && (
           <p className="editor-hint">
-            Hentet fra {siteName(draft.sourceUrl)}. Sjekk at mengdene stemmer. Cups, oz, lb og °F regnes om til norske mål.
+            {draft.sourceUrl ? `Hentet fra ${siteName(draft.sourceUrl)}.` : 'Teksten er lest av Claude, som kan ta feil.'} Sjekk at mengdene stemmer. Cups, oz, lb og °F regnes om til norske mål.
             Ingredienser uten noe i Mengde blir ikke skalert.
           </p>
         )}
