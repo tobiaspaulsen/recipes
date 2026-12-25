@@ -1,5 +1,5 @@
 import { fail, fetchPublic, readUpTo, rejectUnlessLoggedIn, requestedUrl } from './_shared.js'
-import { pastedText, readRecipe } from './parse.js'
+import { markNewNumbers, pastedText, readRecipe } from './parse.js'
 
 export type RecipeDraft = {
   title: string
@@ -51,12 +51,14 @@ export async function POST(request: Request) {
 async function cleanUp(recipe: RecipeDraft, html: string) {
   try {
     const page = pageText(html).slice(0, MAX_PAGE_CHARACTERS)
-    const cleaned = await readRecipe([
+    const read = await readRecipe([
       { type: 'text', text: `<recipe_data>\n${recipeText(recipe)}\n</recipe_data>\n<page_text>\n${page}\n</page_text>` },
     ])
+    const cleaned = markNewNumbers(read, `${recipe.steps.join('\n')}\n${recipe.steps.length ? '' : page}`)
     const kept = cleaned.ingredients.map(({ line, note }) => `${line} ${note ?? ''}`)
-    if (!keepsAmounts(recipe.ingredients, kept)) throw new Error('The amounts were changed')
+    if (!keepsAmounts(recipe.ingredients, kept, recipe.steps)) throw new Error('The amounts were changed')
     if (recipe.steps.length && !cleaned.steps.length) throw new Error('The steps were left out')
+    if (!keepsTimes(recipe.steps, cleaned.steps)) throw new Error('A time or temperature was left out')
     return {
       ...cleaned,
       title: recipe.title,
@@ -81,17 +83,35 @@ function recipeText(recipe: RecipeDraft) {
   return [recipe.title, '', 'Ingredients:', ...recipe.ingredients, '', 'Steps:', ...steps].join('\n')
 }
 
+const DECIMALS: Record<string, string> = { '5': '1/2', '25': '1/4', '75': '3/4' }
 const FRACTIONS: Record<string, string> = { '½': '1/2', '¼': '1/4', '¾': '3/4', '⅓': '1/3', '⅔': '2/3', '⅛': '1/8' }
 
 // Catches amounts that were changed, dropped or made up. One line can become two, as in "1/2 tsp each thyme and oregano".
-export function keepsAmounts(before: string[], after: string[]) {
+// Ingredients that only the method mentions bring their amounts from there.
+export function keepsAmounts(before: string[], after: string[], method: string[]) {
   const numbers = (lines: string[]) => {
     const text = lines.join('\n').replace(/\bnotes?\s*\d+/gi, '')
-    const plain = text.replace(/[½¼¾⅓⅔⅛]/g, (fraction) => ` ${FRACTIONS[fraction]} `)
-    return [...new Set(plain.match(/\d+/g))].sort().join(' ')
+    // Claude may write 0.5 as 1/2.
+    const plain = text
+      .replace(/[½¼¾⅓⅔⅛]/g, (fraction) => ` ${FRACTIONS[fraction]} `)
+      .replace(/(\d+)[.,](5|25|75)(?!\d)/g, (_, whole, part) => (whole === '0' ? DECIMALS[part] : `${whole} ${DECIMALS[part]}`))
+    return new Set(plain.match(/\d+/g))
   }
+  const [listed, kept] = [numbers(before), numbers(after)]
+  const known = new Set([...listed, ...numbers(method)])
   const withAmount = before.filter((line) => /[\d½¼¾⅓⅔⅛]/.test(line))
-  return numbers(before) === numbers(after) && after.length >= withAmount.length
+  return (
+    [...listed].every((number) => kept.has(number)) &&
+    [...kept].every((number) => known.has(number)) &&
+    after.length >= withAmount.length
+  )
+}
+
+const TIME_OR_HEAT = /(\d+)(?:\s*(?:[-–—]|to|til)\s*(\d+))?[\s-]*(?:[°º˚]|(?:grader|degrees|minutt|minute|min|sekund|second|sek|sec|time|hour|hr)(?!\p{L}{4}))/giu
+
+export function keepsTimes(before: string[], after: string[]) {
+  const kept = new Set(after.join('\n').match(/\d+/g))
+  return [...before.join('\n').matchAll(TIME_OR_HEAT)].every(([, from, to]) => kept.has(from) && (!to || kept.has(to)))
 }
 
 async function readPage(html: string, sourceUrl: string) {
@@ -100,7 +120,7 @@ async function readPage(html: string, sourceUrl: string) {
   // Pages built with JavaScript arrive almost empty.
   if (page.length < MIN_PAGE_CHARACTERS) return fail(422, notFound)
   try {
-    const recipe = await readRecipe(pastedText(page))
+    const recipe = markNewNumbers(await readRecipe(pastedText(page)), page)
     if (!recipe.title.trim() || (!recipe.ingredients.length && !recipe.steps.length)) return fail(422, notFound)
     return Response.json({ ...recipe, readByClaude: true, imageUrl: sharedImage(html, sourceUrl), sourceUrl })
   } catch (error) {
