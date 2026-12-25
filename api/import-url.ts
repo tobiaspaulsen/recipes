@@ -1,4 +1,5 @@
 import { fail, fetchPublic, readUpTo, rejectUnlessLoggedIn, requestedUrl } from './_shared.js'
+import { readRecipe } from './parse.js'
 
 export type RecipeDraft = {
   title: string
@@ -15,6 +16,8 @@ type Json = null | boolean | number | string | Json[] | { [key: string]: Json }
 type JsonObject = { [key: string]: Json }
 
 const MAX_BYTES = 5_000_000
+const MIN_PAGE_CHARACTERS = 200
+const MAX_PAGE_CHARACTERS = 100_000
 
 export async function POST(request: Request) {
   const rejected = await rejectUnlessLoggedIn(request)
@@ -27,14 +30,66 @@ export async function POST(request: Request) {
   try {
     const page = await fetchPublic(pageUrl, 'text/html,application/xhtml+xml')
     if (!page.ok) return fail(502, `Siden svarte med feil (${page.status}).`)
-    html = new TextDecoder().decode(await readUpTo(page, MAX_BYTES))
+    html = decodePage(await readUpTo(page, MAX_BYTES), page.headers.get('content-type'))
   } catch {
     return fail(502, 'Fikk ikke hentet siden.')
   }
 
   const recipe = extractRecipe(html, pageUrl.href)
-  if (!recipe) return fail(422, 'Fant ingen oppskrift på siden.')
-  return Response.json(recipe)
+  if (recipe?.ingredients.length) return Response.json(recipe)
+
+  const response = await readPage(html, pageUrl.href)
+  return !response.ok && recipe ? Response.json(recipe) : response
+}
+
+async function readPage(html: string, sourceUrl: string) {
+  const notFound = 'Fant ingen oppskrift på siden.'
+  const page = pageText(html).slice(0, MAX_PAGE_CHARACTERS)
+  // Pages built with JavaScript arrive almost empty.
+  if (page.length < MIN_PAGE_CHARACTERS) return fail(422, notFound)
+  try {
+    const recipe = await readRecipe(page)
+    if (!recipe.title.trim() || (!recipe.ingredients.length && !recipe.steps.length)) return fail(422, notFound)
+    return Response.json({ ...recipe, readByClaude: true, imageUrl: sharedImage(html, sourceUrl), sourceUrl })
+  } catch (error) {
+    console.error('Reading the page failed:', error instanceof Error ? error.message : error)
+    return fail(502, 'Klarte ikke å lese siden. Prøv igjen, eller lim inn teksten.')
+  }
+}
+
+// Older Norwegian sites often use ISO-8859-1, where æ, ø and å break if read as UTF-8.
+export function decodePage(bytes: Uint8Array, contentType: string | null) {
+  const start = new TextDecoder('latin1').decode(bytes.subarray(0, 2048))
+  const charset =
+    /charset=["']?([\w-]+)/i.exec(contentType ?? '')?.[1] ?? /<meta[^>]+charset=["']?([\w-]+)/i.exec(start)?.[1]
+  try {
+    return new TextDecoder(charset).decode(bytes)
+  } catch {
+    return new TextDecoder().decode(bytes)
+  }
+}
+
+export function pageText(html: string) {
+  const title = text(/<title[^>]*>([\s\S]*?)<\/title>/i.exec(html)?.[1])
+  const lines = html
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<(head|script|style|noscript|template|svg|nav|footer|select|button|iframe)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, ' ')
+    // Line breaks in the source mean nothing; the tags decide where lines end.
+    .replace(/\s+/g, ' ')
+    .replace(/<\/?(?:br|hr|p|div|li|ul|ol|dl|dt|dd|tr|table|h[1-6]|section|article|header|aside|main|blockquote)\b[^>]*>/gi, '\n')
+    .split('\n')
+  return [title, ...lines.map(text)].filter(Boolean).join('\n')
+}
+
+// The picture the page has chosen for sharing on social media.
+export function sharedImage(html: string, pageUrl: string) {
+  for (const [tag] of html.matchAll(/<meta\b[^>]*>/gi)) {
+    if (!/(?:property|name)\s*=\s*["']?(?:og:image|twitter:image)["'\s/>]/i.test(tag)) continue
+    const content = /content\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(tag)
+    const address = imageUrl(content?.[1] ?? content?.[2], pageUrl)
+    if (address) return address
+  }
+  return null
 }
 
 export function extractRecipe(html: string, sourceUrl: string): RecipeDraft | null {
@@ -96,15 +151,19 @@ function text(value: Json | undefined): string {
     .trim()
 }
 
-const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' }
+const ENTITIES: Record<string, string> = {
+  ...{ amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', ndash: '–', mdash: '—', deg: '°' },
+  ...{ aelig: 'æ', oslash: 'ø', aring: 'å', AElig: 'Æ', Oslash: 'Ø', Aring: 'Å', eacute: 'é', egrave: 'è' },
+  ...{ frac12: '½', frac14: '¼', frac34: '¾' },
+}
 
 function decodeEntities(value: string) {
-  return value.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (entity, code: string) => {
+  return value.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+\d*);/gi, (entity, code: string) => {
     if (code[0] === '#') {
       const point = code[1].toLowerCase() === 'x' ? parseInt(code.slice(2), 16) : Number(code.slice(1))
       return point <= 0x10ffff ? String.fromCodePoint(point) : entity
     }
-    return ENTITIES[code.toLowerCase()] ?? entity
+    return ENTITIES[code] ?? ENTITIES[code.toLowerCase()] ?? entity
   })
 }
 

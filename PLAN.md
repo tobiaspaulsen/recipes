@@ -57,7 +57,7 @@ A phone-first recipe app for our household (me + partner) to store dinner recipe
 
 ## Recipe import (`/api`)
 
-- `POST /api/import-url` — fetch page server-side, extract schema.org `Recipe` JSON-LD (most recipe sites have it). Pass the extracted data (or page text if no JSON-LD) to Claude for normalization into our schema + Norwegian units. Download the recipe image into Supabase Storage.
+- `POST /api/import-url` — fetch page server-side, extract schema.org `Recipe` JSON-LD (most recipe sites have it). Without it, Claude reads the page's text instead, and the photo is the page's `og:image`. Download the recipe image into Supabase Storage.
 - `POST /api/parse` — input is pasted text or a photo (cookbook page / handwritten note). Claude returns the structured recipe.
 - Claude copies amounts and units as written; the app splits and converts them (`parseIngredient.ts`, `temperature.ts`), so the arithmetic is never left to the AI.
 - The AI splits each ingredient into name + note ("onions, sliced" → name "onions", note "sliced"), keeping the original language.
