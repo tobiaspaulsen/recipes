@@ -1,4 +1,4 @@
-/* One breakpoint, 640px: the phone's bottom tab bar becomes a top menu. */
+/* 640px: the bottom tab bar becomes a top menu. 1024px: wide pages and side-by-side layouts. */
 :root {
   --bg: #f5efe6;
   --field: #fffbf4;
@@ -457,9 +457,14 @@ body {
 }
 
 .recipe-meta {
-  margin: 0 0 8px;
-  font-size: 13px;
+  display: block;
+  font-size: 14px;
   color: var(--muted);
+}
+.recipe-meta strong {
+  margin-right: 4px;
+  color: var(--ink);
+  font-weight: 600;
 }
 
 .recipe-grid {
@@ -488,10 +493,6 @@ body {
   font-size: 18px;
   line-height: 1.2;
 }
-.recipe-grid .recipe-meta {
-  margin: 0;
-}
-
 .photo-fallback {
   display: flex;
   align-items: center;
@@ -516,9 +517,12 @@ body {
   border-radius: 50%;
   color: var(--ink);
 }
+.float-button span {
+  display: none;
+}
 
 .recipe-photo {
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 5 / 3;
   margin: -48px -24px 24px;
   border-radius: 0;
   overflow: hidden;
@@ -535,6 +539,124 @@ body {
     /* Clears the back and edit buttons. */
     margin: 24px 0;
     border-radius: 8px;
+  }
+}
+.recipe-intro .recipe-meta {
+  margin-top: 10px;
+  font-size: 15px;
+}
+.ingredients-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 28px 0 8px;
+}
+.ingredients-head .section-title {
+  margin: 0;
+}
+.ingredients-head .stepper {
+  width: 176px;
+  margin: 0;
+}
+
+@media (min-width: 1024px) {
+  .page-wide {
+    max-width: 1168px;
+  }
+  .recipe-head {
+    display: grid;
+    grid-template: 'links photo' auto 'intro photo' 1fr / minmax(0, 1fr) 440px;
+    gap: 12px 64px;
+    margin-top: -24px;
+  }
+  .recipe-links {
+    grid-area: links;
+    display: flex;
+    gap: 28px;
+  }
+  .recipe-links .float-button {
+    position: static;
+    width: auto;
+    gap: 6px;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: var(--accent);
+    font-size: 15px;
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .recipe-links .float-button svg {
+    width: 18px;
+    height: 18px;
+  }
+  .recipe-links .float-button span {
+    display: inline;
+  }
+  .recipe-head .recipe-photo {
+    grid-area: photo;
+    aspect-ratio: 4 / 3;
+    margin: 0;
+  }
+  .recipe-intro {
+    grid-area: intro;
+    align-self: end;
+  }
+  .recipe-intro .page-title {
+    font-size: clamp(42px, 3.5vw, 50px);
+    text-wrap: balance;
+  }
+  .recipe-intro .suggest-row {
+    margin-top: 8px;
+  }
+  .recipe-actions {
+    min-height: 48px;
+    margin-top: 12px;
+  }
+  /* While picking ingredients the buttons stay docked, so they can't scroll out of reach. */
+  .recipe-actions .dock:not([data-selecting]) {
+    position: static;
+    padding: 0;
+    border: 0;
+  }
+  .recipe-actions .dock:not([data-selecting]) .action-bar {
+    max-width: none;
+  }
+  .recipe-actions .dock:not([data-selecting]) button {
+    flex: none;
+    padding: 0 24px;
+  }
+  .recipe-body {
+    display: grid;
+    grid-template-columns: 380px minmax(0, 1fr);
+    gap: 64px;
+    margin-top: 36px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+  }
+  .recipe-ingredients {
+    position: sticky;
+    top: calc(var(--topnav-height) + 24px);
+    align-self: start;
+    /* A list taller than the window would otherwise have its end out of reach until the page bottom. */
+    max-height: calc(100vh - var(--topnav-height) - 48px);
+    margin: -4px;
+    padding: 4px;
+    overflow-y: auto;
+  }
+  .ingredients-head {
+    margin-top: 0;
+  }
+  .recipe-body section > .section-title:first-child {
+    margin: 6px 0 14px;
+  }
+  .recipe-body .steps {
+    max-width: 640px;
+    font-size: 20px;
+  }
+  .recipe-body .steps li {
+    font-size: inherit;
   }
 }
 
@@ -692,6 +814,7 @@ body {
   font-family: var(--font-serif);
   font-size: 18px;
   line-height: 1.45;
+  text-wrap: pretty;
 }
 .step-number {
   font-family: var(--font-serif);
@@ -760,6 +883,11 @@ body {
   }
   .tabbar svg {
     display: none;
+  }
+}
+@media (min-width: 1024px) {
+  .tabbar {
+    padding: 0 max(24px, calc(50% - 560px));
   }
 }
 @media (hover: hover) {
@@ -1250,10 +1378,9 @@ textarea.editor-input {
 .suggest-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 20px;
   min-height: 44px;
-  margin-top: 16px;
+  margin-top: 12px;
 }
 .pill-button {
   display: inline-flex;

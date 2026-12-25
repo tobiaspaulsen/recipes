@@ -5,7 +5,9 @@ import { TabBar } from './TabBar'
 
 export function Layout() {
   const { signedIn, loading } = useSession()
-  const fullscreen = useMatches().some((match) => (match.handle as { fullscreen?: boolean } | undefined)?.fullscreen)
+  const handles = useMatches().map((match) => match.handle as { fullscreen?: boolean; wide?: boolean } | undefined)
+  const fullscreen = handles.some((handle) => handle?.fullscreen)
+  const wide = handles.some((handle) => handle?.wide)
 
   if (loading) return null
 
@@ -21,7 +23,7 @@ export function Layout() {
 
   return (
     <>
-      <main className="page">
+      <main className={wide ? 'page page-wide' : 'page'}>
         <Outlet />
       </main>
       {!fullscreen && <TabBar />}

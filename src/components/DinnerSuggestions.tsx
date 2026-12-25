@@ -4,8 +4,9 @@ import { Link } from 'react-router-dom'
 import { photoUrl } from '../lib/photos'
 import { shoppingName } from '../lib/scale'
 import { useDinnerSuggestions, type SuggestedRecipe } from '../lib/useDinnerSuggestions'
-import { recipeMeta, useRecipe } from '../lib/useRecipes'
+import { useRecipe } from '../lib/useRecipes'
 import { IngredientList } from './IngredientList'
+import { RecipeMeta } from './RecipeMeta'
 
 type Props = {
   onAdd: (names: string[], recipeId: string) => void
@@ -81,7 +82,7 @@ function SuggestionCard({ recipeId, summary, own, onDismiss, onAdd }: CardProps)
         )}
         <span>
           <span className="dinner-title">{summary.title}</span>
-          <span className="recipe-meta">{recipeMeta(summary)}</span>
+          <RecipeMeta {...summary} />
         </span>
         <ChevronRight size={20} aria-hidden />
       </Link>

@@ -1,8 +1,9 @@
 import { CookingPot, Plus, Search, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { RecipeMeta } from '../components/RecipeMeta'
 import { photoUrl } from '../lib/photos'
-import { recipeMeta, useRecipes, type RecipeSummary } from '../lib/useRecipes'
+import { useRecipes, type RecipeSummary } from '../lib/useRecipes'
 
 // Kept between visits, so going back from a recipe shows the same results.
 let lastQuery = ''
@@ -126,7 +127,7 @@ export function RecipesPage() {
                 </div>
               )}
               <span className="recipe-card-title">{recipe.title}</span>
-              <span className="recipe-meta">{recipeMeta(recipe)}</span>
+              <RecipeMeta {...recipe} />
             </Link>
           </li>
         ))}
