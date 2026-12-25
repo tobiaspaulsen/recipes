@@ -1,4 +1,4 @@
-import { Check, ChevronLeft, CookingPot, Minus, Pencil, Plus, Utensils } from 'lucide-react'
+import { ChevronLeft, CookingPot, Minus, Pencil, Plus, Utensils } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { IngredientList } from '../components/IngredientList'
@@ -108,29 +108,15 @@ export function RecipePage() {
           <h1 className="page-title">{recipe.title}</h1>
           <RecipeMeta {...recipe} />
 
-          <div className="suggest-row">
-            {suggested ? (
-              <>
-                <span className="suggest-status">
-                  <Check size={16} aria-hidden />
-                  Foreslått til middag
-                </span>
-                <button type="button" className="text-button" onClick={() => withdraw(recipe.id)}>
-                  Trekk tilbake
-                </button>
-              </>
-            ) : (
-              <button
-                type="button"
-                className="pill-button surface"
-                disabled={!suggestions}
-                onClick={() => suggest(recipe.id)}
-              >
-                <Utensils size={16} aria-hidden />
-                Foreslå til middag
-              </button>
-            )}
-          </div>
+          <button
+            type="button"
+            className="suggest-button"
+            disabled={!suggestions}
+            onClick={() => (suggested ? withdraw(recipe.id) : suggest(recipe.id))}
+          >
+            <Utensils size={18} aria-hidden />
+            {suggested ? 'Fjern middagsforslag' : 'Foreslå til middag'}
+          </button>
           {suggestError && <p className="error">{suggestError}</p>}
 
           <div className="recipe-actions">
