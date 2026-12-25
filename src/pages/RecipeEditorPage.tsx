@@ -7,7 +7,7 @@ import { TagPicker } from '../components/TagPicker'
 import { importImage, siteName, type RecipeDraft } from '../lib/importRecipe'
 import { useFlip } from '../lib/motion'
 import { photoUrl, preparePhoto, removePhoto, uploadPhoto, type PreparedPhoto } from '../lib/photos'
-import { parseQuantity, UNITS } from '../lib/scale'
+import { amountText, parseAmount, UNITS } from '../lib/scale'
 import { createRecipe, deleteRecipe, updateRecipe, useRecipe, type Recipe } from '../lib/useRecipes'
 
 type IngredientDraft = {
@@ -32,9 +32,6 @@ const newIngredient = (): IngredientDraft => ({
   section: null,
 })
 const newStep = (text = ''): StepDraft => ({ key: crypto.randomUUID(), text })
-
-const quantityText = (quantity: number | null) =>
-  quantity === null ? '' : String(Math.round(quantity * 1000) / 1000).replace('.', ',')
 
 function parseMinutes(text: string) {
   const value = text.trim()
@@ -104,7 +101,7 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
       ? recipe.ingredients.map((i) => ({
           key: i.id,
           id: i.id,
-          quantity: quantityText(i.quantity),
+          quantity: amountText(i),
           unit: i.unit ?? '',
           name: i.name,
           note: i.note ?? '',
@@ -226,7 +223,7 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
 
     const filled = ingredients.filter((i) => i.quantity.trim() || i.unit || i.name.trim() || i.note.trim())
     if (filled.some((i) => !i.name.trim())) return fail('En ingrediens mangler navn.')
-    const parsed = filled.map((i) => ({ ...i, amount: parseQuantity(i.quantity) }))
+    const parsed = filled.map((i) => ({ ...i, amount: parseAmount(i.quantity) }))
     const unreadable = parsed.find((i) => i.amount === undefined)
     if (unreadable) return fail(`Forstår ikke mengden «${unreadable.quantity.trim()}» for ${unreadable.name.trim()}.`)
 
@@ -241,7 +238,8 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
       sourceUrl,
       ingredients: parsed.map((i) => ({
         id: i.id,
-        quantity: i.amount ?? null,
+        quantity: i.amount?.quantity ?? null,
+        quantityMax: i.amount?.quantityMax ?? null,
         unit: i.unit || null,
         name: i.name.trim(),
         note: i.note.trim() || null,
@@ -383,7 +381,7 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
                       placeholder="Mengde"
                       value={ingredient.quantity}
                       onChange={(e) => updateIngredient(ingredient.key, { quantity: e.target.value })}
-                      inputMode="decimal"
+                      inputMode="text"
                       autoComplete="off"
                     />
                     <select

@@ -41,7 +41,7 @@ Keep the original language. Don't translate, and don't add anything the text doe
 - servings: the number of people or pieces it makes. For a range, the lower number.
 - prepMinutes, cookMinutes: whole minutes. If only a total time is given, put it in cookMinutes.
 - ingredients: one entry for each ingredient, in the original order.
-  - line: the amount first, then the unit, then the name: "3 dl hvetemel", "1/2 tsp salt", "2 løk". Copy the amount and unit exactly as written, without converting them. If a second measure is given, keep it in parentheses after the unit: "2 cups (240 g) flour". Leave out words like "ca." and "about". For a range, use the lower amount and put the whole range in the note. If there is no amount, write only the name.
+  - line: the amount first, then the unit, then the name: "3 dl hvetemel", "1/2 tsp salt", "2 løk". Copy the amount and unit exactly as written, without converting them, and keep ranges: "2-3 ss smør". If a second measure is given, keep it in parentheses after the unit: "2 cups (240 g) flour". Leave out words like "ca." and "about". If there is no amount, write only the name.
   - note: preparation and other remarks, such as "finhakket", "at room temperature" or "valgfritt".
   - section: the sub-heading the ingredient is listed under, such as "Saus", or null.
 - steps: the method, one entry per step, without numbering. Keep the wording. Split long paragraphs where a new action starts.
