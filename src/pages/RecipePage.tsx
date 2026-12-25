@@ -1,5 +1,5 @@
 import { Check, ChevronLeft, CookingPot, Pencil, Utensils, X } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { IngredientList } from '../components/IngredientList'
 import { RecipeMeta } from '../components/RecipeMeta'
@@ -7,6 +7,7 @@ import { ServingsStepper } from '../components/ServingsStepper'
 import { siteName } from '../lib/importRecipe'
 import { photoUrl } from '../lib/photos'
 import { shoppingName } from '../lib/scale'
+import { bySection } from '../lib/sections'
 import { useDinnerSuggestions } from '../lib/useDinnerSuggestions'
 import { useRecipe } from '../lib/useRecipes'
 import { useShoppingList } from '../lib/useShoppingList'
@@ -194,14 +195,19 @@ export function RecipePage() {
 
         <section>
           <h2 className="section-title">Fremgangsmåte</h2>
-          <ol className="steps">
-            {recipe.steps.map((step, index) => (
-              <li key={step.id}>
-                <span className="step-number">{index + 1}</span>
-                <span>{step.text}</span>
-              </li>
-            ))}
-          </ol>
+          {bySection(recipe.steps).map((part, partIndex) => (
+            <Fragment key={partIndex}>
+              {part.section && <h3 className="part-title">{part.section}</h3>}
+              <ol className="steps">
+                {part.items.map((step, index) => (
+                  <li key={step.id}>
+                    <span className="step-number">{index + 1}</span>
+                    <span>{step.text}</span>
+                  </li>
+                ))}
+              </ol>
+            </Fragment>
+          ))}
 
           {recipe.notes && (
             <>

@@ -30,7 +30,7 @@ A phone-first recipe app for our household (me + partner) to store dinner recipe
 
 - `recipes` — id, title, language (`no`/`en`), servings (base), source_url, image_path, tags `text[]`, notes, prep/cook time, created_at, updated_at
 - `ingredients` — id, recipe_id, position, section (optional heading, e.g. "Saus"), quantity `numeric null`, quantity_max `numeric null` (upper end of a range such as "2–3 ss"), unit `text null`, name (in the recipe's original language, e.g. "onions"), note ("sliced", "finhakket"). Every amount scales; there is no fixed-amount flag (dropped 2026-11-15)
-- `steps` — id, recipe_id, position, text
+- `steps` — id, recipe_id, position, section (optional heading, e.g. "Saus"), text
 - `shopping_items` — id, name (free text, amount included), recipe_id `null` (where it came from; column added with add-from-recipe), checked, created_at, checked_at
 
 **Accounts (decided 2026-11-09):** no households or invites. Users are created by hand in the Supabase dashboard (Auto Confirm on), sign-ups are disabled, and credentials are shared privately. Every logged-in user shares all data; RLS allows `authenticated` only. No emails are sent, so no SMTP is needed.
@@ -124,7 +124,7 @@ Phone-first, but the same app works in a desktop browser (and can be installed a
 ## Offline
 
 - Service worker (`public/sw.js`) caches the app shell: the page is fetched network-first with a 3 s timeout, then falls back to the cached copy; hashed assets are cache-first and pruned on each new deploy.
-- When the app comes back to the foreground it checks for a new version and reloads itself, but waits while someone is adding, editing or cooking a recipe, or typing (`src/lib/updates.ts`).
+- When the app comes back to the foreground it checks for a new version and reloads itself, but waits while someone is editing or cooking a recipe, has text in a field, or is importing a photo (`src/lib/updates.ts`).
 - The shopping list is kept in `localStorage` so it's readable offline (e.g. bad reception in the store).
 - Shopping-list edits are queued in `localStorage` and sent in order when back online; the list shows the server copy with queued edits on top. Last write wins (conflicts are rare with two users).
 - Offline with an expired login token, the app stays open on the stored login instead of showing the login form.

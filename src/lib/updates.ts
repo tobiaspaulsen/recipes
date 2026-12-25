@@ -1,9 +1,12 @@
 import type { createBrowserRouter } from 'react-router-dom'
 
 // These pages hold unsaved work or progress that a reload would lose.
-const BUSY_PAGE = /^\/oppskrifter\/(ny(\/|$)|[^/]+\/(rediger|lag)$)/
+const BUSY_PAGE = /^\/oppskrifter\/(ny\/|[^/]+\/(rediger|lag)$)/
 
-const isTyping = () => document.activeElement?.matches('input, textarea, select') ?? false
+const hasText = () =>
+  [...document.querySelectorAll<HTMLInputElement>('input:not([type=checkbox], [type=radio]), textarea')].some((field) =>
+    field.value.trim(),
+  )
 
 async function newVersionExists() {
   // no-store makes the service worker stay out of it (see sw.js).
@@ -20,10 +23,12 @@ async function newVersionExists() {
 // An installed app can stay open for days, so it reloads itself when a new version is out.
 export function watchForUpdates(router: ReturnType<typeof createBrowserRouter>) {
   let outdated = false
+  let photoPickedAt: string | null = null
 
   const reloadIfIdle = () => {
     const { location, navigation } = router.state
-    if (outdated && navigation.state === 'idle' && !BUSY_PAGE.test(location.pathname) && !isTyping()) window.location.reload()
+    const busy = BUSY_PAGE.test(location.pathname) || location.key === photoPickedAt || hasText()
+    if (outdated && navigation.state === 'idle' && !busy) window.location.reload()
   }
 
   document.addEventListener('visibilitychange', async () => {
@@ -32,5 +37,10 @@ export function watchForUpdates(router: ReturnType<typeof createBrowserRouter>) 
     outdated ||= await newVersionExists().catch(() => false)
     reloadIfIdle()
   })
-  router.subscribe(reloadIfIdle)
+  // Coming back from the camera also counts as returning to the app.
+  document.addEventListener('click', (event) => {
+    if ((event.target as Element).matches('input[type=file]')) photoPickedAt = router.state.location.key
+  })
+  // Waits until the page just left, and its fields, are off the screen.
+  router.subscribe(() => setTimeout(reloadIfIdle, 500))
 }
