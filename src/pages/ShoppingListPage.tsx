@@ -180,8 +180,6 @@ export function ShoppingListPage() {
           </button>
         </div>
       )}
-
-      <div className="dock-space" />
     </>
   )
 }

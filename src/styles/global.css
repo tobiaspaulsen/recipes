@@ -19,6 +19,8 @@
   --tabbar-inset: max(8px, calc(env(safe-area-inset-bottom) - 10px));
   --tabbar-height: calc(61px + var(--tabbar-inset));
   --topnav-height: 0px;
+  /* Edge of the 592px content column, for controls fixed to the window. */
+  --column-edge: max(16px, calc(50vw - 296px));
 
   color-scheme: light dark;
 }
@@ -232,8 +234,8 @@ body {
 .page:has(.action-bar) + .tabbar {
   border-top-color: transparent;
 }
-.dock-space {
-  height: 72px;
+.page:has(.dock) {
+  padding-bottom: calc(var(--tabbar-height) + 112px);
 }
 @media (min-width: 1024px) {
   .dock-add {
@@ -243,8 +245,8 @@ body {
     margin-top: 12px;
     padding: 8px 0;
   }
-  .dock-space {
-    display: none;
+  .page:has(.dock:not([data-selecting])) {
+    padding-bottom: 40px;
   }
 }
 
@@ -584,8 +586,7 @@ body {
   position: fixed;
   z-index: 10;
   top: calc(var(--topnav-height) + 12px);
-  /* Lines up with the content column on wide screens instead of the window corner. */
-  left: max(16px, calc(50vw - 296px));
+  left: var(--column-edge);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -974,9 +975,6 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * {
-    transition: none !important;
-  }
   .check,
   .check svg,
   .toast {
@@ -988,7 +986,7 @@ body {
   position: fixed;
   z-index: 10;
   top: 12px;
-  right: max(16px, calc(50vw - 296px));
+  right: var(--column-edge);
   min-height: 44px;
   padding: 0 20px;
   border: 0;
@@ -1132,7 +1130,7 @@ textarea.editor-input {
 
 .float-button-right {
   left: auto;
-  right: max(16px, calc(50vw - 296px));
+  right: var(--column-edge);
 }
 .delete-recipe {
   gap: 6px;

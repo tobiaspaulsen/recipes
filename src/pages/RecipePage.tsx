@@ -235,8 +235,6 @@ export function RecipePage() {
           </Link>
         </div>
       )}
-
-      <div className="dock-space" />
     </article>
   )
 }
