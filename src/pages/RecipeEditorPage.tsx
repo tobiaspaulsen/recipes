@@ -5,6 +5,7 @@ import { useConfirm } from '../components/ConfirmDialog'
 import { ServingsStepper } from '../components/ServingsStepper'
 import { TagPicker } from '../components/TagPicker'
 import { importImage, siteName, type RecipeDraft } from '../lib/importRecipe'
+import { isHeading, newHeading, withHeadingRows, withSections, type HeadingRow } from '../lib/ingredientRows'
 import { useFlip } from '../lib/motion'
 import { photoUrl, preparePhoto, removePhoto, uploadPhoto, type PreparedPhoto } from '../lib/photos'
 import { amountText, parseAmount, UNITS } from '../lib/scale'
@@ -17,8 +18,6 @@ type IngredientDraft = {
   unit: string
   name: string
   note: string
-  // Not editable here yet; kept so saving doesn't drop the sub-heading.
-  section: string | null
 }
 type StepDraft = { key: string; id?: string; text: string }
 type PhotoDraft = { kind: 'saved'; path: string } | { kind: 'new'; photo: PreparedPhoto } | null
@@ -29,7 +28,6 @@ const newIngredient = (): IngredientDraft => ({
   unit: '',
   name: '',
   note: '',
-  section: null,
 })
 const newStep = (text = ''): StepDraft => ({ key: crypto.randomUUID(), text })
 
@@ -96,19 +94,21 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
   const [cook, setCook] = useState((recipe ?? draft)?.cookMinutes?.toString() ?? '')
   const [tags, setTags] = useState<string[]>(recipe?.tags ?? [])
   const [notes, setNotes] = useState(recipe?.notes ?? '')
-  const [ingredients, setIngredients] = useState<IngredientDraft[]>(() =>
+  const [ingredients, setIngredients] = useState<(IngredientDraft | HeadingRow)[]>(() =>
     recipe?.ingredients.length
-      ? recipe.ingredients.map((i) => ({
-          key: i.id,
-          id: i.id,
-          quantity: amountText(i),
-          unit: i.unit ?? '',
-          name: i.name,
-          note: i.note ?? '',
-          section: i.section,
-        }))
+      ? withHeadingRows(
+          recipe.ingredients.map((i) => ({
+            key: i.id,
+            id: i.id,
+            quantity: amountText(i),
+            unit: i.unit ?? '',
+            name: i.name,
+            note: i.note ?? '',
+            section: i.section,
+          })),
+        )
       : draft?.ingredients.length
-        ? draft.ingredients.map((ingredient) => ({ ...newIngredient(), ...ingredient }))
+        ? withHeadingRows(draft.ingredients.map((ingredient) => ({ ...newIngredient(), ...ingredient })))
         : [newIngredient(), newIngredient(), newIngredient()],
   )
   const [steps, setSteps] = useState<StepDraft[]>(() =>
@@ -184,12 +184,18 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
   }
 
   function insertIngredientAfter(index: number) {
-    const added = { ...newIngredient(), section: ingredients[index].section }
+    const added = newIngredient()
     focusKey.current = added.key
     setIngredients((prev) => [...prev.slice(0, index + 1), added, ...prev.slice(index + 1)])
   }
 
-  const updateIngredient = (key: string, patch: Partial<IngredientDraft>) =>
+  function addHeading() {
+    const added = newHeading()
+    focusKey.current = added.key
+    setIngredients((prev) => [...prev, added])
+  }
+
+  const updateIngredient = (key: string, patch: Partial<IngredientDraft> | Partial<HeadingRow>) =>
     setIngredients((prev) => prev.map((i) => (i.key === key ? { ...i, ...patch } : i)))
   const updateStep = (key: string, text: string) =>
     setSteps((prev) => prev.map((s) => (s.key === key ? { ...s, text } : s)))
@@ -221,7 +227,7 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
     const cookMinutes = parseMinutes(cook)
     if (prepMinutes === undefined || cookMinutes === undefined) return fail('Tid skrives som hele minutter.')
 
-    const filled = ingredients.filter((i) => i.quantity.trim() || i.unit || i.name.trim() || i.note.trim())
+    const filled = withSections<IngredientDraft>(ingredients).filter((i) => i.quantity.trim() || i.unit || i.name.trim() || i.note.trim())
     if (filled.some((i) => !i.name.trim())) return fail('En ingrediens mangler navn.')
     const parsed = filled.map((i) => ({ ...i, amount: parseAmount(i.quantity) }))
     const unreadable = parsed.find((i) => i.amount === undefined)
@@ -367,72 +373,100 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
           <div className="editor-content">
             <h2 className="section-title">Ingredienser</h2>
             <ul className="editor-ingredients" ref={ingredientsRef}>
-              {ingredients.map((ingredient, index) => (
-                <li
-                  key={ingredient.key}
-                  data-flip-id={ingredient.key}
-                  onKeyDown={(e) => isEnterInInput(e) && insertIngredientAfter(index)}
-                >
-                  {ingredient.section && ingredient.section !== ingredients[index - 1]?.section && (
-                    <p className="editor-section">{ingredient.section}</p>
-                  )}
-                  <div className="editor-ingredient-main">
-                    <input
-                      className="editor-input editor-quantity"
-                      aria-label={`Mengde, ingrediens ${index + 1}`}
-                      placeholder="Mengde"
-                      value={ingredient.quantity}
-                      onChange={(e) => updateIngredient(ingredient.key, { quantity: e.target.value })}
-                      inputMode="text"
-                      autoComplete="off"
-                    />
-                    <select
-                      className="editor-input editor-unit"
-                      aria-label={`Enhet, ingrediens ${index + 1}`}
-                      value={ingredient.unit}
-                      data-empty={!ingredient.unit || undefined}
-                      onChange={(e) => updateIngredient(ingredient.key, { unit: e.target.value })}
-                    >
-                      <option value="">Enhet</option>
-                      {UNITS.map((unit) => (
-                        <option key={unit} value={unit}>
-                          {unit}
-                        </option>
-                      ))}
-                    </select>
+              {ingredients.map((ingredient, index) =>
+                isHeading(ingredient) ? (
+                  <li
+                    key={ingredient.key}
+                    className="editor-heading"
+                    data-flip-id={ingredient.key}
+                    onKeyDown={(e) => isEnterInInput(e) && insertIngredientAfter(index)}
+                  >
                     <input
                       className="editor-input"
-                      aria-label={`Navn, ingrediens ${index + 1}`}
-                      placeholder="Ingrediens"
-                      value={ingredient.name}
-                      onChange={(e) => updateIngredient(ingredient.key, { name: e.target.value })}
-                      autoComplete="off"
-                    />
-                  </div>
-                  <div className="editor-ingredient-extra">
-                    <input
-                      className="editor-input"
-                      aria-label={`Notat, ingrediens ${index + 1}`}
-                      placeholder="Notat, f.eks. finhakket"
-                      value={ingredient.note}
-                      onChange={(e) => updateIngredient(ingredient.key, { note: e.target.value })}
+                      aria-label="Navn på delen"
+                      placeholder="Navn på delen, f.eks. Saus"
+                      value={ingredient.heading}
+                      onChange={(e) => updateIngredient(ingredient.key, { heading: e.target.value })}
                       autoComplete="off"
                     />
                     <RowActions
-                      label={`ingrediens ${index + 1}`}
+                      label={`del ${ingredient.heading}`.trim()}
                       index={index}
                       count={ingredients.length}
                       onMove={(delta) => setIngredients((prev) => moved(prev, index, delta))}
                       onRemove={() => setIngredients((prev) => prev.filter((i) => i.key !== ingredient.key))}
                     />
-                  </div>
-                </li>
-              ))}
+                  </li>
+                ) : (
+                  <li
+                    key={ingredient.key}
+                    data-flip-id={ingredient.key}
+                    onKeyDown={(e) => isEnterInInput(e) && insertIngredientAfter(index)}
+                  >
+                    <div className="editor-ingredient-main">
+                      <input
+                        className="editor-input editor-quantity"
+                        aria-label={`Mengde, ingrediens ${index + 1}`}
+                        placeholder="Mengde"
+                        value={ingredient.quantity}
+                        onChange={(e) => updateIngredient(ingredient.key, { quantity: e.target.value })}
+                        inputMode="text"
+                        autoComplete="off"
+                      />
+                      <select
+                        className="editor-input editor-unit"
+                        aria-label={`Enhet, ingrediens ${index + 1}`}
+                        value={ingredient.unit}
+                        data-empty={!ingredient.unit || undefined}
+                        onChange={(e) => updateIngredient(ingredient.key, { unit: e.target.value })}
+                      >
+                        <option value="">Enhet</option>
+                        {UNITS.map((unit) => (
+                          <option key={unit} value={unit}>
+                            {unit}
+                          </option>
+                        ))}
+                      </select>
+                      <input
+                        className="editor-input"
+                        aria-label={`Navn, ingrediens ${index + 1}`}
+                        placeholder="Ingrediens"
+                        value={ingredient.name}
+                        onChange={(e) => updateIngredient(ingredient.key, { name: e.target.value })}
+                        autoComplete="off"
+                      />
+                    </div>
+                    <div className="editor-ingredient-extra">
+                      <input
+                        className="editor-input"
+                        aria-label={`Notat, ingrediens ${index + 1}`}
+                        placeholder="Notat, f.eks. finhakket"
+                        value={ingredient.note}
+                        onChange={(e) => updateIngredient(ingredient.key, { note: e.target.value })}
+                        autoComplete="off"
+                      />
+                      <RowActions
+                        label={`ingrediens ${index + 1}`}
+                        index={index}
+                        count={ingredients.length}
+                        onMove={(delta) => setIngredients((prev) => moved(prev, index, delta))}
+                        onRemove={() => setIngredients((prev) => prev.filter((i) => i.key !== ingredient.key))}
+                      />
+                    </div>
+                  </li>
+                ),
+              )}
             </ul>
-            <button type="button" className="text-button add-row" onClick={() => setIngredients((prev) => [...prev, newIngredient()])}>
-              <Plus size={18} aria-hidden />
-              Legg til ingrediens
-            </button>
+            <div className="editor-add">
+              <button type="button" className="text-button add-row" onClick={() => setIngredients((prev) => [...prev, newIngredient()])}>
+                <Plus size={18} aria-hidden />
+                Legg til ingrediens
+              </button>
+              <button type="button" className="text-button add-row" onClick={addHeading}>
+                <Plus size={18} aria-hidden />
+                Legg til ny del
+              </button>
+            </div>
 
             <h2 className="section-title">Fremgangsmåte</h2>
             <ol className="editor-steps" ref={stepsRef}>
