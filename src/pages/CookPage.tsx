@@ -20,7 +20,7 @@ export function CookPage() {
   if (recipe === null) return <Navigate to="/oppskrifter" replace />
 
   const closeButton = (
-    <button type="button" className="float-button glass" aria-label="Avslutt matlaging" onClick={close}>
+    <button type="button" className="float-button surface" aria-label="Avslutt matlaging" onClick={close}>
       <X size={22} aria-hidden />
     </button>
   )

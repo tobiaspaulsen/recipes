@@ -128,10 +128,6 @@ export function useRecipe(id: string) {
   return { recipe, error }
 }
 
-export function recipeMeta({ minutes, tags }: Pick<RecipeSummary, 'minutes' | 'tags'>) {
-  return [...(minutes === null ? [] : [`${minutes} min`]), ...tags].join(' · ')
-}
-
 // Most used first, so the main categories come before one-off tags.
 export function tagsByUse(recipes: RecipeSummary[]) {
   const counts = new Map<string, number>()

@@ -5,7 +5,7 @@ const iconProps = { size: 22, strokeWidth: 1.75, 'aria-hidden': true } as const
 
 export function TabBar() {
   return (
-    <nav className="tabbar glass" aria-label="Hovedmeny">
+    <nav className="tabbar" aria-label="Hovedmeny">
       <NavLink to="/" end>
         <List {...iconProps} />
         Handleliste

@@ -63,38 +63,40 @@ A phone-first recipe app for our household (me + partner) to store dinner recipe
 - Both return a **draft** that opens in the normal recipe editor for review before saving — the AI never saves directly.
 - Requests require a valid Supabase session (so the endpoint isn't open to the world and burning API credits).
 
-## Design — direction D "Papir + glass"
+## Design — "Papir"
 
-Mockups (all directions kept for reference; D is chosen): https://claude.ai/artifact/FRxHjFmEKLZDmZCi27jz2p
+Mockups (tab "Combined" is the chosen one): https://claude.ai/artifact/7wbNBRXdFFgJS1VKSJGW99
 
-Scandinavian-minimal, warm. Content looks like Papir (paper, serif headings, hairline rows); navigation and controls float above it as Apple-style liquid glass. Light and dark follow the system setting (`prefers-color-scheme`).
+Warm paper, serif headings, hairline rows and one accent, aubergine. Everything is flat: the earlier liquid glass was dropped. Light and dark follow the system setting (`prefers-color-scheme`).
 
 **Tokens**
 
 | Token | Light | Dark |
 |---|---|---|
-| `bg` | `#F5EFE6` | `#1E1915` |
-| `ink` | `#2A211B` | `#F2E9DD` |
-| `muted` | `#6F6255` | `#B3A594` |
-| `line` (hairlines) | `#E6DCCD` | `#362E27` |
-| `ring` (unchecked box) | `#968774` | `#7D6F61` |
-| `accent` (aubergine) | `#6B2E4A` | `#B86E94` |
-| `on-accent` | `#FFF8F0` | `#F2E9DD` |
-| `tint-fill` (filled buttons) | `#6B2E4A` | `#8E466B` |
+| `bg` | `#F5EFE6` | `#221A1B` |
+| `field` (inputs, raised controls) | `#FFFBF4` | `#302527` |
+| `tile` (recipe without a photo) | `#D6BFC8` | `#4A2C3B` |
+| `ink` | `#2C1A22` | `#F3E8DC` |
+| `muted` | `#6B565C` | `#ACA0A1` |
+| `line` (hairlines) | `#DCCFC4` | `#43363A` |
+| `ring` (unchecked box, control borders) | `#8B7378` | `#96808A` |
+| `accent` (aubergine text and icons) | `#6B2E4A` | `#C598A9` |
+| `fill` (aubergine behind text) | `#6B2E4A` | `#7A3654` |
+| `on-fill` | `#FFF6EC` | `#FFF6EC` |
 
-**Type:** Newsreader (500) for headings and step numbers; Inter for UI and body; tabular figures for amounts.
+**Type:** Vollkorn for headings and recipe steps; Schibsted Grotesk for UI and body, and for steps in cooking mode; tabular figures for amounts.
 
-**Glass** (navigation layer only — never on list rows or text blocks):
-- Floating bottom tab bar (pill), floating "Legg til vare" input above it, floating action bar on the recipe view, round back/favourite buttons over the photo, servings stepper pill.
-- CSS: translucent gradient fill + `backdrop-filter: blur(22px) saturate(180%)` + 1px light border + inset top highlight (no outer drop shadow). Primary actions use an aubergine-tinted glass.
-- No ambient glows (dropped: slow to render on iOS and left seams at the screen edge).
-- Content gets bottom padding so nothing hides under the floating controls; respect iOS safe areas.
+**Controls:**
+- Buttons, search, add field and servings control are fully rounded on every screen size. Photos have 8px corners.
+- Phone: flat tab bar at the bottom, with the add field or the recipe's two buttons in an opaque dock above it.
+- From 640px: the menu is text only, along the top.
+- Respect iOS safe areas; nothing may show through or hide under the bars.
 
-**Rules:** one accent colour; no cards-with-shadows, gradients on content, or emoji; tap targets ≥ 44px; ticked items move to a "Handlet" section (undoable) with strike-through.
+**Rules:** one accent colour; no cards-with-shadows, gradients, or emoji; tap targets ≥ 44px; ticked items move to a "Handlet" section (undoable) with strike-through.
 
 ## Screens
 
-1. **Handleliste** (home — the screen opened most often, so the app launches here) — shared list, quick-add input pinned at top (keyboard-ready), tick off, clear checked. Items added from a recipe show a small recipe label.
+1. **Handleliste** (home — the screen opened most often, so the app launches here) — shared list, quick-add input (above the menu on phone, under the title from 1024px), tick off, clear checked. Items added from a recipe show a small recipe label.
 2. **Oppskrifter** — recipe cards with photo, search box (matches title, tags and ingredient names; every word must match, title matches first), tag filter chips.
 3. **Recipe view** — photo, servings stepper (− 4 +) that rescales live, ingredients, steps, "Legg i handleliste" button, "Start matlaging" button.
 4. **Cooking mode** — the whole recipe on one page (no tab bar, no step-by-step paging), steps can be ticked off, screen kept awake via the Wake Lock API, ingredient amounts at the servings chosen on the recipe.
@@ -102,16 +104,16 @@ Scandinavian-minimal, warm. Content looks like Papir (paper, serif headings, hai
 6. **Ny oppskrift** — choose: type manually / paste link / paste text / take or pick photo.
 7. **Innstillinger** — log in (email + password), log out.
 
-Floating glass tab bar: Handleliste (default) · Oppskrifter · Innstillinger.
+Menu: Handleliste (default) · Oppskrifter · Innstillinger.
 
 ## Computer (secondary)
 
 Phone-first, but the same app works in a desktop browser (and can be installed as a desktop PWA from Chrome/Edge/Safari). Handy for typing in and editing recipes, pasting links, and planning.
 
 - One responsive codebase; design at 390px first, then add breakpoints.
-- ≥ 768px: content centred with a max width; the floating glass tab bar stays centred at the bottom (or becomes a slim left rail ≥ 1024px).
-- Oppskrifter: single column on phone → grid of recipe cards on desktop.
-- Recipe view ≥ 1024px: two columns — ingredients (sticky) left, steps right; photo as a wide banner.
+- ≥ 768px: content centred with a max width, menu along the top.
+- Oppskrifter: 2 columns on phone, 3 from 640px, 4 from 1024px.
+- Recipe view ≥ 1024px: two columns — ingredients (sticky) left, steps right; title and buttons beside a smaller photo.
 - Recipe editor gets the most from the extra space: wider ingredient rows, keyboard-friendly (Tab between fields, Enter adds a new row).
 - Shopping list stays a single centred column — it's a list either way.
 - Hover states and visible focus rings for mouse/keyboard use.

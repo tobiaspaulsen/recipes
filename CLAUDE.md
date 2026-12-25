@@ -1,6 +1,6 @@
 # Recipe app
 
-Phone-first PWA for household recipes and a shared shopping list. See `PLAN.md` for scope, data model and design (direction D, "Papir + glass").
+Phone-first PWA for household recipes and a shared shopping list. See `PLAN.md` for scope, data model and design ("Papir").
 
 ## Working style
 

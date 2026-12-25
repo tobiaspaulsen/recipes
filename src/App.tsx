@@ -13,10 +13,10 @@ const router = createBrowserRouter([
     element: <Layout />,
     children: [
       { index: true, element: <ShoppingListPage /> },
-      { path: 'oppskrifter', element: <RecipesPage /> },
+      { path: 'oppskrifter', element: <RecipesPage />, handle: { wide: true } },
       { path: 'oppskrifter/ny', element: <NewRecipePage />, handle: { fullscreen: true } },
       { path: 'oppskrifter/ny/skriv', element: <RecipeEditorPage />, handle: { fullscreen: true } },
-      { path: 'oppskrifter/:id', element: <RecipePage /> },
+      { path: 'oppskrifter/:id', element: <RecipePage />, handle: { wide: true } },
       { path: 'oppskrifter/:id/lag', element: <CookPage />, handle: { fullscreen: true } },
       { path: 'oppskrifter/:id/rediger', element: <RecipeEditorPage />, handle: { fullscreen: true } },
       { path: 'innstillinger', element: <SettingsPage /> },

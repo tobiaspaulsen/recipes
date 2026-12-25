@@ -2,11 +2,12 @@ import { Check, ChevronLeft, CookingPot, Minus, Pencil, Plus, Utensils } from 'l
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { IngredientList } from '../components/IngredientList'
+import { RecipeMeta } from '../components/RecipeMeta'
 import { siteName } from '../lib/importRecipe'
 import { photoUrl } from '../lib/photos'
 import { shoppingName } from '../lib/scale'
 import { useDinnerSuggestions } from '../lib/useDinnerSuggestions'
-import { recipeMeta, useRecipe } from '../lib/useRecipes'
+import { useRecipe } from '../lib/useRecipes'
 import { useShoppingList } from '../lib/useShoppingList'
 
 const countText = (count: number) => `${count} ${count === 1 ? 'vare' : 'varer'}`
@@ -35,15 +36,16 @@ export function RecipePage() {
   if (recipe === null) return <Navigate to="/oppskrifter" replace />
 
   const backLink = (
-    <Link to="/oppskrifter" className="float-button glass" aria-label="Tilbake til oppskrifter">
+    <Link to="/oppskrifter" className="float-button surface" aria-label="Alle oppskrifter">
       <ChevronLeft size={22} aria-hidden />
+      <span>Alle oppskrifter</span>
     </Link>
   )
 
   if (!recipe) {
     return (
       <article>
-        {backLink}
+        <div className="recipe-links">{backLink}</div>
         {error && <p className="error recipe-error">{error}</p>}
       </article>
     )
@@ -83,139 +85,156 @@ export function RecipePage() {
 
   return (
     <article>
-      {backLink}
-      <Link to={`/oppskrifter/${recipe.id}/rediger`} className="float-button float-button-right glass" aria-label="Endre oppskrift">
-        <Pencil size={19} aria-hidden />
-      </Link>
-
-      {recipe.imagePath ? (
-        <div className="recipe-photo">
-          <img src={photoUrl(recipe.imagePath, 'full')} alt="" />
+      <div className="recipe-head">
+        <div className="recipe-links">
+          {backLink}
+          <Link to={`/oppskrifter/${recipe.id}/rediger`} className="float-button float-button-right surface" aria-label="Endre oppskrift">
+            <Pencil size={19} aria-hidden />
+            <span>Endre</span>
+          </Link>
         </div>
-      ) : (
-        <div className="photo-fallback recipe-photo" aria-hidden="true">
-          <CookingPot size={48} strokeWidth={1.5} />
-        </div>
-      )}
 
-      <p className="recipe-meta">{recipeMeta(recipe)}</p>
-      <h1 className="page-title">{recipe.title}</h1>
-
-      <div className="suggest-row">
-        {suggested ? (
-          <>
-            <span className="suggest-status">
-              <Check size={16} aria-hidden />
-              Foreslått til middag
-            </span>
-            <button type="button" className="text-button" onClick={() => withdraw(recipe.id)}>
-              Trekk tilbake
-            </button>
-          </>
+        {recipe.imagePath ? (
+          <div className="recipe-photo">
+            <img src={photoUrl(recipe.imagePath, 'full')} alt="" />
+          </div>
         ) : (
-          <button
-            type="button"
-            className="pill-button glass-static"
-            disabled={!suggestions}
-            onClick={() => suggest(recipe.id)}
-          >
-            <Utensils size={16} aria-hidden />
-            Foreslå til middag
-          </button>
+          <div className="photo-fallback recipe-photo" aria-hidden="true">
+            <CookingPot size={48} strokeWidth={1.5} />
+          </div>
         )}
+
+        <div className="recipe-intro">
+          <h1 className="page-title">{recipe.title}</h1>
+          <RecipeMeta {...recipe} />
+
+          <div className="suggest-row">
+            {suggested ? (
+              <>
+                <span className="suggest-status">
+                  <Check size={16} aria-hidden />
+                  Foreslått til middag
+                </span>
+                <button type="button" className="text-button" onClick={() => withdraw(recipe.id)}>
+                  Trekk tilbake
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                className="pill-button surface"
+                disabled={!suggestions}
+                onClick={() => suggest(recipe.id)}
+              >
+                <Utensils size={16} aria-hidden />
+                Foreslå til middag
+              </button>
+            )}
+          </div>
+          {suggestError && <p className="error">{suggestError}</p>}
+
+          <div className="recipe-actions">
+            <div className="dock" data-selecting={selecting || undefined}>
+              <div className="action-bar">
+                {selecting ? (
+                  <>
+                    <button type="button" className="primary" disabled={chosen.length === 0} onClick={addChosen}>
+                      Legg til {countText(chosen.length)}
+                    </button>
+                    <button type="button" onClick={() => setSelecting(false)}>
+                      Avbryt
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button type="button" className="primary" onClick={startSelecting}>
+                      Legg i handleliste
+                    </button>
+                    <button type="button" onClick={() => navigate(`/oppskrifter/${recipe.id}/lag?porsjoner=${servings}`)}>
+                      Start matlaging
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
-      {suggestError && <p className="error">{suggestError}</p>}
 
-      <div className="stepper glass-static">
-        <button
-          type="button"
-          aria-label="Færre porsjoner"
-          onClick={() => setServings(Math.max(1, servings - 1))}
-        >
-          <Minus size={18} aria-hidden />
-        </button>
-        <span aria-live="polite">
-          {servings} {servings === 1 ? 'person' : 'personer'}
-        </span>
-        <button
-          type="button"
-          aria-label="Flere porsjoner"
-          onClick={() => setServings(Math.min(20, servings + 1))}
-        >
-          <Plus size={18} aria-hidden />
-        </button>
+      <div className="recipe-body">
+        <section className="recipe-ingredients">
+          <div className="ingredients-head">
+            <h2 className="section-title" ref={ingredientsRef}>
+              Ingredienser
+            </h2>
+            <div className="stepper">
+              <button
+                type="button"
+                aria-label="Færre porsjoner"
+                onClick={() => setServings(Math.max(1, servings - 1))}
+              >
+                <Minus size={18} aria-hidden />
+              </button>
+              <span aria-live="polite">
+                {servings} {servings === 1 ? 'person' : 'personer'}
+              </span>
+              <button
+                type="button"
+                aria-label="Flere porsjoner"
+                onClick={() => setServings(Math.min(20, servings + 1))}
+              >
+                <Plus size={18} aria-hidden />
+              </button>
+            </div>
+          </div>
+          <IngredientList
+            className="choose-ingredients"
+            ingredients={recipe.ingredients}
+            fromServings={recipe.servings}
+            toServings={servings}
+            checkable={
+              selecting ? { isChecked: (ingredientId) => !skipped.has(ingredientId), onToggle: toggleIngredient } : undefined
+            }
+          />
+        </section>
+
+        <section>
+          <h2 className="section-title">Fremgangsmåte</h2>
+          <ol className="steps">
+            {recipe.steps.map((step, index) => (
+              <li key={step.id}>
+                <span className="step-number">{index + 1}</span>
+                <span>{step.text}</span>
+              </li>
+            ))}
+          </ol>
+
+          {recipe.notes && (
+            <>
+              <h2 className="section-title">Notater</h2>
+              <p className="recipe-notes">{recipe.notes}</p>
+            </>
+          )}
+
+          {recipe.sourceUrl && (
+            <p className="recipe-source">
+              Kilde:{' '}
+              <a href={recipe.sourceUrl} target="_blank" rel="noreferrer">
+                {siteName(recipe.sourceUrl)}
+              </a>
+            </p>
+          )}
+        </section>
       </div>
-
-      <h2 className="section-title" ref={ingredientsRef}>
-        Ingredienser
-      </h2>
-      <IngredientList
-        className="choose-ingredients"
-        ingredients={recipe.ingredients}
-        fromServings={recipe.servings}
-        toServings={servings}
-        checkable={
-          selecting ? { isChecked: (ingredientId) => !skipped.has(ingredientId), onToggle: toggleIngredient } : undefined
-        }
-      />
-
-      <h2 className="section-title">Fremgangsmåte</h2>
-      <ol className="steps">
-        {recipe.steps.map((step, index) => (
-          <li key={step.id}>
-            <span className="step-number">{index + 1}</span>
-            <span>{step.text}</span>
-          </li>
-        ))}
-      </ol>
-
-      {recipe.notes && (
-        <>
-          <h2 className="section-title">Notater</h2>
-          <p className="recipe-notes">{recipe.notes}</p>
-        </>
-      )}
-
-      {recipe.sourceUrl && (
-        <p className="recipe-source">
-          Kilde:{' '}
-          <a href={recipe.sourceUrl} target="_blank" rel="noreferrer">
-            {siteName(recipe.sourceUrl)}
-          </a>
-        </p>
-      )}
 
       {added !== null && (
-        <div className="toast glass" role="status">
+        <div className="toast surface" role="status">
           <span>La til {countText(added)}</span>
           <Link to="/" className="text-button">
             Se listen
           </Link>
         </div>
       )}
-
-      <div className="add-bar-space" />
-      <div className="action-bar glass">
-        {selecting ? (
-          <>
-            <button type="button" className="primary" disabled={chosen.length === 0} onClick={addChosen}>
-              Legg til {countText(chosen.length)}
-            </button>
-            <button type="button" onClick={() => setSelecting(false)}>
-              Avbryt
-            </button>
-          </>
-        ) : (
-          <>
-            <button type="button" className="primary" onClick={startSelecting}>
-              Legg i handleliste
-            </button>
-            <button type="button" onClick={() => navigate(`/oppskrifter/${recipe.id}/lag?porsjoner=${servings}`)}>
-              Start matlaging
-            </button>
-          </>
-        )}
-      </div>
     </article>
   )
 }
