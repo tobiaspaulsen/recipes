@@ -1,4 +1,4 @@
-import { ChevronLeft } from 'lucide-react'
+import { X } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { importFromUrl } from '../lib/importRecipe'
@@ -27,47 +27,46 @@ export function NewRecipePage() {
 
   return (
     <div className="new-recipe">
-      <div className="recipe-links">
-        <button
-          type="button"
-          className="float-button surface"
-          aria-label="Alle oppskrifter"
-          onClick={() => (location.key === 'default' ? navigate('/oppskrifter', { replace: true }) : navigate(-1))}
-        >
-          <ChevronLeft size={24} aria-hidden />
-          <span>Alle oppskrifter</span>
-        </button>
-      </div>
+      <button
+        type="button"
+        className="float-button surface"
+        aria-label="Avbryt"
+        onClick={() => (location.key === 'default' ? navigate('/oppskrifter', { replace: true }) : navigate(-1))}
+      >
+        <X size={22} aria-hidden />
+      </button>
 
       <h1 className="page-title">Ny oppskrift</h1>
-      <p className="new-recipe-intro">
-        Lim inn en lenke for å hente ingredienser, fremgangsmåte og bilde. Du kan endre alt før du lagrer.
-      </p>
 
-      <form className="add-bar surface" onSubmit={fetchRecipe} noValidate>
-        <input
-          type="url"
-          inputMode="url"
-          aria-label="Lenke til oppskrift"
-          placeholder="Lim inn lenke"
-          value={url}
-          onChange={(event) => setUrl(event.target.value)}
-          autoComplete="off"
-          enterKeyHint="go"
-        />
-        <button type="submit" disabled={busy || !url.trim()}>
-          {busy ? 'Henter…' : 'Hent'}
+      <form className="form" onSubmit={fetchRecipe} noValidate>
+        <div className="field">
+          <label htmlFor="url">Lenke til oppskrift</label>
+          <input
+            id="url"
+            type="url"
+            inputMode="url"
+            placeholder="https://"
+            value={url}
+            onChange={(event) => setUrl(event.target.value)}
+            autoComplete="off"
+            enterKeyHint="go"
+          />
+        </div>
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
+        <button type="submit" className="button-primary" disabled={busy || !url.trim()}>
+          {busy ? 'Henter…' : 'Hent oppskrift'}
         </button>
       </form>
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      )}
 
-      <Link to="/oppskrifter/ny/skriv" replace className="button-secondary">
-        Legg inn manuelt
-      </Link>
+      <div className="new-recipe-or">
+        <Link to="/oppskrifter/ny/skriv" replace className="button-secondary">
+          Skriv inn selv
+        </Link>
+      </div>
     </div>
   )
 }

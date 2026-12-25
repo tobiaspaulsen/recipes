@@ -109,17 +109,7 @@ export function useDinnerSuggestions() {
     // Ignoring duplicates keeps an existing suggestion of the same recipe as it is.
     const { error } = await table().upsert({ recipe_id: recipeId }, { onConflict: 'recipe_id', ignoreDuplicates: true })
     if (error) setError('Kunne ikke sende forslaget.')
-    await refresh()
-  }
-
-  const restore = async ({ recipeId, suggestedBy, createdAt }: DinnerSuggestion) => {
-    setError(null)
-    const { error } = await table().upsert(
-      { recipe_id: recipeId, suggested_by: suggestedBy, created_at: createdAt },
-      { onConflict: 'recipe_id', ignoreDuplicates: true },
-    )
-    if (error) setError('Kunne ikke hente tilbake forslaget.')
-    await refresh()
+    refresh()
   }
 
   const withdraw = async (recipeId: string) => {
@@ -130,5 +120,5 @@ export function useDinnerSuggestions() {
     refresh()
   }
 
-  return { suggestions, userId, error, suggest, restore, withdraw }
+  return { suggestions, userId, error, suggest, withdraw }
 }
