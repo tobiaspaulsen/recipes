@@ -65,12 +65,16 @@ export async function readRecipe(content: Anthropic.ContentBlockParam[]) {
   return message.parsed_output
 }
 
+export const pastedText = (text: string): Anthropic.ContentBlockParam[] => [
+  { type: 'text', text: `<pasted_text>\n${text}\n</pasted_text>` },
+]
+
 async function textContent(request: Request): Promise<Anthropic.ContentBlockParam[] | Response> {
   const body = (await request.json().catch(() => null)) as { text?: unknown } | null
   const text = typeof body?.text === 'string' ? body.text.trim() : ''
   if (!text) return fail(400, 'Lim inn en oppskrift først.')
   if (text.length > MAX_CHARACTERS) return fail(413, 'Teksten er for lang. Lim inn bare oppskriften.')
-  return [{ type: 'text', text: `<pasted_text>\n${text}\n</pasted_text>` }]
+  return pastedText(text)
 }
 
 async function photoContent(request: Request): Promise<Anthropic.ContentBlockParam[] | Response> {

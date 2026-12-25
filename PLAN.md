@@ -57,7 +57,7 @@ A phone-first recipe app for our household (me + partner) to store dinner recipe
 
 ## Recipe import (`/api`)
 
-- `POST /api/import-url` — fetch page server-side, extract schema.org `Recipe` JSON-LD (most recipe sites have it). Pass the extracted data (or page text if no JSON-LD) to Claude for normalization into our schema + Norwegian units. Download the recipe image into Supabase Storage.
+- `POST /api/import-url` — fetch page server-side, extract schema.org `Recipe` JSON-LD (most recipe sites have it). Without it, Claude reads the page's text instead, and the photo is the page's `og:image`. Download the recipe image into Supabase Storage.
 - `POST /api/parse` — input is pasted text or up to three photos of one recipe (cookbook page / handwritten note), shrunk on the phone and not stored. Claude returns the structured recipe.
 - Claude copies amounts and units as written; the app splits and converts them (`parseIngredient.ts`, `temperature.ts`), so the arithmetic is never left to the AI.
 - The AI splits each ingredient into name + note ("onions, sliced" → name "onions", note "sliced"), keeping the original language.
@@ -124,6 +124,7 @@ Phone-first, but the same app works in a desktop browser (and can be installed a
 ## Offline
 
 - Service worker (`public/sw.js`) caches the app shell: the page is fetched network-first with a 3 s timeout, then falls back to the cached copy; hashed assets are cache-first and pruned on each new deploy.
+- When the app comes back to the foreground it checks for a new version and reloads itself, but waits while someone is adding, editing or cooking a recipe, or typing (`src/lib/updates.ts`).
 - The shopping list is kept in `localStorage` so it's readable offline (e.g. bad reception in the store).
 - Shopping-list edits are queued in `localStorage` and sent in order when back online; the list shows the server copy with queued edits on top. Last write wins (conflicts are rare with two users).
 - Offline with an expired login token, the app stays open on the stored login instead of showing the login form.

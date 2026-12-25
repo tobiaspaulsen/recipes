@@ -294,7 +294,9 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
         </div>
         {draft && (
           <p className="editor-hint">
-            {draft.sourceUrl ? `Hentet fra ${siteName(draft.sourceUrl)}.` : 'Teksten er lest av Claude, som kan ta feil.'} Sjekk at mengdene stemmer. Cups, oz, lb og °F regnes om til norske mål.
+            {draft.sourceUrl && `Hentet fra ${siteName(draft.sourceUrl)}. `}
+            {draft.readByClaude && 'Teksten er lest av Claude, som kan ta feil. '}
+            Sjekk at mengdene stemmer. Cups, oz, lb og °F regnes om til norske mål.
             Ingredienser uten noe i Mengde blir ikke skalert.
           </p>
         )}

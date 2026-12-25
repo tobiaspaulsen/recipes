@@ -17,10 +17,14 @@ export type RecipeDraft = DraftBasics & {
   ingredients: DraftIngredient[]
   imageUrl: string | null
   sourceUrl: string | null
+  readByClaude: boolean
 }
 
-// Mirrors RecipeDraft in api/import-url.ts.
-type LinkResult = DraftBasics & { ingredients: string[]; imageUrl: string | null; sourceUrl: string }
+// Mirrors api/import-url.ts, where Claude reads the pages that have no recipe data.
+type LinkResult = { imageUrl: string | null; sourceUrl: string } & (
+  | (DraftBasics & { ingredients: string[]; readByClaude?: undefined })
+  | (ParseResult & { readByClaude: true })
+)
 
 // Mirrors the format in api/parse.ts.
 type ParseResult = DraftBasics & { ingredients: { line: string; note: string | null; section: string | null }[] }
@@ -54,19 +58,23 @@ async function post(path: string, payload: object | FormData, signal?: AbortSign
 
 export async function importFromUrl(url: string): Promise<RecipeDraft> {
   const result: LinkResult = await (await post('/api/import-url', { url })).json()
+  if (result.readByClaude) return { ...toDraft(result), imageUrl: result.imageUrl, sourceUrl: result.sourceUrl }
   return {
     ...result,
+    readByClaude: false,
     ingredients: result.ingredients.map((line) => ({ ...parseIngredient(line), note: '', section: null })),
     steps: result.steps.map(fahrenheitToCelsius),
   }
 }
 
-export const importFromText = (text: string) => parseRecipe({ text })
+export async function importFromText(text: string): Promise<RecipeDraft> {
+  return toDraft(await (await post('/api/parse', { text })).json())
+}
 
 // Same limit as in api/parse.ts.
 const MAX_PHOTOS = 3
 
-export async function importFromPhotos(files: File[]) {
+export async function importFromPhotos(files: File[]): Promise<RecipeDraft> {
   if (files.length > MAX_PHOTOS) throw new Error(`Velg høyst ${MAX_PHOTOS} bilder.`)
   // Large enough for small print, while all of them fit in Vercel's 4.5 MB request limit.
   const side = files.length === 1 ? 2200 : 1800
@@ -77,11 +85,10 @@ export async function importFromPhotos(files: File[]) {
   } catch {
     throw new Error('Kunne ikke lese bildet. Prøv et annet.')
   }
-  return parseRecipe(form)
+  return toDraft(await (await post('/api/parse', form)).json())
 }
 
-async function parseRecipe(payload: { text: string } | FormData): Promise<RecipeDraft> {
-  const result: ParseResult = await (await post('/api/parse', payload)).json()
+function toDraft(result: ParseResult): RecipeDraft {
   return {
     ...result,
     servings: result.servings && Math.min(50, Math.max(1, result.servings)),
@@ -93,6 +100,7 @@ async function parseRecipe(payload: { text: string } | FormData): Promise<Recipe
     steps: result.steps.map(fahrenheitToCelsius),
     imageUrl: null,
     sourceUrl: null,
+    readByClaude: true,
   }
 }
 
