@@ -111,12 +111,40 @@ export function ShoppingListPage() {
         </p>
       )}
 
+      <div className="dock dock-add" style={addFocused && keyboardInset > 0 ? { bottom: keyboardInset } : undefined}>
+        <form className="add-bar surface" onSubmit={submit}>
+          <label htmlFor="new-item" className="sr-only">
+            Ny vare
+          </label>
+          <input
+            id="new-item"
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            onFocus={() => setAddFocused(true)}
+            onBlur={() => setAddFocused(false)}
+            onKeyDown={onAddKeyDown}
+            placeholder="Legg til vare"
+            autoComplete="off"
+            enterKeyHint="enter"
+          />
+          <button
+            type="submit"
+            aria-label="Legg til"
+            disabled={!draft.trim()}
+            // Tapping a button blurs the input on iOS, which closes the keyboard.
+            onPointerDown={(event) => event.preventDefault()}
+          >
+            <Plus size={20} strokeWidth={2.25} aria-hidden />
+          </button>
+        </form>
+      </div>
+
       <DinnerSuggestions onAdd={add} />
 
       {!loading && items.length === 0 && (
         <div className="empty">
           <h2>Ingenting på listen</h2>
-          <p>Skriv inn det du trenger nederst.</p>
+          <p>Skriv inn det du trenger under «Legg til vare».</p>
         </div>
       )}
 
@@ -154,33 +182,6 @@ export function ShoppingListPage() {
       )}
 
       <div className="dock-space" />
-      <div className="dock" style={addFocused && keyboardInset > 0 ? { bottom: keyboardInset } : undefined}>
-        <form className="add-bar surface" onSubmit={submit}>
-          <label htmlFor="new-item" className="sr-only">
-            Ny vare
-          </label>
-          <input
-            id="new-item"
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-            onFocus={() => setAddFocused(true)}
-            onBlur={() => setAddFocused(false)}
-            onKeyDown={onAddKeyDown}
-            placeholder="Legg til vare"
-            autoComplete="off"
-            enterKeyHint="enter"
-          />
-          <button
-            type="submit"
-            aria-label="Legg til"
-            disabled={!draft.trim()}
-            // Tapping a button blurs the input on iOS, which closes the keyboard.
-            onPointerDown={(event) => event.preventDefault()}
-          >
-            <Plus size={20} strokeWidth={2.25} aria-hidden />
-          </button>
-        </form>
-      </div>
     </>
   )
 }

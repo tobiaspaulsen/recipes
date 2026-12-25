@@ -1,4 +1,4 @@
-import { ChevronRight, CookingPot, Plus, X } from 'lucide-react'
+import { CookingPot, Plus, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { photoUrl } from '../lib/photos'
@@ -6,7 +6,6 @@ import { shoppingName } from '../lib/scale'
 import { useDinnerSuggestions, type SuggestedRecipe } from '../lib/useDinnerSuggestions'
 import { useRecipe } from '../lib/useRecipes'
 import { IngredientList } from './IngredientList'
-import { RecipeMeta } from './RecipeMeta'
 
 type Props = {
   onAdd: (names: string[], recipeId: string) => void
@@ -60,8 +59,36 @@ function SuggestionCard({ recipeId, summary, own, onDismiss, onAdd }: CardProps)
 
   return (
     <section className="dinner" aria-labelledby={labelId}>
-      <div className="dinner-head">
-        <h2 id={labelId}>{own ? 'Ditt forslag til middag' : 'Forslag til middag'}</h2>
+      <div className="dinner-row">
+        <Link to={`/oppskrifter/${recipeId}`} className="dinner-recipe">
+          {summary.imagePath ? (
+            <img src={photoUrl(summary.imagePath, 'small')} alt="" />
+          ) : (
+            <div className="photo-fallback" aria-hidden="true">
+              <CookingPot size={24} strokeWidth={1.5} />
+            </div>
+          )}
+          <span>
+            <span className="dinner-label" id={labelId}>
+              {own ? 'Ditt forslag til middag' : 'Forslag til middag'}
+            </span>
+            <span className="dinner-title">{summary.title}</span>
+          </span>
+        </Link>
+        {!picking && (
+          <button
+            type="button"
+            className="dinner-add surface"
+            aria-label={`Legg ${summary.title} i handleliste`}
+            disabled={!recipe || recipe.ingredients.length === 0}
+            onClick={() => {
+              setUnticked(new Set())
+              setPicking(true)
+            }}
+          >
+            <Plus size={20} aria-hidden />
+          </button>
+        )}
         <button
           type="button"
           className="dinner-skip"
@@ -71,21 +98,6 @@ function SuggestionCard({ recipeId, summary, own, onDismiss, onAdd }: CardProps)
           <X size={18} aria-hidden />
         </button>
       </div>
-
-      <Link to={`/oppskrifter/${recipeId}`} className="dinner-recipe">
-        {summary.imagePath ? (
-          <img src={photoUrl(summary.imagePath, 'small')} alt="" />
-        ) : (
-          <div className="photo-fallback" aria-hidden="true">
-            <CookingPot size={24} strokeWidth={1.5} />
-          </div>
-        )}
-        <span>
-          <span className="dinner-title">{summary.title}</span>
-          <RecipeMeta {...summary} />
-        </span>
-        <ChevronRight size={20} aria-hidden />
-      </Link>
 
       {picking && recipe && (
         <>
@@ -102,40 +114,16 @@ function SuggestionCard({ recipeId, summary, own, onDismiss, onAdd }: CardProps)
               onToggle: toggle,
             }}
           />
-        </>
-      )}
-
-      <div className="dinner-actions">
-        {picking ? (
-          <>
-            <button
-              type="button"
-              className="pill-button surface"
-              data-primary
-              disabled={chosen.length === 0}
-              onClick={addChosen}
-            >
+          <div className="dinner-actions">
+            <button type="button" className="button-primary" disabled={chosen.length === 0} onClick={addChosen}>
               Legg til {chosen.length} {chosen.length === 1 ? 'vare' : 'varer'}
             </button>
             <button type="button" className="text-button" onClick={() => setPicking(false)}>
               Avbryt
             </button>
-          </>
-        ) : (
-          <button
-            type="button"
-            className="pill-button surface"
-            disabled={!recipe || recipe.ingredients.length === 0}
-            onClick={() => {
-              setUnticked(new Set())
-              setPicking(true)
-            }}
-          >
-            <Plus size={16} aria-hidden />
-            Legg i handleliste
-          </button>
-        )}
-      </div>
+          </div>
+        </>
+      )}
     </section>
   )
 }

@@ -96,7 +96,7 @@ Warm paper, serif headings, hairline rows and one accent, aubergine. Everything 
 
 ## Screens
 
-1. **Handleliste** (home — the screen opened most often, so the app launches here) — shared list, quick-add input pinned at top (keyboard-ready), tick off, clear checked. Items added from a recipe show a small recipe label.
+1. **Handleliste** (home — the screen opened most often, so the app launches here) — shared list, quick-add input (above the menu on phone, under the title from 1024px), tick off, clear checked. Items added from a recipe show a small recipe label.
 2. **Oppskrifter** — recipe cards with photo, search box (matches title, tags and ingredient names; every word must match, title matches first), tag filter chips.
 3. **Recipe view** — photo, servings stepper (− 4 +) that rescales live, ingredients, steps, "Legg i handleliste" button, "Start matlaging" button.
 4. **Cooking mode** — the whole recipe on one page (no tab bar, no step-by-step paging), steps can be ticked off, screen kept awake via the Wake Lock API, ingredient amounts at the servings chosen on the recipe.
@@ -112,7 +112,7 @@ Phone-first, but the same app works in a desktop browser (and can be installed a
 
 - One responsive codebase; design at 390px first, then add breakpoints.
 - ≥ 768px: content centred with a max width, menu along the top.
-- Oppskrifter: single column on phone → grid of recipe cards on desktop.
+- Oppskrifter: 2 columns on phone, 3 from 640px, 4 from 1024px.
 - Recipe view ≥ 1024px: two columns — ingredients (sticky) left, steps right; title and buttons beside a smaller photo.
 - Recipe editor gets the most from the extra space: wider ingredient rows, keyboard-friendly (Tab between fields, Enter adds a new row).
 - Shopping list stays a single centred column — it's a list either way.
