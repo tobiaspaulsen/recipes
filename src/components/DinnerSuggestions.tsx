@@ -2,7 +2,7 @@ import { CookingPot, ListPlus, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { photoUrl } from '../lib/photos'
-import { shoppingName } from '../lib/scale'
+import { formatServings, shoppingName } from '../lib/scale'
 import { useDinnerSuggestions, type SuggestedRecipe } from '../lib/useDinnerSuggestions'
 import { useRecipe } from '../lib/useRecipes'
 import { IngredientList } from './IngredientList'
@@ -110,7 +110,7 @@ function SuggestionCard({ recipeId, summary, own, onDismiss, onAdd }: CardProps)
       {picking && recipe && (
         <>
           <p className="dinner-servings">
-            Til {recipe.servings} {recipe.servings === 1 ? 'person' : 'personer'}
+            Til {formatServings(recipe.servings)}
           </p>
           <IngredientList
             className="choose-ingredients"

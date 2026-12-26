@@ -18,6 +18,10 @@ function withFraction(value: number) {
   return decimal(value)
 }
 
+export function formatServings(servings: number) {
+  return `${servings} ${servings === 1 ? 'person' : 'personer'}`
+}
+
 export function scaleQuantity(quantity: number, fromServings: number, toServings: number) {
   return (quantity * toServings) / fromServings
 }
