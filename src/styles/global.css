@@ -1729,9 +1729,6 @@ textarea.editor-input {
 .picker-cards .photo-fallback {
   display: flex;
   width: 100%;
-  aspect-ratio: 4 / 5;
-  /* Leaves room for the name above the menu on short phones. */
-  max-height: 50svh;
   border-radius: 8px;
   object-fit: cover;
 }
@@ -1762,6 +1759,52 @@ textarea.editor-input {
 .picker-header .add-bar {
   margin-top: 16px;
 }
+@media (max-width: 639.98px) {
+  /* Fills the screen down to 16px above the menu, and the photo takes what the rest leaves over. */
+  .picker {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100svh - var(--tabbar-height) - 64px);
+    margin-bottom: -24px;
+  }
+  .picker-deck {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+  }
+  /* Shared rows, so the photos are equally tall whatever the length of the names. */
+  .picker-cards {
+    flex: 1 0 auto;
+    display: grid;
+    grid: minmax(180px, 1fr) auto / auto-flow 100%;
+    row-gap: 0;
+  }
+  .picker-cards li {
+    display: grid;
+    grid-row: 1 / 3;
+    grid-template-rows: subgrid;
+  }
+  .picker-cards li > a {
+    position: relative;
+  }
+  .picker-cards img,
+  .picker-cards .photo-fallback {
+    position: absolute;
+    height: 100%;
+  }
+  .picker-text h2,
+  .picker-text .muted {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  .picker-text h2 {
+    margin-bottom: 0;
+    padding-bottom: 4px;
+    font-size: 24px;
+  }
+}
 @media (min-width: 640px) {
   .picker-header .add-bar {
     margin-inline: 0;
@@ -1779,7 +1822,6 @@ textarea.editor-input {
   .picker-cards img,
   .picker-cards .photo-fallback {
     aspect-ratio: 4 / 3;
-    max-height: none;
   }
   .picker-text {
     padding: 0;
