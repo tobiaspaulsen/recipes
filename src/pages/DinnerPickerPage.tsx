@@ -41,12 +41,11 @@ export function DinnerPickerPage() {
 
   useEffect(() => {
     lastLeftOut = leftOut
-    if (!goingBack) lastIndex = 0
-  }, [leftOut, goingBack])
+  }, [leftOut])
 
   const loaded = matches !== null
   useLayoutEffect(() => {
-    if (!goingBack) lastScroll = 0
+    if (!goingBack) lastScroll = lastIndex = 0
     if (loaded && cards.current) cards.current.scrollLeft = lastScroll
   }, [loaded, goingBack])
 
@@ -97,20 +96,22 @@ export function DinnerPickerPage() {
     <div className="picker">
       <div className="picker-header">
         <div className="picker-title">
-          <Link
-            to="/middag"
-            className="picker-back surface"
-            aria-label="Tilbake til middag"
-            onClick={(event) => {
-              if (!fromPlan) return
-              // Going back in history restores the scroll position.
-              event.preventDefault()
-              navigate(-1)
-            }}
-          >
-            <ChevronLeft size={22} aria-hidden />
-            <span>Tilbake til middag</span>
-          </Link>
+          <div className="recipe-links">
+            <Link
+              to="/middag"
+              className="float-button surface"
+              aria-label="Tilbake til middag"
+              onClick={(event) => {
+                if (!fromPlan) return
+                // Going back in history restores the scroll position.
+                event.preventDefault()
+                navigate(-1)
+              }}
+            >
+              <ChevronLeft size={22} aria-hidden />
+              <span>Tilbake til middag</span>
+            </Link>
+          </div>
           <h1 className="page-title">Finn middag</h1>
         </div>
         <form className="add-bar surface" onSubmit={submit}>

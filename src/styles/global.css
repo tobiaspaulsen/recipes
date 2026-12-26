@@ -257,7 +257,7 @@ body {
     margin-top: 12px;
     padding: 8px 0;
   }
-  .page:has(.dock-add) {
+  .page:has(.dock-add, .plan-header) {
     padding-bottom: 40px;
   }
 }
@@ -325,6 +325,11 @@ body {
   border-radius: 999px;
   font-size: 15px;
   animation: toast-in 220ms cubic-bezier(0.2, 0, 0, 1);
+}
+.toast span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 @keyframes toast-in {
   from {
@@ -1612,13 +1617,10 @@ textarea.editor-input {
   text-decoration: none;
 }
 .planned > svg {
-  flex-shrink: 0;
   color: var(--muted);
 }
 .planned-photos {
   display: grid;
-  isolation: isolate;
-  flex-shrink: 0;
 }
 /* A stack with the first dinner on top. */
 .planned-photos > * {
@@ -1672,18 +1674,8 @@ textarea.editor-input {
   align-items: center;
   gap: 12px;
 }
-.picker-back {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  color: var(--ink);
-}
-.picker-back span {
-  display: none;
+.picker-title .float-button {
+  position: static;
 }
 
 .plan {
@@ -1743,18 +1735,12 @@ textarea.editor-input {
   color: var(--muted);
   cursor: pointer;
 }
-.plan-toast span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 .empty .button-primary {
   margin-top: 24px;
 }
 @media (min-width: 640px) {
   .plan-header {
     align-items: center;
-    min-height: 48px;
   }
   .plan-header .muted {
     display: none;
@@ -1767,26 +1753,8 @@ textarea.editor-input {
   .plan-header .action-bar > * {
     padding: 0 24px;
   }
-  .page:has(.plan-header) {
-    padding-bottom: 40px;
-  }
   .picker-title {
     display: block;
-  }
-  .picker-back {
-    justify-content: flex-start;
-    gap: 4px;
-    width: max-content;
-    margin: -24px 0 4px -6px;
-    border: 0;
-    background: transparent;
-    color: var(--accent);
-    font-size: 15px;
-    font-weight: 500;
-    text-decoration: none;
-  }
-  .picker-back span {
-    display: inline;
   }
   .plan {
     margin-top: 24px;
@@ -1821,13 +1789,6 @@ textarea.editor-input {
   .planned:hover {
     background: var(--tint);
   }
-  .picker-back:hover,
-  .plan-recipe:hover h2 {
-    text-decoration: underline;
-    text-decoration-color: var(--accent);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 3px;
-  }
 }
 
 .plan-button {
@@ -1846,8 +1807,11 @@ textarea.editor-input {
   font-weight: 500;
   cursor: pointer;
 }
-.plan-button[data-planned] {
+.plan-button[data-planned],
+.button-primary[data-planned] {
+  border-color: transparent;
   background: var(--tile);
+  color: var(--accent);
 }
 
 .picker .picker-items {
@@ -1910,20 +1874,11 @@ textarea.editor-input {
 .picker-actions {
   display: none;
 }
-.picker-plan button,
-.picker-actions .plan-button {
-  justify-content: center;
-  min-height: 48px;
-  margin-top: 0;
-}
 .picker-plan {
   padding-top: 12px;
 }
 .picker-plan button {
   width: 100%;
-}
-.picker-actions .plan-button {
-  padding: 0 24px;
 }
 .picker-header .add-bar {
   margin-top: 16px;
@@ -2052,6 +2007,7 @@ textarea.editor-input {
   }
 }
 @media (hover: hover) {
+  .plan-recipe:hover h2,
   .picker-text a:hover,
   .picker-cards li > a:hover + .picker-text a {
     text-decoration: underline;

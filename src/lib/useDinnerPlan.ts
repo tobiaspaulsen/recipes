@@ -1,6 +1,6 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import { supabase } from './supabase'
-import type { RecipeSummary } from './useRecipes'
+import { totalMinutes, type RecipeSummary } from './useRecipes'
 
 type PlannedRecipe = Pick<RecipeSummary, 'title' | 'minutes' | 'imagePath'>
 
@@ -38,10 +38,7 @@ const toDinner = (row: Row, recipe: NonNullable<Row['recipes']>): PlannedDinner 
   createdAt: row.created_at,
   recipe: {
     title: recipe.title,
-    minutes:
-      recipe.prep_minutes === null && recipe.cook_minutes === null
-        ? null
-        : (recipe.prep_minutes ?? 0) + (recipe.cook_minutes ?? 0),
+    minutes: totalMinutes(recipe),
     imagePath: recipe.image_path,
   },
 })

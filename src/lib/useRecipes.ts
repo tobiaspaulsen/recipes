@@ -52,11 +52,14 @@ type RecipeRow = SummaryRow & {
   steps: Step[]
 }
 
+export const totalMinutes = ({ prep_minutes: prep, cook_minutes: cook }: Pick<SummaryRow, 'prep_minutes' | 'cook_minutes'>) =>
+  prep === null && cook === null ? null : (prep ?? 0) + (cook ?? 0)
+
 const toSummary = (row: SummaryRow): RecipeSummary => ({
   id: row.id,
   title: row.title,
   tags: row.tags,
-  minutes: row.prep_minutes === null && row.cook_minutes === null ? null : (row.prep_minutes ?? 0) + (row.cook_minutes ?? 0),
+  minutes: totalMinutes(row),
   imagePath: row.image_path,
   servings: row.servings,
   ingredientNames: row.ingredients.map((ingredient) => ingredient.name),

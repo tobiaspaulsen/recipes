@@ -79,7 +79,7 @@ export function DinnerPlanPage() {
       )}
 
       {removed && (
-        <div className="toast plan-toast surface" role="status">
+        <div className="toast surface" role="status">
           <span>Fjernet: {removed.recipe.title}</span>
           <button
             type="button"
