@@ -2,12 +2,21 @@ import { CookingPot, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ServingsStepper } from '../components/ServingsStepper'
+import { countItems } from '../lib/counts'
+import { justAdded, setJustAdded } from '../lib/justAdded'
 import { photoUrl } from '../lib/photos'
 import { useDinnerPlan, type PlannedDinner } from '../lib/useDinnerPlan'
 
 export function DinnerPlanPage() {
   const { plan, error, setServings, remove, undoRemove } = useDinnerPlan()
   const [removed, setRemoved] = useState<PlannedDinner | null>(null)
+  const [added, setAdded] = useState(justAdded)
+
+  useEffect(() => {
+    setJustAdded(null)
+    const timer = setTimeout(() => setAdded(null), 6000)
+    return () => clearTimeout(timer)
+  }, [])
 
   useEffect(() => {
     if (!removed) return
@@ -81,6 +90,7 @@ export function DinnerPlanPage() {
                 onClick={() => {
                   remove(dinner)
                   setRemoved(dinner)
+                  setAdded(null)
                 }}
               >
                 <X size={18} aria-hidden />
@@ -88,6 +98,15 @@ export function DinnerPlanPage() {
             </li>
           ))}
         </ul>
+      )}
+
+      {added !== null && (
+        <div className="toast surface" role="status">
+          <span>La til {countItems(added)}</span>
+          <Link to="/" className="text-button">
+            Se listen
+          </Link>
+        </div>
       )}
 
       {removed && (

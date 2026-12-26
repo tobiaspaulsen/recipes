@@ -1,20 +1,22 @@
 import { useState } from 'react'
-import { Link, Navigate, useLocation } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { BackLink } from '../components/BackLink'
 import { IngredientToggle } from '../components/IngredientList'
 import { combineIngredients } from '../lib/combineIngredients'
 import { countDinners, countItems } from '../lib/counts'
+import { setJustAdded } from '../lib/justAdded'
 import { ingredientAmount, shoppingName } from '../lib/scale'
 import { useDinnerPlan } from '../lib/useDinnerPlan'
 import { useIngredients } from '../lib/useRecipes'
 import { useShoppingList } from '../lib/useShoppingList'
 
 export function ShopForDinnersPage() {
+  const navigate = useNavigate()
   const fromPlan = (useLocation().state as { from?: string } | null)?.from === 'plan'
   const { plan, error: planError, markShopped } = useDinnerPlan()
   const { add } = useShoppingList()
   const [skipped, setSkipped] = useState<Set<string>>(new Set())
-  const [added, setAdded] = useState<number | null>(null)
+  const [leaving, setLeaving] = useState(false)
 
   const dinners = plan?.filter((dinner) => !dinner.shoppedAt) ?? []
   const { recipes, error: recipesError } = useIngredients(dinners.map((dinner) => dinner.recipeId))
@@ -22,7 +24,8 @@ export function ShopForDinnersPage() {
   const rows = ready ? combineIngredients(dinners, recipes) : []
   const chosen = rows.filter((row) => !skipped.has(row.key))
 
-  if (plan?.length === 0) return <Navigate to="/middag" replace />
+  if (leaving) return null
+  if (plan && dinners.length === 0) return <Navigate to="/middag" replace />
 
   function toggle(key: string) {
     setSkipped((prev) => {
@@ -36,7 +39,10 @@ export function ShopForDinnersPage() {
     // An item can only point to one recipe, so those for several dinners have none.
     add(chosen.map((row) => ({ name: shoppingName(row, 1, 1), recipeId: row.dinners.length === 1 ? row.dinners[0].recipeId : null })))
     markShopped(dinners)
-    setAdded(chosen.length)
+    setJustAdded(chosen.length)
+    setLeaving(true)
+    if (fromPlan) navigate(-1)
+    else navigate('/middag', { replace: true })
   }
 
   return (
@@ -49,15 +55,6 @@ export function ShopForDinnersPage() {
       </div>
       {planError && <p className="error">{planError}</p>}
       {recipesError && <p className="error">{recipesError}</p>}
-
-      {plan && dinners.length === 0 && (
-        <div className="empty">
-          <h2 className="plain-heading">{added === null ? 'Alle middagene er lagt i handlelisten' : `La til ${countItems(added)}`}</h2>
-          <Link to="/" className="button-primary">
-            Se listen
-          </Link>
-        </div>
-      )}
 
       {ready && (
         <>
