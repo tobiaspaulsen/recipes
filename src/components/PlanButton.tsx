@@ -7,14 +7,14 @@ export function PlanButton({ planned, disabled, primary, onAdd, onRemove }: Prop
     return (
       <button type="button" className="plan-button" data-planned onClick={onRemove}>
         <X size={18} aria-hidden />
-        Fjern fra middagsplan
+        Fjern fra plan
       </button>
     )
   }
   return (
     <button type="button" className={primary ? 'button-primary' : 'plan-button'} disabled={disabled} onClick={onAdd}>
       {!primary && <Utensils size={18} aria-hidden />}
-      Legg i middagsplan
+      Legg i plan
     </button>
   )
 }

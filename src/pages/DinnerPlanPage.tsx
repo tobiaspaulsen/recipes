@@ -1,7 +1,6 @@
 import { CookingPot, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { DinnerHeading } from '../components/DinnerHeading'
 import { ServingsStepper } from '../components/ServingsStepper'
 import { photoUrl } from '../lib/photos'
 import { useDinnerPlan, type PlannedDinner } from '../lib/useDinnerPlan'
@@ -16,18 +15,31 @@ export function DinnerPlanPage() {
     return () => clearTimeout(timer)
   }, [removed])
 
+  const findDinner = (
+    <Link to="/middag/finn" state={{ from: 'plan' }} className="button-primary">
+      Finn middag
+    </Link>
+  )
+
   return (
     <>
-      <DinnerHeading planned={plan?.length ?? 0} />
+      <div className="page-header plan-header">
+        <h1 className="page-title">Middag</h1>
+        {plan && plan.length > 0 && (
+          <>
+            <span className="muted">{plan.length} planlagt</span>
+            <div className="dock">
+              <div className="action-bar">{findDinner}</div>
+            </div>
+          </>
+        )}
+      </div>
       {error && <p className="error">{error}</p>}
 
       {plan?.length === 0 && (
         <div className="empty">
           <h2>Ingen middager planlagt</h2>
-          <p>Velg noen dere vil lage de neste dagene.</p>
-          <Link to="/middag" replace className="button-primary">
-            Se forslag
-          </Link>
+          {findDinner}
         </div>
       )}
 
@@ -52,8 +64,8 @@ export function DinnerPlanPage() {
               <button
                 type="button"
                 className="plan-remove"
-                aria-label={`Fjern ${dinner.recipe.title} fra middagsplan`}
-                title="Fjern fra middagsplan"
+                aria-label={`Fjern ${dinner.recipe.title} fra plan`}
+                title="Fjern fra plan"
                 onClick={() => {
                   remove(dinner)
                   setRemoved(dinner)

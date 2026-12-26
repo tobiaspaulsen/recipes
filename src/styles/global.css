@@ -768,7 +768,7 @@ body {
   display: flex;
   gap: 8px;
 }
-.action-bar button {
+.action-bar > * {
   flex: 1;
   padding: 0 8px;
 }
@@ -1667,33 +1667,23 @@ textarea.editor-input {
   line-height: 1.2;
 }
 
-.dinner-heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 12px;
-}
-.dinner-switch {
-  display: flex;
-  padding: 3px;
-  border-radius: 999px;
-}
-.dinner-switch a {
+.picker-title {
   display: flex;
   align-items: center;
-  min-height: 44px;
-  padding: 0 14px;
-  border-radius: 999px;
+  gap: 12px;
+}
+.picker-back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
   color: var(--ink);
-  font-size: 15px;
-  font-weight: 500;
-  text-decoration: none;
-  white-space: nowrap;
 }
-.dinner-switch a.active {
-  background: var(--fill);
-  color: var(--on-fill);
+.picker-back span {
+  display: none;
 }
 
 .plan {
@@ -1753,9 +1743,6 @@ textarea.editor-input {
   color: var(--muted);
   cursor: pointer;
 }
-.plan-toast {
-  bottom: calc(var(--tabbar-height) + 16px);
-}
 .plan-toast span {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1765,9 +1752,41 @@ textarea.editor-input {
   margin-top: 24px;
 }
 @media (min-width: 640px) {
-  .dinner-heading {
+  .plan-header {
+    align-items: center;
+    min-height: 48px;
+  }
+  .plan-header .muted {
+    display: none;
+  }
+  .plan-header .dock {
+    position: static;
+    padding: 0;
+    border: 0;
+  }
+  .plan-header .action-bar > * {
+    padding: 0 24px;
+  }
+  .page:has(.plan-header) {
+    padding-bottom: 40px;
+  }
+  .picker-title {
+    display: block;
+  }
+  .picker-back {
     justify-content: flex-start;
-    gap: 8px 32px;
+    gap: 4px;
+    width: max-content;
+    margin: -24px 0 4px -6px;
+    border: 0;
+    background: transparent;
+    color: var(--accent);
+    font-size: 15px;
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .picker-back span {
+    display: inline;
   }
   .plan {
     margin-top: 24px;
@@ -1782,7 +1801,8 @@ textarea.editor-input {
   }
 }
 @media (min-width: 1024px) {
-  .dinner-heading .page-title {
+  .plan-header .page-title,
+  .picker-title .page-title {
     font-size: 46px;
   }
   .plan-recipe {
@@ -1801,6 +1821,7 @@ textarea.editor-input {
   .planned:hover {
     background: var(--tint);
   }
+  .picker-back:hover,
   .plan-recipe:hover h2 {
     text-decoration: underline;
     text-decoration-color: var(--accent);
@@ -1989,7 +2010,7 @@ textarea.editor-input {
 @media (min-width: 1024px) {
   .picker-header {
     display: flex;
-    align-items: center;
+    align-items: flex-end;
     justify-content: space-between;
     gap: 16px;
   }

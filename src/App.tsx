@@ -16,8 +16,8 @@ const router = createBrowserRouter([
     element: <Layout />,
     children: [
       { index: true, element: <ShoppingListPage /> },
-      { path: 'middag', element: <DinnerPickerPage />, handle: { wide: true } },
-      { path: 'middag/plan', element: <DinnerPlanPage />, handle: { wide: true } },
+      { path: 'middag', element: <DinnerPlanPage />, handle: { wide: true } },
+      { path: 'middag/finn', element: <DinnerPickerPage />, handle: { wide: true } },
       { path: 'oppskrifter', element: <RecipesPage />, handle: { wide: true } },
       { path: 'oppskrifter/ny', element: <NewRecipePage /> },
       { path: 'oppskrifter/ny/skriv', element: <RecipeEditorPage />, handle: { fullscreen: true, wide: true } },

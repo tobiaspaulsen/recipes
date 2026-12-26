@@ -1,7 +1,6 @@
-import { CookingPot, Plus, X } from 'lucide-react'
+import { ChevronLeft, CookingPot, Plus, X } from 'lucide-react'
 import { useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
-import { Link } from 'react-router-dom'
-import { DinnerHeading } from '../components/DinnerHeading'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { PlanButton } from '../components/PlanButton'
 import { RecipeMeta } from '../components/RecipeMeta'
 import { pickDinners } from '../lib/dinnerPicker'
@@ -16,6 +15,8 @@ let lastIndex = 0
 
 export function DinnerPickerPage() {
   const { recipes, error } = useRecipes()
+  const navigate = useNavigate()
+  const fromPlan = (useLocation().state as { from?: string } | null)?.from === 'plan'
   const { plan, error: planError, add, remove } = useDinnerPlan()
   const [items, setItems] = useState(lastItems)
   const [draft, setDraft] = useState('')
@@ -78,7 +79,23 @@ export function DinnerPickerPage() {
   return (
     <div className="picker">
       <div className="picker-header">
-        <DinnerHeading planned={plan?.length ?? 0} />
+        <div className="picker-title">
+          <Link
+            to="/middag"
+            className="picker-back surface"
+            aria-label="Tilbake til middag"
+            onClick={(event) => {
+              if (!fromPlan) return
+              // Going back in history restores the scroll position.
+              event.preventDefault()
+              navigate(-1)
+            }}
+          >
+            <ChevronLeft size={22} aria-hidden />
+            <span>Tilbake til middag</span>
+          </Link>
+          <h1 className="page-title">Finn middag</h1>
+        </div>
         <form className="add-bar surface" onSubmit={submit}>
           <input
             aria-label="Noe dere har eller har lyst på"

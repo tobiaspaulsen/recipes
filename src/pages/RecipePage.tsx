@@ -14,8 +14,8 @@ import { useRecipe } from '../lib/useRecipes'
 import { useShoppingList } from '../lib/useShoppingList'
 
 const BACK = {
-  suggestions: { to: '/middag', label: 'Tilbake til forslagene' },
-  plan: { to: '/middag/plan', label: 'Tilbake til planen' },
+  suggestions: { to: '/middag/finn', label: 'Tilbake til forslagene' },
+  plan: { to: '/middag', label: 'Tilbake til middag' },
 }
 
 const countText = (count: number) => `${count} ${count === 1 ? 'vare' : 'varer'}`
