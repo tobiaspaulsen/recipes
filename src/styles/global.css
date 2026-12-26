@@ -1700,8 +1700,8 @@ textarea.editor-input {
 }
 .picker-cards {
   display: flex;
-  gap: 8px;
-  /* Bleeds to the screen edges, with a sliver of the next card. */
+  gap: 12px;
+  /* Bleeds to the screen edges, with a sliver of the cards on each side. */
   margin: 16px -24px 0;
   padding: 0 24px;
   overflow-x: auto;
@@ -1714,7 +1714,7 @@ textarea.editor-input {
   display: none;
 }
 .picker-cards li {
-  flex: 0 0 calc(100% - 4px);
+  flex: 0 0 100%;
   scroll-snap-align: start;
   scroll-snap-stop: always;
 }
@@ -1727,6 +1727,10 @@ textarea.editor-input {
   max-height: 50svh;
   border-radius: 8px;
   object-fit: cover;
+}
+.picker-text {
+  /* With the gap, keeps the neighbours' names off the screen. */
+  padding: 0 16px;
 }
 .picker-text h2 {
   margin: 14px 0 4px;
@@ -1769,6 +1773,9 @@ textarea.editor-input {
   .picker-cards .photo-fallback {
     aspect-ratio: 4 / 3;
     max-height: none;
+  }
+  .picker-text {
+    padding: 0;
   }
   .picker-text h2 {
     font-size: 32px;
