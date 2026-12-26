@@ -1999,12 +1999,17 @@ textarea.editor-input {
   .picker-text h2 {
     font-size: 32px;
   }
+  /* The plan button has its own row, so its change of width doesn't move the others. */
   .picker-actions {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
+    flex-direction: column;
+    align-items: flex-start;
     gap: 12px;
     margin-top: 24px;
+  }
+  .picker-steps {
+    display: flex;
+    gap: 12px;
   }
 }
 @media (min-width: 1024px) {

@@ -209,14 +209,16 @@ export function DinnerPickerPage() {
           <div className="picker-actions">
             {planButton(current.recipe)}
             {matches.length > 1 && (
-              <button type="button" className="button-secondary" onClick={() => show((index + 1) % matches.length)}>
-                Vis en annen
-              </button>
-            )}
-            {index > 0 && (
-              <button type="button" className="button-secondary" onClick={() => show(index - 1)}>
-                Forrige
-              </button>
+              <div className="picker-steps">
+                <button type="button" className="button-secondary" onClick={() => show((index + 1) % matches.length)}>
+                  Vis en annen
+                </button>
+                {index > 0 && (
+                  <button type="button" className="button-secondary" onClick={() => show(index - 1)}>
+                    Forrige
+                  </button>
+                )}
+              </div>
             )}
           </div>
         </div>
