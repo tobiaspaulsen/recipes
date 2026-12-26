@@ -47,7 +47,7 @@ const INSTRUCTIONS = `You turn pasted text or photos into a recipe for a househo
 
 Text is often copied from a web page, so skip menus, ads, comments and life stories. Photos show a cookbook page, a handwritten note or a screen. Several photos belong to the same recipe, but may be in the wrong order. If they show more than one recipe, use the most complete one. Read amounts carefully, fractions above all. Never guess at something you can't read: leave it out and say so in unsure.
 
-Recipes from a link can come as recipe_data, which the site has written for machines, and page_text, the text of the same page. Take the ingredients, amounts and steps from recipe_data, and include every one. Keep its steps as they are divided, so don't split them. Use page_text only for what recipe_data lacks: the sub-headings ingredients and steps are listed under, and any part of the recipe that is missing. A difference between the two is not a reason to be unsure if recipe_data is clear.
+Recipes from a link can come as recipe_data, which the site has written for machines, and page_text, the text of the same page. Take the ingredients, amounts and steps from recipe_data, and include every one. Use page_text only for what recipe_data lacks: the sub-headings ingredients and steps are listed under, and any part of the recipe that is missing. A difference between the two is not a reason to be unsure if recipe_data is clear.
 
 Keep the original language. Don't translate, and don't add anything the source doesn't say. Use null for what is missing.
 
@@ -58,11 +58,15 @@ Keep the original language. Don't translate, and don't add anything the source d
   - line: the amount first, then the unit, then the name: "3 dl hvetemel", "1/2 tsp salt", "2 løk". Copy the amount and unit exactly as written, without converting them, and keep ranges: "2-3 ss smør". If a second measure is given, keep it in parentheses after the unit: "2 cups (240 g) flour". Leave out words like "ca." and "about". If there is no amount, write only the name.
   - note: preparation and other remarks, such as "finhakket", "at room temperature" or "valgfritt".
   - section: the sub-heading the ingredient is listed under, such as "Saus", or null.
-- steps: the method, one entry per step, in the original order.
-  - text: the step without numbering. Keep the wording. Split long paragraphs where a new action starts.
+  - Add an ingredient that only the method mentions, such as water or butter for frying, where it is used. Take its amount from the method, or write only the name if none is given. This is not a reason to be unsure.
+- steps: the method, rewritten so it is easy to follow while cooking, in the original order. Write it in the language of the recipe: the steps of an English recipe stay in English. Only unsure is always in Norwegian.
+  - text: short, direct sentences, without numbering. Make one step for each stage of the work, such as frying the meat or making the sauce: join tiny steps that belong together, and split a step that covers several stages. Keep every action, every time, temperature, heat level and tin size, every sign that something is done, and tips that matter for the result. Copy those numbers exactly. Leave out chatter and references such as "Note 1". Never add advice of your own.
+  - Leave out ingredient amounts, because the app scales the ingredient list but not the steps. When a step uses all of an ingredient, write only its name: "Ha 3 dl mel i en bolle" becomes "Ha melet i en bolle", and "Add 2 cups rice" becomes "Add the rice". When it uses only some of it, divide the amount in the step by the amount in the list and write the share, such as "halvparten av smøret" or "a third of the milk", and "resten av smøret" or "the rest of the milk" for what is left. For every share you worked out yourself, give both amounts in unsure so the cook can check it: "Andelen er regnet ut fra 100 g av 200 g smør." Sizes of what is being made, such as "boller på 50 g", are not ingredient amounts and stay.
+  - A step that names an ingredient without an amount uses all of it, unless it says otherwise.
+  - If the method and the list give different amounts for all of an ingredient, keep the list's amount in the list and tell about both in unsure.
   - section: the sub-heading the step is listed under, such as "Lag sausen", or null. The heading of the whole method, such as "Fremgangsmåte" or "Instructions", is not a section.
 
-unsure, on ingredients and steps, tells the cook what to check against the source. Write one short sentence in Norwegian, whatever language the recipe is in: "Mengden er uleselig.", "Kan være 1/2 eller 1/4 ts.", "Står som 2 ss i listen, men 3 ss i fremgangsmåten." Use it only when something is hard to read, can be read in more than one way, or contradicts another part of the recipe. Use null when the source is clear, which is nearly always. An ingredient without an amount, such as "salt", is not unsure, and neither is an unusual ingredient or amount that is clearly written. A step that uses a shorter name for a listed ingredient, such as "mel" for "hvetemel", doesn't contradict the list.
+unsure, on ingredients and steps, tells the cook what to check against the source. Write one short sentence in Norwegian, whatever language the recipe is in: "Mengden er uleselig.", "Kan være 1/2 eller 1/4 ts.", "Står som 2 ss i listen, men 3 ss i fremgangsmåten." Use it only when something is hard to read, can be read in more than one way, or contradicts another part of the recipe. Use null when the source is clear, which is nearly always. An amount the source simply doesn't give is never a reason to be unsure, neither in the list ("salt", "olive oil") nor in a step ("litt olje"). Neither is an unusual ingredient or amount that is clearly written. A step that uses a shorter name for a listed ingredient, such as "mel" for "hvetemel", doesn't contradict the list.
 
 If there is no recipe, return an empty title and empty lists.`
 
@@ -85,6 +89,21 @@ export async function readRecipe(content: Anthropic.ContentBlockParam[]) {
     stepSections: steps.map((step) => step.section),
     stepsUnsure: steps.map((step) => step.unsure),
   }
+}
+
+const numbersIn = (text: string) => new Set(text.match(/\d+/g))
+
+// A number Claude has written into a step without having it from the source, such as a made-up time.
+export function markNewNumbers(recipe: Awaited<ReturnType<typeof readRecipe>>, source: string) {
+  const known = numbersIn(source)
+  const stepsUnsure = recipe.steps.map((step, index) => {
+    const unsure = recipe.stepsUnsure[index]
+    // A share such as "3/5 av melken" is worked out by Claude, which explains it in unsure.
+    const written = unsure ? step.replace(/\d+\/\d+/g, '') : step
+    const added = [...numbersIn(written)].filter((number) => !known.has(number))
+    return added.length ? [unsure, `Fant ikke ${added.join(' og ')} i kilden.`].filter(Boolean).join(' ') : unsure
+  })
+  return { ...recipe, stepsUnsure }
 }
 
 export const pastedText = (text: string): Anthropic.ContentBlockParam[] => [
@@ -128,7 +147,7 @@ export async function POST(request: Request) {
     if (!recipe.title.trim() || (!recipe.ingredients.length && !recipe.steps.length)) {
       return fail(422, fromPhotos ? 'Fant ingen oppskrift i bildet.' : 'Fant ingen oppskrift i teksten.')
     }
-    return Response.json(recipe)
+    return Response.json(fromPhotos ? recipe : markNewNumbers(recipe, JSON.stringify(content)))
   } catch (error) {
     console.error('Reading the recipe failed:', error instanceof Error ? error.message : error)
     if (error instanceof Anthropic.RateLimitError || error instanceof Anthropic.InternalServerError) {

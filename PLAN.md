@@ -65,7 +65,7 @@ A phone-first recipe app for our household (me + partner) to store dinner recipe
 - Anything the import couldn't read is left empty and pointed out in the editor, never filled with a default (decided 2026-12-25). A recipe can't be saved without servings.
 - Claude says what it is unsure about on each ingredient and step, in Norwegian. The editor marks those rows until they are ticked as checked; the doubts are not saved.
 - `POST /api/suggest-tags` — for every import, Claude picks fitting tags among the ones already in use, never new ones. They are only suggestions; you tap the ones you want.
-- Next (decided 2026-12-25): Claude rewrites steps to be clearer and without ingredient amounts, which don't scale. An amount goes only when the step uses all of that ingredient; otherwise it becomes a share ("halvparten", "resten"). Water only mentioned in a step is added to the ingredients.
+- Claude rewrites the steps to be clearer and leaves out ingredient amounts, which don't scale. An amount goes only when the step uses all of that ingredient; otherwise it becomes a share ("halvparten", "resten"), with the original amounts shown for checking. Ingredients only mentioned in a step, such as water, are added to the list. Times and temperatures must survive, and numbers that aren't in the source are marked.
 - Requests require a valid Supabase session (so the endpoint isn't open to the world and burning API credits).
 
 ## Design — "Papir"
