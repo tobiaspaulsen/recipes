@@ -69,7 +69,7 @@ export function CookPage() {
             <Fragment key={partIndex}>
               {part.section && <h3 className="part-title">{part.section}</h3>}
               <ol className="steps">
-                {part.items.map((step, index) => {
+                {part.items.map((step) => {
                   const position = recipe.steps.indexOf(step)
                   const done = doneSteps.has(position)
                   return (
@@ -82,7 +82,7 @@ export function CookPage() {
                         onClick={() => toggleStep(position)}
                       >
                         <span className="step-check" aria-hidden="true">
-                          {done ? <Check size={16} strokeWidth={3} /> : index + 1}
+                          {done ? <Check size={16} strokeWidth={3} /> : position + 1}
                         </span>
                         <span>{step.text}</span>
                       </button>

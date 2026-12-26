@@ -902,6 +902,7 @@ body {
 .steps li {
   display: grid;
   grid-template-columns: 28px minmax(0, 1fr);
+  align-items: baseline;
   gap: 12px;
   font-size: 17px;
   line-height: 1.45;
@@ -911,6 +912,7 @@ body {
 .part-title + .steps {
   margin-top: 16px;
 }
+.steps + .steps,
 .steps + .part-title {
   margin-top: 32px;
 }

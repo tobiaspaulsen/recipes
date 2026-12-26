@@ -199,9 +199,9 @@ export function RecipePage() {
             <Fragment key={partIndex}>
               {part.section && <h3 className="part-title">{part.section}</h3>}
               <ol className="steps">
-                {part.items.map((step, index) => (
+                {part.items.map((step) => (
                   <li key={step.id}>
-                    <span className="step-number">{index + 1}</span>
+                    <span className="step-number">{recipe.steps.indexOf(step) + 1}</span>
                     <span>{step.text}</span>
                   </li>
                 ))}
