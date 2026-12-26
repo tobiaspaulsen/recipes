@@ -10,23 +10,45 @@ const DESCRIPTIONS = ['fersk', 'frisk', 'hakket', 'hakkede', 'finhakket', 'revet
 // A fresh tomato can't stand in for these.
 const PRESERVED = ['hermetisk', 'hermetiske', 'soltørket', 'soltørkede', 'sprøstekt', 'syltet', 'panert', 'crisp']
 
+// Only names you could swap for each other or mean by the general word, so not hvitløk under løk or kokosmelk under melk.
 const KINDS: Record<string, string[]> = {
+  brokkoli: ['brokkolini', 'aspargesbrokkoli'],
+  brød: ['grovbrød', 'landbrød', 'loff', 'surdeigsbrød'],
+  bønner: ['borlottibønner', 'cannellinibønner', 'kidneybønner', 'pintobønner', 'smørbønner'],
+  chili: ['chilipepper'],
+  fisk: ['breiflabb', 'hyse', 'kveite', 'laks', 'lyr', 'makrell', 'rødspette', 'røye', 'sei', 'sild', 'steinbit', 'torsk', 'tunfisk', 'uer', 'ørret'],
   fløte: ['matfløte', 'kremfløte'],
-  gresskar: ['hokkaidogresskar'],
-  nudler: ['eggenudler', 'risnudler'],
-  ost: ['hvitost', 'gulost'],
-  pasta: ['penne', 'tagliatelle', 'spaghetti', 'fettuccine', 'fusilli', 'makaroni'],
+  gresskar: ['butternut', 'butternutgresskar', 'flaskegresskar', 'hokkaidogresskar'],
+  kjøttdeig: ['karbonadedeig', 'storfekjøttdeig', 'svinekjøttdeig', 'lammekjøttdeig'],
+  kylling: ['kyllingkjøttdeig', 'kyllinglårfilet', 'kyllingstrimler', 'kyllingvinger'],
+  kål: ['hodekål', 'kinakål', 'savoykål', 'spisskål'],
+  lam: ['lammecarré', 'lammekotelett', 'lammestek'],
+  linser: ['belugalinser', 'puylinser'],
+  løk: ['rødløk'],
+  melk: ['helmelk', 'lettmelk'],
+  nudler: ['eggenudler', 'glassnudler', 'hvetenudler', 'risnudler', 'sobanudler', 'udon', 'udonnudler'],
+  nøtter: ['cashewnøtter', 'hasselnøtter', 'mandler', 'peanøtter', 'pekannøtter', 'pistasjnøtter', 'valnøtter'],
+  ost: ['hvitost', 'gulost', 'cheddar', 'gouda', 'jarlsberg', 'norvegia'],
+  paprika: ['minipaprika', 'snackpaprika', 'spisspaprika'],
+  pasta: ['penne', 'tagliatelle', 'spaghetti', 'fettuccine', 'fusilli', 'makaroni', 'bucatini', 'casarecce', 'conchiglie', 'farfalle', 'linguine', 'orecchiette', 'orzo', 'pappardelle', 'rigatoni', 'tortiglioni'],
   persille: ['bladpersille', 'kruspersille'],
+  potet: ['bakepotet', 'mandelpotet', 'nypotet', 'småpotet'],
+  pølse: ['chorizo', 'grillpølse', 'kjøttpølse', 'salsiccia', 'wienerpølse'],
+  reker: ['kongereker', 'scampi', 'tigerreker'],
+  ris: ['basmatiris', 'fullkornsris', 'jasminris'],
   rømme: ['lettrømme', 'seterrømme'],
-  salat: ['hjertesalat', 'romano', 'babyleaf', 'babyleafmix'],
-  skinke: ['spekeskinke'],
-  sopp: ['aromasopp', 'sjampinjong', 'kantarell'],
+  salat: ['hjertesalat', 'romano', 'babyleaf', 'babyleafmix', 'bladsalat', 'crispisalat', 'isbergsalat', 'romanosalat'],
+  skinke: ['spekeskinke', 'parmaskinke', 'prosciutto', 'serranoskinke'],
+  sopp: ['aromasopp', 'sjampinjong', 'kantarell', 'portobello', 'shiitake', 'shiitakesopp', 'skogsopp', 'steinsopp', 'traktkantarell', 'østerssopp'],
   spinat: ['babyspinat'],
-  tomat: ['cherrytomat'],
-  tortilla: ['tortillalefse', 'tortillas'],
+  storfe: ['biff', 'entrecôte', 'entrecote', 'flatbiff', 'høyrygg', 'mørbrad', 'oksekjøtt'],
+  svin: ['svinekam', 'svineknoke', 'svinekotelett', 'svinenakke', 'svineribbe'],
+  tomat: ['cherrytomat', 'cocktailtomat', 'klasetomat', 'perletomat', 'plommetomat'],
+  tortilla: ['tortillalefse', 'tortillas', 'hvetetortilla', 'maistortilla', 'tacolefse'],
 }
 
-const IRREGULAR: Record<string, string> = { gulrøtt: 'gulrot', mandel: 'mandl', fetaost: 'feta' }
+// What is left when key() has taken the ending off, such as "mandl" from "mandler".
+const IRREGULAR: Record<string, string> = { gulrøtt: 'gulrot', mandl: 'mandel', fetaost: 'feta' }
 
 // Same key for "laks" and "laksefilet", or "eple" and "epler", but not for "tomat" and "tomatpuré".
 function key(word: string) {
