@@ -52,7 +52,7 @@ export function ShopForDinnersPage() {
 
       {plan && dinners.length === 0 && (
         <div className="empty">
-          <h2>{added === null ? 'Alle middagene er lagt i handlelisten' : `La til ${countItems(added)}`}</h2>
+          <h2 className="plain-heading">{added === null ? 'Alle middagene er lagt i handlelisten' : `La til ${countItems(added)}`}</h2>
           <Link to="/" className="button-primary">
             Se listen
           </Link>
