@@ -52,8 +52,8 @@ export function DinnerPlanPage() {
               <button
                 type="button"
                 className="plan-remove"
-                aria-label={`Fjern ${dinner.recipe.title} fra planen`}
-                title="Fjern fra planen"
+                aria-label={`Fjern ${dinner.recipe.title} fra middagsplan`}
+                title="Fjern fra middagsplan"
                 onClick={() => {
                   remove(dinner)
                   setRemoved(dinner)

@@ -1693,8 +1693,8 @@ textarea.editor-input {
   justify-content: center;
   width: 44px;
   height: 44px;
-  margin-right: -13px;
-  /* The hover circle is 36px, the tap target 44px. */
+  /* The hover circle is 36px, the tap target 44px, so this puts the circle at the edge. */
+  margin-right: -4px;
   padding: 4px;
   border: 0;
   border-radius: 50%;
@@ -1847,9 +1847,8 @@ textarea.editor-input {
 .picker-plan button {
   width: 100%;
 }
-/* Same width in both states, so the next button stays put. */
-.picker-actions > :first-child {
-  min-width: 224px;
+.picker-actions .plan-button {
+  padding: 0 24px;
 }
 .picker-header .add-bar {
   margin-top: 16px;
