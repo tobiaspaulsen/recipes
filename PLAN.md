@@ -121,7 +121,7 @@ Phone-first, but the same app works in a desktop browser (and can be installed a
 - One responsive codebase; design at 390px first, then add breakpoints.
 - ≥ 768px: content centred with a max width, menu along the top.
 - Oppskrifter: 2 columns on phone, 3 from 640px, 4 from 1024px.
-- Recipe view ≥ 1024px: two columns — ingredients (sticky) left, steps right; title and buttons beside a smaller photo.
+- Recipe view ≥ 1024px: two columns — ingredients (sticky) left, steps right; above them, the photo over the ingredients and the title and buttons over the steps.
 - Recipe editor gets the most from the extra space: wider ingredient rows, keyboard-friendly (Tab between fields, Enter adds a new row).
 - Shopping list stays a single centred column — it's a list either way.
 - Hover states and visible focus rings for mouse/keyboard use.

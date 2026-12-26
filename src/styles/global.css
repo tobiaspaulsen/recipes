@@ -675,8 +675,9 @@ body {
   }
   .recipe-head {
     display: grid;
-    grid-template: 'links photo' auto 'intro photo' 1fr / minmax(0, 1fr) min(42%, 480px);
-    column-gap: 64px;
+    /* Same columns as .recipe-body, so the name lines up with the steps. */
+    grid-template: 'links links' auto 'photo intro' auto / 380px minmax(0, 1fr);
+    gap: 16px 64px;
     margin-top: -8px;
   }
   .recipe-head .recipe-photo {
@@ -688,10 +689,10 @@ body {
     grid-area: intro;
     display: flex;
     flex-direction: column;
-    padding-top: 16px;
+    align-self: center;
   }
   .recipe-intro .page-title {
-    font-size: clamp(42px, 3.5vw, 50px);
+    font-size: 44px;
     text-wrap: balance;
   }
   .recipe-intro .suggest-button {
@@ -699,7 +700,6 @@ body {
   }
   .recipe-actions {
     width: 360px;
-    margin-top: auto;
     padding-top: 24px;
   }
   /* While picking ingredients the buttons stay docked, so they can't scroll out of reach. */
@@ -783,7 +783,7 @@ body {
   background: var(--field);
 }
 .stepper span {
-  font-variant-numeric: lining-nums tabular-nums;
+  font-variant-numeric: lining-nums;
   white-space: nowrap;
 }
 .stepper button {
@@ -817,7 +817,7 @@ body {
 }
 .ingredients .amount {
   font-weight: 500;
-  font-variant-numeric: lining-nums tabular-nums;
+  font-variant-numeric: lining-nums;
 }
 .ingredients .note {
   color: var(--muted);
