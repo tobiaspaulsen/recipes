@@ -1626,7 +1626,7 @@ textarea.editor-input {
   box-sizing: content-box;
   width: 52px;
   height: 52px;
-  border: 2px solid var(--bg);
+  border: 1px solid var(--bg);
   border-radius: 12px;
   object-fit: cover;
 }
@@ -1635,10 +1635,10 @@ textarea.editor-input {
 }
 .planned-photos > :nth-child(2) {
   z-index: 1;
-  transform: translateX(8px) rotate(9deg);
+  transform: translateX(8px) rotate(9deg) scale(0.92);
 }
 .planned-photos > :nth-child(3) {
-  transform: translateX(-6px) rotate(-9deg);
+  transform: translateX(-8px) rotate(-9deg) scale(0.92);
 }
 .planned-photos:has(> :nth-child(2)) {
   margin-right: 10px;
