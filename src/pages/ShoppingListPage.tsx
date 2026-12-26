@@ -66,7 +66,7 @@ export function ShoppingListPage() {
   function addDraft() {
     const name = draft.trim()
     if (!name) return
-    add([name])
+    add([{ name }])
     setDraft('')
   }
 

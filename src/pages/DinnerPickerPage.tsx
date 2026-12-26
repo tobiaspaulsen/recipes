@@ -1,6 +1,7 @@
-import { ChevronLeft, CookingPot, Plus, X } from 'lucide-react'
+import { CookingPot, Plus, X } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
-import { Link, NavigationType, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
+import { Link, NavigationType, useLocation, useNavigationType } from 'react-router-dom'
+import { BackLink } from '../components/BackLink'
 import { PlanButton } from '../components/PlanButton'
 import { RecipeMeta } from '../components/RecipeMeta'
 import { pickDinners } from '../lib/dinnerPicker'
@@ -17,7 +18,6 @@ let lastLeftOut: Set<string> | null = null
 
 export function DinnerPickerPage() {
   const { recipes, error } = useRecipes()
-  const navigate = useNavigate()
   const fromPlan = (useLocation().state as { from?: string } | null)?.from === 'plan'
   const { plan, error: planError, add, remove } = useDinnerPlan()
   const [items, setItems] = useState(lastItems)
@@ -97,20 +97,7 @@ export function DinnerPickerPage() {
       <div className="picker-header">
         <div className="picker-title">
           <div className="recipe-links">
-            <Link
-              to="/middag"
-              className="float-button surface"
-              aria-label="Tilbake til middag"
-              onClick={(event) => {
-                if (!fromPlan) return
-                // Going back in history restores the scroll position.
-                event.preventDefault()
-                navigate(-1)
-              }}
-            >
-              <ChevronLeft size={22} aria-hidden />
-              <span>Tilbake til middag</span>
-            </Link>
+            <BackLink to="/middag" label="Tilbake til middag" inHistory={fromPlan} />
           </div>
           <h1 className="page-title">Finn middag</h1>
         </div>

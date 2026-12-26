@@ -43,7 +43,9 @@ export function formatAmount(quantity: number, unit: string | null) {
   return unit ? `${amount} ${unit}` : amount
 }
 
-export function ingredientAmount(ingredient: Ingredient, fromServings: number, toServings: number) {
+type Measured = Pick<Ingredient, 'quantity' | 'quantityMax' | 'unit'>
+
+export function ingredientAmount(ingredient: Measured, fromServings: number, toServings: number) {
   if (ingredient.quantity === null) return ''
   const low = formatAmount(scaleQuantity(ingredient.quantity, fromServings, toServings), ingredient.unit)
   if (ingredient.quantityMax === null) return low
@@ -53,7 +55,7 @@ export function ingredientAmount(ingredient: Ingredient, fromServings: number, t
   return lowUnit === high.split(' ')[1] ? `${lowNumber}–${high}` : `${low}–${high}`
 }
 
-export function shoppingName(ingredient: Ingredient, fromServings: number, toServings: number) {
+export function shoppingName(ingredient: Measured & Pick<Ingredient, 'name'>, fromServings: number, toServings: number) {
   return [ingredientAmount(ingredient, fromServings, toServings), ingredient.name].filter(Boolean).join(' ')
 }
 

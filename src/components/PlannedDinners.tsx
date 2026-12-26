@@ -1,5 +1,6 @@
 import { ChevronRight, CookingPot } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { countDinners } from '../lib/counts'
 import { photoUrl } from '../lib/photos'
 import type { PlannedDinner } from '../lib/useDinnerPlan'
 
@@ -19,7 +20,7 @@ export function PlannedDinners({ plan }: { plan: PlannedDinner[] }) {
       </div>
       <div className="planned-text">
         <h2>
-          {plan.length} {plan.length === 1 ? 'middag' : 'middager'} planlagt
+          {countDinners(plan.length)} planlagt
         </h2>
         <p>{plan.map(({ recipe }) => recipe.title).join(', ')}</p>
       </div>

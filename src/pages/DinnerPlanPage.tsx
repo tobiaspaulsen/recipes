@@ -2,6 +2,7 @@ import { CookingPot, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ServingsStepper } from '../components/ServingsStepper'
+import { countDinners } from '../lib/counts'
 import { photoUrl } from '../lib/photos'
 import { useDinnerPlan, type PlannedDinner } from '../lib/useDinnerPlan'
 
@@ -15,8 +16,9 @@ export function DinnerPlanPage() {
     return () => clearTimeout(timer)
   }, [removed])
 
+  const toShop = plan?.filter((dinner) => !dinner.shoppedAt).length ?? 0
   const findDinner = (
-    <Link to="/middag/finn" state={{ from: 'plan' }} className="button-primary">
+    <Link to="/middag/finn" state={{ from: 'plan' }} className={toShop > 0 ? 'button-secondary' : 'button-primary'}>
       Finn middag
     </Link>
   )
@@ -29,7 +31,14 @@ export function DinnerPlanPage() {
           <>
             <span className="muted">{plan.length} planlagt</span>
             <div className="dock">
-              <div className="action-bar">{findDinner}</div>
+              <div className="action-bar">
+                {toShop > 0 && (
+                  <Link to="/middag/handle" state={{ from: 'plan' }} className="button-primary">
+                    Handle til {countDinners(toShop)}
+                  </Link>
+                )}
+                {findDinner}
+              </div>
             </div>
           </>
         )}
@@ -57,7 +66,11 @@ export function DinnerPlanPage() {
                 )}
                 <div>
                   <h2>{dinner.recipe.title}</h2>
-                  {dinner.recipe.minutes !== null && <span className="muted">{dinner.recipe.minutes} min</span>}
+                  <span className="muted">
+                    {[dinner.recipe.minutes !== null && `${dinner.recipe.minutes} min`, dinner.shoppedAt && 'Lagt i handleliste']
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </span>
                 </div>
               </Link>
               <ServingsStepper value={dinner.servings} onChange={(servings) => setServings(dinner, servings)} />

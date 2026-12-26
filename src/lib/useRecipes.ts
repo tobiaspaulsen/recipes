@@ -93,6 +93,35 @@ export function useRecipes() {
   return { recipes, error }
 }
 
+export type ShoppableRecipe = Pick<Recipe, 'id' | 'servings' | 'ingredients'>
+
+export function useIngredients(ids: string[]) {
+  const [recipes, setRecipes] = useState<Map<string, ShoppableRecipe>>(new Map())
+  const [error, setError] = useState<string | null>(null)
+  const key = [...ids].sort().join(',')
+
+  useEffect(() => {
+    if (!key) return
+    let active = true
+    supabase
+      .from('recipes')
+      .select('id, servings, ingredients (id, quantity, quantityMax:quantity_max, unit, name, note, section)')
+      .in('id', key.split(','))
+      .order('position', { referencedTable: 'ingredients' })
+      .returns<ShoppableRecipe[]>()
+      .then(({ data, error }) => {
+        if (!active) return
+        setError(error && 'Kunne ikke hente ingrediensene.')
+        if (data) setRecipes(new Map(data.map((recipe) => [recipe.id, recipe])))
+      })
+    return () => {
+      active = false
+    }
+  }, [key])
+
+  return { recipes, error }
+}
+
 export function useRecipe(id: string) {
   const [recipe, setRecipe] = useState<Recipe | null | undefined>(() => recipeCache.get(id))
   const [error, setError] = useState<string | null>(null)

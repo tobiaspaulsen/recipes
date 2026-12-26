@@ -1678,6 +1678,17 @@ textarea.editor-input {
   position: static;
 }
 
+.plan-header .action-bar > * {
+  flex: 1 1 auto;
+}
+.shop-intro {
+  margin: 16px 0 8px;
+  color: var(--muted);
+}
+.shop-ingredients {
+  max-width: 592px;
+}
+
 .plan {
   margin: 8px 0 0;
   padding: 0;

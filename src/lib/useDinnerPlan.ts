@@ -9,6 +9,8 @@ export type PlannedDinner = {
   recipeId: string
   servings: number
   createdAt: string
+  // When its ingredients were put on the shopping list.
+  shoppedAt: string | null
   recipe: PlannedRecipe
 }
 
@@ -17,6 +19,7 @@ type Row = {
   recipe_id: string
   servings: number
   created_at: string
+  shopped_at: string | null
   recipes: {
     title: string
     prep_minutes: number | null
@@ -36,6 +39,7 @@ const toDinner = (row: Row, recipe: NonNullable<Row['recipes']>): PlannedDinner 
   recipeId: row.recipe_id,
   servings: row.servings,
   createdAt: row.created_at,
+  shoppedAt: row.shopped_at,
   recipe: {
     title: recipe.title,
     minutes: totalMinutes(recipe),
@@ -78,7 +82,7 @@ function setServer(server: PlannedDinner[]) {
 async function refresh() {
   const request = ++latest
   const { data, error } = await table()
-    .select('id, recipe_id, servings, created_at, recipes (title, prep_minutes, cook_minutes, image_path)')
+    .select('id, recipe_id, servings, created_at, shopped_at, recipes (title, prep_minutes, cook_minutes, image_path)')
     .order('created_at')
     .returns<Row[]>()
   // A change was made while this was in flight, so the result may be stale. Saving it refreshes again.
@@ -111,14 +115,28 @@ const including = (dinner: PlannedDinner): Change => (plan) =>
 const insert = (dinner: PlannedDinner, failed: string) =>
   change(
     including(dinner),
-    () => table().insert({ id: dinner.id, recipe_id: dinner.recipeId, servings: dinner.servings, created_at: dinner.createdAt }),
+    () =>
+      table().insert({
+        id: dinner.id,
+        recipe_id: dinner.recipeId,
+        servings: dinner.servings,
+        created_at: dinner.createdAt,
+        shopped_at: dinner.shoppedAt,
+      }),
     failed,
   )
 
 const actions = {
   add: ({ id, title, minutes, imagePath }: PlannedRecipe & { id: string }, servings: number) =>
     insert(
-      { id: crypto.randomUUID(), recipeId: id, servings, createdAt: new Date().toISOString(), recipe: { title, minutes, imagePath } },
+      {
+        id: crypto.randomUUID(),
+        recipeId: id,
+        servings,
+        createdAt: new Date().toISOString(),
+        shoppedAt: null,
+        recipe: { title, minutes, imagePath },
+      },
       `Kunne ikke legge «${title}» i planen.`,
     ),
   setServings: ({ id, recipe }: PlannedDinner, servings: number) =>
@@ -127,6 +145,15 @@ const actions = {
       () => table().update({ servings }).eq('id', id),
       `Kunne ikke endre antall personer for «${recipe.title}».`,
     ),
+  markShopped: (dinners: PlannedDinner[]) => {
+    const ids = dinners.map((dinner) => dinner.id)
+    const shoppedAt = new Date().toISOString()
+    change(
+      (plan) => plan.map((dinner) => (ids.includes(dinner.id) ? { ...dinner, shoppedAt } : dinner)),
+      () => table().update({ shopped_at: shoppedAt }).in('id', ids),
+      'Varene er lagt til, men planen ble ikke oppdatert. Legger du til igjen, får du dem dobbelt.',
+    )
+  },
   remove: ({ id, recipe }: PlannedDinner) =>
     change(without(id), () => table().delete().eq('id', id), `Kunne ikke fjerne «${recipe.title}» fra planen.`),
   undoRemove: (dinner: PlannedDinner) => insert(dinner, `Kunne ikke legge «${dinner.recipe.title}» tilbake i planen.`),
