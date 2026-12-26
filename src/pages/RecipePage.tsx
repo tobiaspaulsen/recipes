@@ -1,10 +1,12 @@
-import { ChevronLeft, CookingPot, Pencil } from 'lucide-react'
+import { CookingPot, Pencil } from 'lucide-react'
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { BackLink } from '../components/BackLink'
 import { IngredientList } from '../components/IngredientList'
 import { PlanButton } from '../components/PlanButton'
 import { RecipeMeta } from '../components/RecipeMeta'
 import { ServingsStepper } from '../components/ServingsStepper'
+import { countItems } from '../lib/counts'
 import { siteName } from '../lib/importRecipe'
 import { photoUrl } from '../lib/photos'
 import { formatServings, shoppingName } from '../lib/scale'
@@ -18,8 +20,6 @@ const BACK = {
   plan: { to: '/middag', label: 'Tilbake til middag' },
 }
 
-const countText = (count: number) => `${count} ${count === 1 ? 'vare' : 'varer'}`
-
 // Survives leaving the page, so closing cooking mode comes back to the same servings.
 const servingsByRecipe = new Map<string, number>()
 
@@ -30,7 +30,7 @@ export function RecipePage() {
   const back = from ? BACK[from] : { to: '/oppskrifter', label: 'Alle oppskrifter' }
   const { recipe, error } = useRecipe(id)
   const { add: addToList } = useShoppingList()
-  const { plan, error: planError, add, setServings: setPlannedServings, remove } = useDinnerPlan()
+  const { plan, error: planError, add, setServings: setPlannedServings, markShopped, remove } = useDinnerPlan()
   const [chosenServings, setChosenServings] = useState<number | undefined>(() => servingsByRecipe.get(id))
   const [selecting, setSelecting] = useState(false)
   const [skipped, setSkipped] = useState<Set<string>>(new Set())
@@ -45,22 +45,7 @@ export function RecipePage() {
 
   if (recipe === null) return <Navigate to="/oppskrifter" replace />
 
-  const backLink = (
-    <Link
-      to={back.to}
-      className="float-button surface"
-      aria-label={back.label}
-      onClick={(event) => {
-        if (!from) return
-        // Going back in history restores the scroll position.
-        event.preventDefault()
-        navigate(-1)
-      }}
-    >
-      <ChevronLeft size={22} aria-hidden />
-      <span>{back.label}</span>
-    </Link>
-  )
+  const backLink = <BackLink {...back} inHistory={from !== undefined} />
 
   if (!recipe) {
     return (
@@ -102,10 +87,10 @@ export function RecipePage() {
 
   function addChosen() {
     if (!recipe) return
-    const names = chosen.map((ingredient) => shoppingName(ingredient, recipe.servings, servings))
-    addToList(names, recipe.id)
+    addToList(chosen.map((ingredient) => ({ name: shoppingName(ingredient, recipe.servings, servings), recipeId: recipe.id })))
+    if (planned) markShopped([planned])
     setSelecting(false)
-    setAdded(names.length)
+    setAdded(chosen.length)
   }
 
   return (
@@ -151,7 +136,7 @@ export function RecipePage() {
                 {selecting ? (
                   <>
                     <button type="button" className="button-primary" disabled={chosen.length === 0} onClick={addChosen}>
-                      Legg til {countText(chosen.length)}
+                      Legg til {countItems(chosen.length)}
                     </button>
                     <button type="button" className="button-secondary" onClick={() => setSelecting(false)}>
                       Avbryt
@@ -237,7 +222,7 @@ export function RecipePage() {
 
       {added !== null && (
         <div className="toast surface" role="status">
-          <span>La til {countText(added)}</span>
+          <span>La til {countItems(added)}</span>
           <Link to="/" className="text-button">
             Se listen
           </Link>

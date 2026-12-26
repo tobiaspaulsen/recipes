@@ -191,9 +191,9 @@ export function useShoppingList() {
     flush()
   }
 
-  const add = (names: string[], recipeId: string | null = null) => {
+  const add = (added: { name: string; recipeId?: string | null }[]) => {
     const now = Date.now()
-    const rows = names.map((name, index) =>
+    const rows = added.map(({ name, recipeId = null }, index) =>
       toRow({
         id: crypto.randomUUID(),
         name,

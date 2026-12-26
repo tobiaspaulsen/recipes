@@ -9,6 +9,7 @@ import { RecipeEditorPage } from './pages/RecipeEditorPage'
 import { RecipePage } from './pages/RecipePage'
 import { RecipesPage } from './pages/RecipesPage'
 import { SettingsPage } from './pages/SettingsPage'
+import { ShopForDinnersPage } from './pages/ShopForDinnersPage'
 import { ShoppingListPage } from './pages/ShoppingListPage'
 
 const router = createBrowserRouter([
@@ -18,6 +19,7 @@ const router = createBrowserRouter([
       { index: true, element: <ShoppingListPage /> },
       { path: 'middag', element: <DinnerPlanPage />, handle: { wide: true } },
       { path: 'middag/finn', element: <DinnerPickerPage />, handle: { wide: true } },
+      { path: 'middag/handle', element: <ShopForDinnersPage />, handle: { wide: true } },
       { path: 'oppskrifter', element: <RecipesPage />, handle: { wide: true } },
       { path: 'oppskrifter/ny', element: <NewRecipePage /> },
       { path: 'oppskrifter/ny/skriv', element: <RecipeEditorPage />, handle: { fullscreen: true, wide: true } },
