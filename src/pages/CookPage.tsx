@@ -2,6 +2,7 @@ import { Check, X } from 'lucide-react'
 import { Fragment, useState } from 'react'
 import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { IngredientList } from '../components/IngredientList'
+import { formatServings } from '../lib/scale'
 import { bySection } from '../lib/sections'
 import { useRecipe } from '../lib/useRecipes'
 import { useWakeLock } from '../lib/useWakeLock'
@@ -52,7 +53,7 @@ export function CookPage() {
         {closeButton}
         <h1 className="page-title">{recipe.title}</h1>
         <p className="cook-servings">
-          {servings} {servings === 1 ? 'person' : 'personer'}
+          {formatServings(servings)}
         </p>
       </div>
 

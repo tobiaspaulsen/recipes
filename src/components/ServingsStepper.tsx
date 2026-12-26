@@ -11,7 +11,7 @@ export function ServingsStepper({ value, onChange }: Props) {
         <Minus size={18} aria-hidden />
       </button>
       <span aria-live="polite">
-        {value === null ? 'Velg antall' : `${value} ${value === 1 ? 'person' : 'personer'}`}
+        {value === null ? 'Velg antall' : `${value} pers.`}
       </span>
       <button type="button" aria-label="Flere porsjoner" disabled={value !== null && value >= MAX_SERVINGS} onClick={() => onChange((value ?? 0) + 1)}>
         <Plus size={18} aria-hidden />

@@ -6,7 +6,7 @@ import { RecipeMeta } from '../components/RecipeMeta'
 import { ServingsStepper } from '../components/ServingsStepper'
 import { siteName } from '../lib/importRecipe'
 import { photoUrl } from '../lib/photos'
-import { shoppingName } from '../lib/scale'
+import { formatServings, shoppingName } from '../lib/scale'
 import { bySection } from '../lib/sections'
 import { useDinnerSuggestions } from '../lib/useDinnerSuggestions'
 import { useRecipe } from '../lib/useRecipes'
@@ -179,7 +179,7 @@ export function RecipePage() {
           </div>
           {servings !== recipe.servings && (
             <p className="servings-note">
-              Regnet om fra {recipe.servings} {recipe.servings === 1 ? 'person' : 'personer'}
+              Regnet om fra {formatServings(recipe.servings)}
             </p>
           )}
           <IngredientList
