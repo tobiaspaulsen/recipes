@@ -1,10 +1,13 @@
 import { CookingPot, Plus, X } from 'lucide-react'
 import { useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { Link } from 'react-router-dom'
+import { DinnerHeading } from '../components/DinnerHeading'
+import { PlanButton } from '../components/PlanButton'
 import { RecipeMeta } from '../components/RecipeMeta'
 import { pickDinners } from '../lib/dinnerPicker'
 import { photoUrl } from '../lib/photos'
-import { useRecipes } from '../lib/useRecipes'
+import { useDinnerPlan } from '../lib/useDinnerPlan'
+import { useRecipes, type RecipeSummary } from '../lib/useRecipes'
 
 // Kept between visits, so going back from a recipe shows the same dinner. Phones swipe, wider screens step.
 let lastItems: string[] = []
@@ -13,6 +16,7 @@ let lastIndex = 0
 
 export function DinnerPickerPage() {
   const { recipes, error } = useRecipes()
+  const { plan, error: planError, add, remove } = useDinnerPlan()
   const [items, setItems] = useState(lastItems)
   const [draft, setDraft] = useState('')
   const [index, setIndex] = useState(lastIndex)
@@ -46,6 +50,19 @@ export function DinnerPickerPage() {
     setDraft('')
   }
 
+  function planButton(recipe: RecipeSummary) {
+    const planned = plan?.find((dinner) => dinner.recipeId === recipe.id)
+    return (
+      <PlanButton
+        primary
+        planned={planned !== undefined}
+        disabled={!plan}
+        onAdd={() => add(recipe, recipe.servings)}
+        onRemove={() => planned && remove(planned)}
+      />
+    )
+  }
+
   function submit(event: FormEvent) {
     event.preventDefault()
     addDraft()
@@ -61,7 +78,7 @@ export function DinnerPickerPage() {
   return (
     <div className="picker">
       <div className="picker-header">
-        <h1 className="page-title">Middag</h1>
+        <DinnerHeading planned={plan?.length ?? 0} />
         <form className="add-bar surface" onSubmit={submit}>
           <input
             aria-label="Noe dere har eller har lyst på"
@@ -98,6 +115,7 @@ export function DinnerPickerPage() {
       )}
 
       {error && <p className="error">{error}</p>}
+      {planError && <p className="error">{planError}</p>}
       {unknown.length > 0 && <p className="tag-status">Ingen middager med {unknown.map((item) => `«${item}»`).join(' eller ')}.</p>}
       {partial && (
         <p className="tag-status">
@@ -119,7 +137,7 @@ export function DinnerPickerPage() {
             {matches.map(({ recipe, used, missing }, position) => {
               const link = {
                 to: `/oppskrifter/${recipe.id}`,
-                state: { fromDinner: true },
+                state: { from: 'suggestions' },
                 onClick: () => (lastScroll = cards.current?.scrollLeft ?? 0),
               }
               return (
@@ -146,22 +164,24 @@ export function DinnerPickerPage() {
                       </>
                     )}
                   </div>
+                  <div className="picker-plan">{planButton(recipe)}</div>
                 </li>
               )
             })}
           </ul>
-          {matches.length > 1 && (
-            <div className="picker-actions">
-              <button type="button" className="button-primary" onClick={() => show((index + 1) % matches.length)}>
+          <div className="picker-actions">
+            {planButton(current.recipe)}
+            {matches.length > 1 && (
+              <button type="button" className="button-secondary" onClick={() => show((index + 1) % matches.length)}>
                 Vis en annen
               </button>
-              {index > 0 && (
-                <button type="button" className="button-secondary" onClick={() => show(index - 1)}>
-                  Forrige
-                </button>
-              )}
-            </div>
-          )}
+            )}
+            {index > 0 && (
+              <button type="button" className="button-secondary" onClick={() => show(index - 1)}>
+                Forrige
+              </button>
+            )}
+          </div>
         </div>
       )}
     </div>

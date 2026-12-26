@@ -695,7 +695,7 @@ body {
     font-size: 44px;
     text-wrap: balance;
   }
-  .recipe-intro .suggest-button {
+  .recipe-intro .plan-button {
     align-self: flex-start;
   }
   .recipe-actions {
@@ -1600,92 +1600,162 @@ textarea.editor-input {
   color: var(--on-fill);
 }
 
-.dinner {
-  margin-top: 16px;
-  padding: 10px 4px 10px 10px;
-  border: 1px solid var(--line);
-  border-radius: 18px;
-}
-.dinner-row {
+.planned-line {
   display: flex;
   align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  margin-top: 12px;
+  border-bottom: 1px solid var(--line);
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
 }
-.dinner-recipe {
+.planned-line span {
   flex: 1;
-  min-width: 0;
-  display: grid;
-  grid-template-columns: 60px minmax(0, 1fr);
+}
+
+.dinner-heading {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+.dinner-switch {
+  display: flex;
+  padding: 3px;
+  border-radius: 999px;
+}
+.dinner-switch a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.dinner-switch a.active {
+  background: var(--fill);
+  color: var(--on-fill);
+}
+
+.plan {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.plan li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 12px 0;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.plan-recipe {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
   color: var(--ink);
   text-decoration: none;
 }
-.dinner-recipe img,
-.dinner-recipe .photo-fallback {
-  display: flex;
-  width: 60px;
-  height: 60px;
-  border-radius: 12px;
+.plan-recipe img,
+.plan-recipe .photo-fallback {
+  flex-shrink: 0;
+  width: 72px;
+  height: 72px;
+  border-radius: 8px;
   object-fit: cover;
 }
-.dinner-add,
-.dinner-skip {
+.plan-recipe h2 {
+  margin: 0 0 2px;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.plan .stepper {
+  justify-self: start;
+}
+.plan-remove {
+  grid-area: 1 / 2;
+  align-self: start;
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
   width: 44px;
   height: 44px;
-  padding: 0;
-  border-radius: 50%;
-  cursor: pointer;
-}
-.dinner-add {
-  margin-left: 8px;
-  color: var(--accent);
-}
-.dinner-skip {
-  margin-left: 4px;
-  border: 0;
+  margin-right: -13px;
   /* The hover circle is 36px, the tap target 44px. */
   padding: 4px;
+  border: 0;
+  border-radius: 50%;
   background: transparent content-box;
   color: var(--muted);
+  cursor: pointer;
 }
-.dinner-label {
-  margin: 0 0 2px;
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 500;
+.plan-toast {
+  bottom: calc(var(--tabbar-height) + 16px);
 }
-.dinner-title {
-  display: block;
-  font-family: var(--font-serif);
-  font-size: 18px;
-  line-height: 1.2;
+.plan-toast span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.dinner-time {
-  display: block;
-  margin-top: 2px;
-  color: var(--muted);
-  font-size: 13px;
+.empty .button-primary {
+  margin-top: 24px;
 }
-.dinner .ingredients {
-  margin-right: 6px;
+@media (min-width: 640px) {
+  .dinner-heading {
+    justify-content: flex-start;
+    gap: 8px 32px;
+  }
+  .plan {
+    margin-top: 24px;
+  }
+  .plan li {
+    grid-template-columns: 1fr auto auto;
+    column-gap: 24px;
+  }
+  .plan-remove {
+    grid-area: auto;
+    align-self: center;
+  }
 }
-.dinner-servings {
-  margin: 12px 0 0;
-  color: var(--muted);
-  font-size: 14px;
+@media (min-width: 1024px) {
+  .dinner-heading .page-title {
+    font-size: 46px;
+  }
+  .plan-recipe {
+    gap: 20px;
+  }
+  .plan-recipe img,
+  .plan-recipe .photo-fallback {
+    width: 96px;
+    height: 96px;
+  }
+  .plan-recipe h2 {
+    font-size: 24px;
+  }
 }
-.dinner-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 16px;
+@media (hover: hover) {
+  .plan-recipe:hover h2 {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
 }
 
-.suggest-button {
+.plan-button {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -1701,7 +1771,7 @@ textarea.editor-input {
   font-weight: 500;
   cursor: pointer;
 }
-.suggest-button[data-suggested] {
+.plan-button[data-planned] {
   background: var(--tile);
 }
 
@@ -1765,6 +1835,22 @@ textarea.editor-input {
 .picker-actions {
   display: none;
 }
+.picker-plan button,
+.picker-actions .plan-button {
+  justify-content: center;
+  min-height: 48px;
+  margin-top: 0;
+}
+.picker-plan {
+  padding-top: 12px;
+}
+.picker-plan button {
+  width: 100%;
+}
+/* Same width in both states, so the next button stays put. */
+.picker-actions > :first-child {
+  min-width: 224px;
+}
 .picker-header .add-bar {
   margin-top: 16px;
 }
@@ -1785,12 +1871,12 @@ textarea.editor-input {
   .picker-cards {
     flex: 1 0 auto;
     display: grid;
-    grid: minmax(180px, 1fr) auto / auto-flow 100%;
+    grid: minmax(180px, 1fr) auto auto / auto-flow 100%;
     row-gap: 0;
   }
   .picker-cards li {
     display: grid;
-    grid-row: 1 / 3;
+    grid-row: 1 / 4;
     grid-template-rows: subgrid;
   }
   .picker-cards li > a {
@@ -1825,7 +1911,8 @@ textarea.editor-input {
     padding: 0;
     overflow: visible;
   }
-  .picker-cards li[data-current='false'] {
+  .picker-cards li[data-current='false'],
+  .picker-plan {
     display: none;
   }
   .picker-cards img,
@@ -1852,9 +1939,6 @@ textarea.editor-input {
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-  }
-  .picker-header .page-title {
-    font-size: 46px;
   }
   .picker-header .add-bar {
     flex: 0 0 440px;
@@ -1984,11 +2068,10 @@ button:disabled {
     background: var(--tint);
   }
   .button-secondary:not(:disabled):hover,
-  .suggest-button:not(:disabled):hover,
+  .plan-button:not(:disabled):hover,
   .float-button:hover,
   .stepper button:not(:disabled):hover,
-  .dinner-add:not(:disabled):hover,
-  .dinner-skip:hover,
+  .plan-remove:hover,
   .delete-button:hover,
   .remove-row:hover,
   .search button:hover {
@@ -2013,11 +2096,10 @@ button:disabled {
 }
 .button-primary:not(:disabled):active,
 .button-secondary:not(:disabled):active,
-.suggest-button:not(:disabled):active,
+.plan-button:not(:disabled):active,
 .float-button:active,
 .stepper button:not(:disabled):active,
-.dinner-add:not(:disabled):active,
-.dinner-skip:active,
+.plan-remove:active,
 .delete-button:active,
 .add-bar button:not(:disabled):active,
 .remove-row:active,
