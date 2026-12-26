@@ -110,7 +110,7 @@ Warm paper, serif headings, hairline rows and one accent, aubergine. Everything 
 5. **Recipe editor** — title, servings, tags, photo upload, ingredient rows (amount / unit picker / name / note), steps, reorder.
 6. **Ny oppskrift** — choose: type manually / paste link / paste text / take or pick photo.
 7. **Innstillinger** — log in (email + password), log out.
-8. **Middag** — dinner suggestions to swipe through, one card at a time on the phone and several from 640px, without breakfast and side dishes. With nothing typed, or one wish ("kylling", "asiatisk"), the order is random. With several, recipes that use the most of them come first, then those missing the fewest ingredients ("Mangler 2: fløte, parmesan"). Pantry basics (salt, pepper, olje, smør, sukker, mel, vann) never count as missing. Matching runs on the phone, on ingredients, tags and titles, without Claude (`src/lib/dinnerPicker.ts`).
+8. **Middag** — one dinner suggestion at a time, swiped on the phone and changed with buttons from 640px, without breakfast and side dishes. With nothing typed, or one wish ("kylling", "asiatisk"), the order is random. With several, recipes that use the most of them come first, then those missing the fewest ingredients ("Mangler 2: fløte, parmesan"). Pantry basics (salt, pepper, olje, smør, sukker, mel, vann) never count as missing. Matching runs on the phone, on ingredients, tags and titles, without Claude (`src/lib/dinnerPicker.ts`).
 
 Menu: Handleliste (default) · Middag · Oppskrifter · Innstillinger.
 

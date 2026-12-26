@@ -6,31 +6,35 @@ import { pickDinners } from '../lib/dinnerPicker'
 import { photoUrl } from '../lib/photos'
 import { useRecipes } from '../lib/useRecipes'
 
-// Kept between visits, so going back from a recipe shows the same card.
+// Kept between visits, so going back from a recipe shows the same dinner. Phones swipe, wider screens step.
 let lastItems: string[] = []
-let lastOpened: string | null = null
-
-function revealLastOpened(row: HTMLUListElement | null) {
-  const card = lastOpened && row?.querySelector<HTMLElement>(`[data-id="${lastOpened}"]`)
-  if (row && card) row.scrollLeft = card.offsetLeft - row.offsetLeft - 24
-}
+let lastScroll = 0
+let lastIndex = 0
 
 export function DinnerPickerPage() {
   const { recipes, error } = useRecipes()
   const [items, setItems] = useState(lastItems)
   const [draft, setDraft] = useState('')
+  const [index, setIndex] = useState(lastIndex)
   const cards = useRef<HTMLUListElement>(null)
   const matches = recipes && pickDinners(recipes, items)
+  const current = matches?.[index] ?? matches?.[0]
   const unknown = matches ? items.filter((item) => !matches.some((match) => match.used.includes(item))) : []
 
   const loaded = recipes !== null
   useLayoutEffect(() => {
-    if (loaded) revealLastOpened(cards.current)
+    if (loaded && cards.current) cards.current.scrollLeft = lastScroll
   }, [loaded])
+
+  function show(next: number) {
+    lastIndex = next
+    setIndex(next)
+  }
 
   function changeItems(next: string[]) {
     lastItems = next
-    lastOpened = null
+    lastScroll = 0
+    show(0)
     setItems(next)
   }
 
@@ -95,37 +99,64 @@ export function DinnerPickerPage() {
       {unknown.length > 0 && <p className="tag-status">Ingen middager med {unknown.map((item) => `«${item}»`).join(' eller ')}.</p>}
       {matches?.length === 0 && items.length === 0 && <p className="tag-status">Ingen middager å foreslå ennå.</p>}
 
-      {matches && matches.length > 0 && (
-        <ul
-          // A new search starts from the first card.
-          key={items.join()}
-          className="picker-cards"
-          ref={cards}
-        >
-          {matches.map(({ recipe, used, missing }) => (
-            <li key={recipe.id} data-id={recipe.id}>
-              <Link to={`/oppskrifter/${recipe.id}`} state={{ fromDinner: true }} onClick={() => (lastOpened = recipe.id)}>
-                {recipe.imagePath ? (
-                  <img src={photoUrl(recipe.imagePath, 'full')} alt="" loading="lazy" />
-                ) : (
-                  <div className="photo-fallback" aria-hidden="true">
-                    <CookingPot size={40} strokeWidth={1.5} />
+      {matches && current && (
+        <div className="picker-deck">
+          <ul
+            // A new search starts from the first card.
+            key={items.join()}
+            className="picker-cards"
+            ref={cards}
+          >
+            {matches.map(({ recipe, used, missing }, position) => {
+              const link = {
+                to: `/oppskrifter/${recipe.id}`,
+                state: { fromDinner: true },
+                onClick: () => (lastScroll = cards.current?.scrollLeft ?? 0),
+              }
+              return (
+                <li key={recipe.id} data-current={recipe === current.recipe}>
+                  <Link {...link} tabIndex={-1} aria-hidden="true">
+                    {recipe.imagePath ? (
+                      // The next one is loaded early, or stepping to it would flash an empty photo.
+                      <img src={photoUrl(recipe.imagePath, 'full')} alt="" loading={position <= index + 1 ? 'eager' : 'lazy'} />
+                    ) : (
+                      <div className="photo-fallback">
+                        <CookingPot size={40} strokeWidth={1.5} />
+                      </div>
+                    )}
+                  </Link>
+                  <div className="picker-text">
+                    <h2>
+                      <Link {...link}>{recipe.title}</Link>
+                    </h2>
+                    <RecipeMeta {...recipe} />
+                    {items.length > 1 && (
+                      <>
+                        <p>Treffer {used.join(', ')}</p>
+                        <p className="muted">{missing.length > 0 ? `Mangler ${missing.length}: ${missing.join(', ')}` : 'Dere har alt'}</p>
+                      </>
+                    )}
                   </div>
-                )}
-                <span className="picker-title">{recipe.title}</span>
-                <RecipeMeta {...recipe} />
-                {items.length > 1 && (
-                  <>
-                    <span className="picker-used">Treffer {used.join(', ')}</span>
-                    <span className="picker-missing">
-                      {missing.length > 0 ? `Mangler ${missing.length}: ${missing.join(', ')}` : 'Dere har alt'}
-                    </span>
-                  </>
-                )}
-              </Link>
-            </li>
-          ))}
-        </ul>
+                </li>
+              )
+            })}
+          </ul>
+          <div className="picker-actions">
+            <Link to={`/oppskrifter/${current.recipe.id}`} state={{ fromDinner: true }} className="button-primary">
+              Se oppskriften
+            </Link>
+            {matches.length > 1 && (
+              <button type="button" className="button-secondary" onClick={() => show((index + 1) % matches.length)}>
+                Vis en annen
+              </button>
+            )}
+            {index > 0 && (
+              <button type="button" className="text-button" onClick={() => show(index - 1)}>
+                Forrige
+              </button>
+            )}
+          </div>
+        </div>
       )}
     </div>
   )
