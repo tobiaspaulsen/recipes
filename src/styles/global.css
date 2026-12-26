@@ -1600,20 +1600,71 @@ textarea.editor-input {
   color: var(--on-fill);
 }
 
-.planned-line {
+.planned {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 48px;
-  margin-top: 12px;
-  border-bottom: 1px solid var(--line);
-  color: var(--accent);
-  font-size: 15px;
-  font-weight: 500;
+  gap: 14px;
+  margin: 16px 0;
+  padding: 10px 14px 10px 10px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  color: var(--ink);
   text-decoration: none;
 }
-.planned-line span {
+.planned > svg {
+  flex-shrink: 0;
+  color: var(--muted);
+}
+.planned-photos {
+  display: grid;
+  isolation: isolate;
+  flex-shrink: 0;
+}
+/* A stack with the first dinner on top. */
+.planned-photos > * {
+  grid-area: 1 / 1;
+  box-sizing: content-box;
+  width: 52px;
+  height: 52px;
+  border: 2px solid var(--bg);
+  border-radius: 12px;
+  object-fit: cover;
+}
+.planned-photos > :nth-child(1) {
+  z-index: 2;
+}
+.planned-photos > :nth-child(2) {
+  z-index: 1;
+  transform: translateX(8px) rotate(9deg);
+}
+.planned-photos > :nth-child(3) {
+  transform: translateX(-6px) rotate(-9deg);
+}
+.planned-photos:has(> :nth-child(2)) {
+  margin-right: 10px;
+}
+.planned-photos:has(> :nth-child(3)) {
+  margin-left: 8px;
+}
+.planned-text {
   flex: 1;
+  min-width: 0;
+}
+.planned-text h2 {
+  margin: 0 0 2px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+.planned-text p {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 18px;
+  line-height: 1.2;
 }
 
 .dinner-heading {
@@ -1747,6 +1798,9 @@ textarea.editor-input {
   }
 }
 @media (hover: hover) {
+  .planned:hover {
+    background: var(--tint);
+  }
   .plan-recipe:hover h2 {
     text-decoration: underline;
     text-decoration-color: var(--accent);

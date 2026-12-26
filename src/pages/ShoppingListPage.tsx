@@ -1,6 +1,6 @@
-import { Check, ChevronRight, Plus, RefreshCw, Trash2, Utensils } from 'lucide-react'
+import { Check, Plus, RefreshCw, Trash2 } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { PlannedDinners } from '../components/PlannedDinners'
 import { fadeOut, useFlip } from '../lib/motion'
 import { useDinnerPlan } from '../lib/useDinnerPlan'
 import { useKeyboardInset } from '../lib/useKeyboardInset'
@@ -141,15 +141,7 @@ export function ShoppingListPage() {
         </form>
       </div>
 
-      {plan && plan.length > 0 && (
-        <Link to="/middag/plan" className="planned-line">
-          <Utensils size={18} aria-hidden />
-          <span>
-            {plan.length} {plan.length === 1 ? 'middag' : 'middager'} planlagt
-          </span>
-          <ChevronRight size={18} aria-hidden />
-        </Link>
-      )}
+      {plan && plan.length > 0 && <PlannedDinners plan={plan} />}
 
       {!loading && items.length === 0 && (
         <div className="empty">
