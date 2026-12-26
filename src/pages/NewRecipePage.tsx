@@ -71,7 +71,7 @@ export function NewRecipePage() {
           autoComplete="off"
           enterKeyHint="go"
         />
-        <button type="submit" disabled={busy !== null || !url.trim()}>
+        <button type="submit" aria-busy={busy === 'link'} disabled={busy !== null || !url.trim()}>
           {busy === 'link' ? 'Henter…' : 'Hent'}
         </button>
       </form>
@@ -85,7 +85,7 @@ export function NewRecipePage() {
           value={text}
           onChange={(event) => setText(event.target.value)}
         />
-        <button type="submit" className="button-primary" disabled={busy !== null || !text.trim()}>
+        <button type="submit" className="button-primary" aria-busy={busy === 'text'} disabled={busy !== null || !text.trim()}>
           {busy === 'text' ? 'Leser oppskriften…' : 'Les teksten'}
         </button>
       </form>
@@ -109,7 +109,13 @@ export function NewRecipePage() {
             if (files.length) openDraft(files.length > 1 ? 'photos' : 'photo', (signal) => importFromPhotos(files, signal))
           }}
         />
-        <button type="button" className="button-secondary" disabled={busy !== null} onClick={() => photoInput.current?.click()}>
+        <button
+          type="button"
+          className="button-secondary"
+          aria-busy={busy === 'photo' || busy === 'photos'}
+          disabled={busy !== null}
+          onClick={() => photoInput.current?.click()}
+        >
           <Camera size={20} strokeWidth={1.5} aria-hidden />
           {busy === 'photo' ? 'Leser bildet…' : busy === 'photos' ? 'Leser bildene…' : 'Les fra bilder'}
         </button>

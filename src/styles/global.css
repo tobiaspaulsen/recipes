@@ -1745,6 +1745,24 @@ button:disabled {
   color: var(--muted);
   opacity: 1;
 }
+/* Disabled while it works, but shouldn't look switched off. */
+.button-primary[aria-busy='true'],
+.add-bar button[aria-busy='true'] {
+  background: var(--fill);
+  color: var(--on-fill);
+}
+.new-recipe button[aria-busy='true'] {
+  animation: pulse 1.6s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
 /* Floats over the form on phones, so the tint needs something behind it. */
 .button-primary.save-button:disabled {
   background: linear-gradient(var(--tint), var(--tint)) var(--bg);
