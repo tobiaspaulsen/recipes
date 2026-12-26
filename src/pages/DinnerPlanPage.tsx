@@ -2,7 +2,6 @@ import { CookingPot, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ServingsStepper } from '../components/ServingsStepper'
-import { countDinners } from '../lib/counts'
 import { photoUrl } from '../lib/photos'
 import { useDinnerPlan, type PlannedDinner } from '../lib/useDinnerPlan'
 
@@ -16,9 +15,9 @@ export function DinnerPlanPage() {
     return () => clearTimeout(timer)
   }, [removed])
 
-  const toShop = plan?.filter((dinner) => !dinner.shoppedAt).length ?? 0
+  const canShop = plan?.some((dinner) => !dinner.shoppedAt)
   const findDinner = (
-    <Link to="/middag/finn" state={{ from: 'plan' }} className={toShop > 0 ? 'button-secondary' : 'button-primary'}>
+    <Link to="/middag/finn" state={{ from: 'plan' }} className={canShop ? 'button-secondary' : 'button-primary'}>
       Finn middag
     </Link>
   )
@@ -32,9 +31,9 @@ export function DinnerPlanPage() {
             <span className="muted">{plan.length} planlagt</span>
             <div className="dock">
               <div className="action-bar">
-                {toShop > 0 && (
+                {canShop && (
                   <Link to="/middag/handle" state={{ from: 'plan' }} className="button-primary">
-                    Handle til {countDinners(toShop)}
+                    Legg i handleliste
                   </Link>
                 )}
                 {findDinner}
