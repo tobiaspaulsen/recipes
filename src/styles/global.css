@@ -1320,6 +1320,12 @@ textarea.editor-input {
 .confirm-actions button {
   flex: 1;
 }
+/* The dialog focuses its first button, and iOS shows the ring when the user was just typing. */
+@media (hover: none) {
+  .confirm-actions button:focus-visible {
+    outline: none;
+  }
+}
 
 .recipe-card-photo {
   display: block;
