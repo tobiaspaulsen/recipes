@@ -777,13 +777,14 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  width: 176px;
+  min-width: 160px;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--field);
 }
 .stepper span {
   font-variant-numeric: lining-nums tabular-nums;
+  white-space: nowrap;
 }
 .stepper button {
   display: flex;
