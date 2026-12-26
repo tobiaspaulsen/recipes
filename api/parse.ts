@@ -5,7 +5,21 @@ import { fail, rejectUnlessLoggedIn } from './_shared.js'
 const MAX_CHARACTERS = 30_000
 const MAX_PHOTOS = 3
 
+const NO_NORWEGIAN_NAME = 'Har ikke et klart norsk navn.'
+
 const nullable = (type: 'integer' | 'string') => ({ anyOf: [{ type }, { type: 'null' }] }) as const
+
+const norwegianFormat = {
+  anyOf: [
+    {
+      type: 'object',
+      properties: { line: { type: 'string' }, note: nullable('string') },
+      required: ['line', 'note'],
+      additionalProperties: false,
+    },
+    { type: 'null' },
+  ],
+} as const
 
 const recipeFormat = jsonSchemaOutputFormat({
   type: 'object',
@@ -22,9 +36,10 @@ const recipeFormat = jsonSchemaOutputFormat({
           line: { type: 'string', description: 'Amount, unit and name, such as "2 1/2 cups flour"' },
           note: nullable('string'),
           section: nullable('string'),
+          norwegian: norwegianFormat,
           unsure: nullable('string'),
         },
-        required: ['line', 'note', 'section', 'unsure'],
+        required: ['line', 'note', 'section', 'norwegian', 'unsure'],
         additionalProperties: false,
       },
     },
@@ -49,15 +64,18 @@ Text is often copied from a web page, so skip menus, ads, comments and life stor
 
 Recipes from a link can come as recipe_data, which the site has written for machines, and page_text, the text of the same page. Take the ingredients, amounts and steps from recipe_data, and include every one. Use page_text only for what recipe_data lacks: the sub-headings ingredients and steps are listed under, and any part of the recipe that is missing. A difference between the two is not a reason to be unsure if recipe_data is clear.
 
-Keep the original language. Don't translate, and don't add anything the source doesn't say. Use null for what is missing.
+Keep the original language everywhere except in norwegian, which translates an ingredient for a Norwegian household. Don't add anything the source doesn't say. Use null for what is missing.
 
 - title: the name of the dish. If the recipe has no name, write a short one in the same language.
 - servings: the number of people or pieces it makes. For a range, the lower number.
 - prepMinutes, cookMinutes: whole minutes. If only a total time is given, put it in cookMinutes.
 - ingredients: one entry for each ingredient, in the original order.
-  - line: the amount first, then the unit, then the name: "3 dl hvetemel", "1/2 tsp salt", "2 løk". Copy the amount and unit exactly as written, without converting them, and keep ranges: "2-3 ss smør". If a second measure is given, keep it in parentheses after the unit: "2 cups (240 g) flour". Leave out words like "ca." and "about". If there is no amount, write only the name.
+  - line: the amount first, then the unit, then the name: "3 dl hvetemel", "1/2 tsp salt", "2 løk". Copy the amount and unit exactly as written, without converting them, and keep ranges: "2-3 ss smør". If a second measure is given, keep it in parentheses after the unit: "2 cups (240 g) flour". The size of a can or pack goes first in the note instead: "1 can (14 oz) beans, drained" gives the line "1 can beans" and the note "14 oz, drained". Leave out words like "ca." and "about". If there is no amount, write only the name.
   - note: preparation and other remarks, such as "finhakket", "at room temperature" or "valgfritt".
   - section: the sub-heading the ingredient is listed under, such as "Saus", or null.
+  - norwegian: line and note in Norwegian bokmål when the ingredient is in another language, also Swedish or Danish, with the words a Norwegian shop or cookbook uses. The line "3 spring onions" with the note "thinly sliced" gives the line "3 vårløk" and the note "i tynne skiver". Keep every number, and keep measures such as cup, oz, lb, tbsp and tsp as they are. Translate counting words: "2 cloves garlic" is "2 fedd hvitløk", "1 can beans" is "1 boks bønner", and Swedish "2 msk vispgrädde" is "2 ss kremfløte". Everyday food always gets its Norwegian name: "chicken" is "kylling", "baking soda" is "natron" and "baking powder" is "bakepulver". But keep loanwords that Norwegians normally use as they are, such as "hot sauce", "tahini", "crème fraîche" and "chili crisp".
+    - Null when the ingredient is already in Norwegian, or when nothing in it changes. Neither that nor a loanword is a reason to be unsure: "1 squash" and "hot sauce" in a Norwegian recipe have null in both norwegian and unsure.
+    - Null also when you aren't sure what the ingredient is called in Norwegian, or it has no real equivalent in Norway. Don't guess or swap it for something similar, but write "${NO_NORWEGIAN_NAME}" in unsure.
   - Add an ingredient that only the method mentions, such as water or butter for frying, where it is used. Move its amount from the method to line: "Visp inn 1 dl vann" gives the ingredient "1 dl vann" and the step "Visp inn vannet". Write only the name if the method gives no amount. This is not a reason to be unsure.
 - steps: the method, in the original order and in the language of the recipe: the steps of an English recipe stay in English. Only unsure is always in Norwegian.
   - text: copy each step word for word, without numbering, unless one of these is a reason to change it: it gives an ingredient amount, it covers several stages of the work, such as frying the meat and then making the sauce, or it has chatter or references such as "Note 1". Then change only that part and keep the rest of the wording: take out the amount, split the step between the stages, or leave out the chatter. "Tilsett hakket løk og rør inn krydder" has no reason to change, so it stays exactly like that. Keep every action, every time, temperature, heat level and tin size, every sign that something is done, and the tips and serving suggestions written in the method itself. Tips, facts and storage advice from elsewhere on the page are not steps. Never add advice of your own.
@@ -66,7 +84,7 @@ Keep the original language. Don't translate, and don't add anything the source d
   - If the method and the list give different amounts for all of an ingredient, keep the list's amount in the list and tell about both in unsure.
   - section: the sub-heading the step is listed under, such as "Lag sausen", or null. The heading of the whole method, such as "Fremgangsmåte" or "Instructions", is not a section.
 
-unsure, on ingredients and steps, tells the cook what to check against the source. Write one short sentence in Norwegian, whatever language the recipe is in: "Mengden er uleselig.", "Kan være 1/2 eller 1/4 ts.", "Står som 2 ss i listen, men 3 ss i fremgangsmåten." Use it only when something is hard to read, can be read in more than one way, or contradicts another part of the recipe. Use null when the source is clear, which is nearly always. An amount the source simply doesn't give is never a reason to be unsure, neither in the list ("salt", "olive oil") nor in a step ("litt olje"). Neither is an unusual ingredient or amount that is clearly written. A step that uses a shorter name for a listed ingredient, such as "mel" for "hvetemel", doesn't contradict the list.
+unsure, on ingredients and steps, tells the cook what to check against the source. Write one short sentence in Norwegian, whatever language the recipe is in: "Mengden er uleselig.", "Kan være 1/2 eller 1/4 ts.", "Står som 2 ss i listen, men 3 ss i fremgangsmåten." Use it only when something is hard to read, can be read in more than one way, contradicts another part of the recipe, or is an ingredient you couldn't translate. Use null when the source is clear, which is nearly always. An amount the source simply doesn't give is never a reason to be unsure, neither in the list ("salt", "olive oil") nor in a step ("litt olje"). Neither is an unusual ingredient or amount that is clearly written, unless you couldn't translate its name. A step that uses a shorter name for a listed ingredient, such as "mel" for "hvetemel", doesn't contradict the list.
 
 If there is no recipe, return an empty title and empty lists.`
 
@@ -81,14 +99,33 @@ export async function readRecipe(content: Anthropic.ContentBlockParam[]) {
   if (message.stop_reason !== 'end_turn' || !message.parsed_output) {
     throw new Error(`No usable recipe: ${message.stop_reason}`)
   }
-  const { steps, ...recipe } = message.parsed_output
+  const { steps, ingredients, ...recipe } = message.parsed_output
   // The rest is sent beside the steps, so an app that is still open on an older version can read the answer.
   return {
     ...recipe,
+    ingredients: ingredients.map(checkTranslation),
     steps: steps.map((step) => step.text),
     stepSections: steps.map((step) => step.section),
     stepsUnsure: steps.map((step) => step.unsure),
   }
+}
+
+type Written = { line: string; note: string | null }
+
+const written = ({ line, note }: Written) => [line, note].filter(Boolean).join(', ')
+// NFKC spells out fractions, so "½" and "1/2" count as the same.
+const amountsIn = (text: string) => (text.normalize('NFKC').match(/\d+/g) ?? []).sort().join()
+// The app converts these, but would not know "kopp" or "unse".
+const measuresIn = (text: string) => (text.match(/\b(cup|oz|ounce|lb|pound)(?=s?\b)/gi) ?? []).sort().join().toLowerCase()
+
+// A translation that changes an amount or guesses at a name is dropped, and the ingredient stays as the source has it.
+export function checkTranslation<T extends Written & { norwegian: Written | null; unsure: string | null }>(ingredient: T): T {
+  const { norwegian, unsure } = ingredient
+  if (!norwegian) return ingredient
+  const [before, after] = [written(ingredient), written(norwegian)]
+  if (before === after || unsure?.includes(NO_NORWEGIAN_NAME)) return { ...ingredient, norwegian: null }
+  if (amountsIn(before) === amountsIn(after) && measuresIn(before) === measuresIn(after)) return ingredient
+  return { ...ingredient, norwegian: null, unsure: [unsure, 'Ble ikke oversatt, fordi mengden ble endret.'].filter(Boolean).join(' ') }
 }
 
 const numbersIn = (text: string) => new Set(text.match(/\d+/g))

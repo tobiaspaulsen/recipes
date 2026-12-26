@@ -19,6 +19,7 @@ type IngredientDraft = {
   unit: string
   name: string
   note: string
+  translatedFrom?: string | null
   unsure?: string | null
 }
 type StepDraft = { key: string; id?: string; text: string; unsure?: string | null }
@@ -186,6 +187,7 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
   const dirty = snapshot !== initialSnapshot.current
 
   const unreadAmounts = draft ? ingredients.filter((i) => !isHeading(i) && hasUnreadAmount(i)).length : 0
+  const translated = ingredients.some((row) => !isHeading(row) && row.translatedFrom)
   const unsureCount = [...ingredients, ...steps].filter((row) => !isHeading(row) && row.unsure).length
   const problems = draft
     ? [
@@ -339,6 +341,7 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
           <p className="editor-hint">
             {draft.sourceUrl && `Hentet fra ${siteName(draft.sourceUrl)}. `}
             {draft.readByClaude && 'Teksten er lest av Claude, som kan ta feil. '}
+            {translated && 'Ingrediensene er oversatt til norsk. '}
             Sjekk at mengdene stemmer. Cups, oz, lb og °F regnes om til norske mål.
             Ingredienser uten noe i Mengde blir ikke skalert.
           </p>
@@ -485,6 +488,7 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
                       {draft && hasUnreadAmount(ingredient) && (
                         <p className="editor-row-problem">Mengden ble ikke lest. Flytt den til Mengde for at den skal skaleres.</p>
                       )}
+                      {ingredient.translatedFrom && <p className="editor-translated">Oversatt fra «{ingredient.translatedFrom}»</p>}
                       {ingredient.unsure && (
                         <UnsureNote text={ingredient.unsure} onChecked={() => updateIngredient(ingredient.key, { unsure: null })} />
                       )}
