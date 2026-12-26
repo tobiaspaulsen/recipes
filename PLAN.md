@@ -89,7 +89,7 @@ Warm paper, serif headings, hairline rows and one accent, aubergine. Everything 
 | `fill` (aubergine behind text) | `#6B2E4A` | `#7A3654` |
 | `on-fill` | `#FFF6EC` | `#FFF6EC` |
 
-**Type:** Vollkorn for headings and recipe steps; Schibsted Grotesk for UI and body, and for steps in cooking mode; tabular figures for amounts.
+**Type:** Vollkorn for headings and step numbers; Schibsted Grotesk for UI, body and recipe steps; tabular figures for amounts.
 
 **Controls:**
 - One filled button (main action), one outlined (second choice), text links for smaller actions, round icon buttons, and a tinted toggle used only for the dinner suggestion.

@@ -857,7 +857,6 @@ body {
 }
 .cook .steps li {
   display: block;
-  font-family: inherit;
   font-size: 20px;
 }
 .step-toggle {
@@ -904,8 +903,7 @@ body {
   display: grid;
   grid-template-columns: 28px minmax(0, 1fr);
   gap: 12px;
-  font-family: var(--font-serif);
-  font-size: 18px;
+  font-size: 17px;
   line-height: 1.45;
   text-wrap: pretty;
 }
