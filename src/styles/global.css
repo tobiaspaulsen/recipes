@@ -675,8 +675,9 @@ body {
   }
   .recipe-head {
     display: grid;
-    grid-template: 'links photo' auto 'intro photo' 1fr / minmax(0, 1fr) min(42%, 480px);
-    column-gap: 64px;
+    /* Same columns as .recipe-body, so the name lines up with the steps. */
+    grid-template: 'links links' auto 'photo intro' auto / 380px minmax(0, 1fr);
+    gap: 16px 64px;
     margin-top: -8px;
   }
   .recipe-head .recipe-photo {
@@ -688,10 +689,10 @@ body {
     grid-area: intro;
     display: flex;
     flex-direction: column;
-    padding-top: 16px;
+    align-self: center;
   }
   .recipe-intro .page-title {
-    font-size: clamp(42px, 3.5vw, 50px);
+    font-size: 44px;
     text-wrap: balance;
   }
   .recipe-intro .suggest-button {
@@ -699,7 +700,6 @@ body {
   }
   .recipe-actions {
     width: 360px;
-    margin-top: auto;
     padding-top: 24px;
   }
   /* While picking ingredients the buttons stay docked, so they can't scroll out of reach. */
@@ -783,7 +783,7 @@ body {
   background: var(--field);
 }
 .stepper span {
-  font-variant-numeric: lining-nums tabular-nums;
+  font-variant-numeric: lining-nums;
   white-space: nowrap;
 }
 .stepper button {
@@ -817,7 +817,7 @@ body {
 }
 .ingredients .amount {
   font-weight: 500;
-  font-variant-numeric: lining-nums tabular-nums;
+  font-variant-numeric: lining-nums;
 }
 .ingredients .note {
   color: var(--muted);
@@ -1687,6 +1687,157 @@ textarea.editor-input {
 }
 .suggest-button[data-suggested] {
   background: var(--tile);
+}
+
+.picker .picker-items {
+  row-gap: 0;
+  margin-top: 8px;
+}
+.picker-items span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.picker-cards {
+  display: flex;
+  gap: 12px;
+  /* Bleeds to the screen edges, with a sliver of the cards on each side. */
+  margin: 16px -24px 0;
+  padding: 0 24px;
+  overflow-x: auto;
+  scroll-padding: 0 24px;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  list-style: none;
+}
+.picker-cards::-webkit-scrollbar {
+  display: none;
+}
+.picker-cards li {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.picker-cards img,
+.picker-cards .photo-fallback {
+  display: flex;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  /* Leaves room for the name above the menu on short phones. */
+  max-height: 50svh;
+  border-radius: 8px;
+  object-fit: cover;
+}
+.picker-text {
+  /* With the gap, keeps the neighbours' names off the screen. */
+  padding: 0 16px;
+}
+.picker-text h2 {
+  margin: 14px 0 4px;
+  font-family: var(--font-serif);
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.picker-text a {
+  color: var(--ink);
+  text-decoration: none;
+}
+.picker-text p {
+  margin: 6px 0 0;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.picker-actions {
+  display: none;
+}
+.picker-header .add-bar {
+  margin-top: 16px;
+}
+@media (min-width: 640px) {
+  .picker-header .add-bar {
+    margin-inline: 0;
+  }
+  /* One dinner at a time, changed with the buttons. */
+  .picker-cards {
+    display: block;
+    margin: 24px 0 0;
+    padding: 0;
+    overflow: visible;
+  }
+  .picker-cards li[data-current='false'] {
+    display: none;
+  }
+  .picker-cards img,
+  .picker-cards .photo-fallback {
+    aspect-ratio: 4 / 3;
+    max-height: none;
+  }
+  .picker-text {
+    padding: 0;
+  }
+  .picker-text h2 {
+    font-size: 32px;
+  }
+  .picker-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 24px;
+  }
+}
+@media (min-width: 1024px) {
+  .picker-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .picker-header .page-title {
+    font-size: 46px;
+  }
+  .picker-header .add-bar {
+    flex: 0 0 440px;
+    margin-top: 0;
+  }
+  /* The text ends and the buttons start at the middle of the photo, so a long name doesn't move them. */
+  .picker-deck {
+    display: grid;
+    grid-template: 1fr 1fr / minmax(0, 3fr) minmax(0, 2fr);
+    column-gap: 64px;
+    margin-top: 24px;
+  }
+  .picker-cards,
+  .picker-cards li {
+    display: contents;
+  }
+  .picker-cards li > a {
+    grid-area: 1 / 1 / 3 / 2;
+  }
+  .picker-text {
+    grid-area: 1 / 2;
+    align-self: end;
+  }
+  .picker-text h2 {
+    margin: 0 0 12px;
+    font-size: 40px;
+  }
+  .picker-actions {
+    grid-area: 2 / 2;
+    align-self: start;
+    margin-top: 28px;
+  }
+}
+@media (hover: hover) {
+  .picker-text a:hover,
+  .picker-cards li > a:hover + .picker-text a {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
 }
 
 .tag-filter {

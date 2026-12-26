@@ -1,0 +1,169 @@
+import { CookingPot, Plus, X } from 'lucide-react'
+import { useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { Link } from 'react-router-dom'
+import { RecipeMeta } from '../components/RecipeMeta'
+import { pickDinners } from '../lib/dinnerPicker'
+import { photoUrl } from '../lib/photos'
+import { useRecipes } from '../lib/useRecipes'
+
+// Kept between visits, so going back from a recipe shows the same dinner. Phones swipe, wider screens step.
+let lastItems: string[] = []
+let lastScroll = 0
+let lastIndex = 0
+
+export function DinnerPickerPage() {
+  const { recipes, error } = useRecipes()
+  const [items, setItems] = useState(lastItems)
+  const [draft, setDraft] = useState('')
+  const [index, setIndex] = useState(lastIndex)
+  const cards = useRef<HTMLUListElement>(null)
+  const matches = recipes && pickDinners(recipes, items)
+  const current = matches?.[index] ?? matches?.[0]
+  const unknown = matches ? items.filter((item) => !matches.some((match) => match.used.includes(item))) : []
+  const known = items.filter((item) => !unknown.includes(item))
+  const partial = matches !== null && matches.length > 0 && matches[0].used.length < known.length
+
+  const loaded = recipes !== null
+  useLayoutEffect(() => {
+    if (loaded && cards.current) cards.current.scrollLeft = lastScroll
+  }, [loaded])
+
+  function show(next: number) {
+    lastIndex = next
+    setIndex(next)
+  }
+
+  function changeItems(next: string[]) {
+    lastItems = next
+    lastScroll = 0
+    show(0)
+    setItems(next)
+  }
+
+  function addDraft() {
+    const added = draft.split(',').map((item) => item.trim().toLocaleLowerCase('nb')).filter(Boolean)
+    if (added.length) changeItems([...new Set([...items, ...added])])
+    setDraft('')
+  }
+
+  function submit(event: FormEvent) {
+    event.preventDefault()
+    addDraft()
+  }
+
+  // Handled here rather than as a form submit, which makes iOS dismiss the keyboard.
+  function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key !== 'Enter' || event.nativeEvent.isComposing) return
+    event.preventDefault()
+    addDraft()
+  }
+
+  return (
+    <div className="picker">
+      <div className="picker-header">
+        <h1 className="page-title">Middag</h1>
+        <form className="add-bar surface" onSubmit={submit}>
+          <input
+            aria-label="Noe dere har eller har lyst på"
+            placeholder="Kylling, brokkoli, asiatisk"
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            onKeyDown={onKeyDown}
+            autoComplete="off"
+            enterKeyHint="enter"
+          />
+          <button
+            type="submit"
+            aria-label="Legg til"
+            disabled={!draft.trim()}
+            // Tapping a button blurs the input on iOS, which closes the keyboard.
+            onPointerDown={(event) => event.preventDefault()}
+          >
+            <Plus size={20} strokeWidth={2.25} aria-hidden />
+          </button>
+        </form>
+      </div>
+
+      {items.length > 0 && (
+        <div className="tag-chips tag-picker picker-items">
+          {items.map((item) => (
+            <button key={item} type="button" aria-label={`Fjern ${item}`} onClick={() => changeItems(items.filter((i) => i !== item))}>
+              <span>
+                {item}
+                <X size={14} aria-hidden />
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {error && <p className="error">{error}</p>}
+      {unknown.length > 0 && <p className="tag-status">Ingen middager med {unknown.map((item) => `«${item}»`).join(' eller ')}.</p>}
+      {partial && (
+        <p className="tag-status">
+          {known.length === 2
+            ? `Ingen middager med både «${known[0]}» og «${known[1]}». Her er de med én av dem.`
+            : 'Ingen middager med alt sammen. Her er de som passer best.'}
+        </p>
+      )}
+      {matches?.length === 0 && items.length === 0 && <p className="tag-status">Ingen middager å foreslå ennå.</p>}
+
+      {matches && current && (
+        <div className="picker-deck">
+          <ul
+            // A new search starts from the first card.
+            key={items.join()}
+            className="picker-cards"
+            ref={cards}
+          >
+            {matches.map(({ recipe, used, missing }, position) => {
+              const link = {
+                to: `/oppskrifter/${recipe.id}`,
+                state: { fromDinner: true },
+                onClick: () => (lastScroll = cards.current?.scrollLeft ?? 0),
+              }
+              return (
+                <li key={recipe.id} data-current={recipe === current.recipe}>
+                  <Link {...link} tabIndex={-1} aria-hidden="true">
+                    {recipe.imagePath ? (
+                      // The next one is loaded early, or stepping to it would flash an empty photo.
+                      <img src={photoUrl(recipe.imagePath, 'full')} alt="" loading={position <= index + 1 ? 'eager' : 'lazy'} />
+                    ) : (
+                      <div className="photo-fallback">
+                        <CookingPot size={40} strokeWidth={1.5} />
+                      </div>
+                    )}
+                  </Link>
+                  <div className="picker-text">
+                    <h2>
+                      <Link {...link}>{recipe.title}</Link>
+                    </h2>
+                    <RecipeMeta {...recipe} />
+                    {items.length > 1 && (
+                      <>
+                        <p>Treffer {used.join(', ')}</p>
+                        <p className="muted">{missing.length > 0 ? `Mangler ${missing.length}: ${missing.join(', ')}` : 'Dere har alt'}</p>
+                      </>
+                    )}
+                  </div>
+                </li>
+              )
+            })}
+          </ul>
+          {matches.length > 1 && (
+            <div className="picker-actions">
+              <button type="button" className="button-primary" onClick={() => show((index + 1) % matches.length)}>
+                Vis en annen
+              </button>
+              {index > 0 && (
+                <button type="button" className="button-secondary" onClick={() => show(index - 1)}>
+                  Forrige
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}

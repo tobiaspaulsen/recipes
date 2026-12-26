@@ -2,6 +2,7 @@ import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom'
 import { Layout } from './components/Layout'
 import { watchForUpdates } from './lib/updates'
 import { CookPage } from './pages/CookPage'
+import { DinnerPickerPage } from './pages/DinnerPickerPage'
 import { NewRecipePage } from './pages/NewRecipePage'
 import { RecipeEditorPage } from './pages/RecipeEditorPage'
 import { RecipePage } from './pages/RecipePage'
@@ -14,6 +15,7 @@ const router = createBrowserRouter([
     element: <Layout />,
     children: [
       { index: true, element: <ShoppingListPage /> },
+      { path: 'middag', element: <DinnerPickerPage />, handle: { wide: true } },
       { path: 'oppskrifter', element: <RecipesPage />, handle: { wide: true } },
       { path: 'oppskrifter/ny', element: <NewRecipePage /> },
       { path: 'oppskrifter/ny/skriv', element: <RecipeEditorPage />, handle: { fullscreen: true, wide: true } },
