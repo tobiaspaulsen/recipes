@@ -1645,8 +1645,11 @@ textarea.editor-input {
   color: var(--accent);
 }
 .dinner-skip {
+  margin-left: 4px;
   border: 0;
-  background: transparent;
+  /* The hover circle is 36px, the tap target 44px. */
+  padding: 4px;
+  background: transparent content-box;
   color: var(--muted);
 }
 .dinner-label {
