@@ -46,7 +46,7 @@ export function DinnerPlanPage() {
 
       {plan?.length === 0 && (
         <div className="empty">
-          <h2>Ingen middager planlagt</h2>
+          <h2 className="plain-heading">Ingen middager planlagt</h2>
           {findDinner}
         </div>
       )}
