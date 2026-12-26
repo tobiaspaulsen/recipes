@@ -107,9 +107,10 @@ function inTitle(title: string, item: string) {
 }
 
 // Each item is something you have or feel like: an ingredient, a tag such as "asiatisk", or part of a title.
+// Returns the dinners that match all of them, or the closest ones if none do.
 export function pickDinners(recipes: RecipeSummary[], items: string[]): DinnerMatch[] {
   const wanted = items.map((item) => ({ item, food: parse(item) }))
-  return recipes
+  const matches = recipes
     .filter((recipe) => !recipe.tags.some((tag) => NOT_DINNER.includes(lower(tag))))
     .map((recipe) => {
       const tagWords = recipe.tags.flatMap((tag) => [lower(tag), ...lower(tag).split(/\s+/)])
@@ -134,4 +135,8 @@ export function pickDinners(recipes: RecipeSummary[], items: string[]): DinnerMa
         (items.length > 1 ? a.missing.length - b.missing.length : 0) ||
         rank(a.recipe.id) - rank(b.recipe.id),
     )
+  // An item no dinner has is left out here, or it would stop the others from having to match together.
+  const known = items.filter((item) => matches.some((match) => match.used.includes(item)))
+  const complete = matches.filter((match) => match.used.length === known.length)
+  return complete.length > 0 ? complete : matches
 }

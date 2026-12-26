@@ -1787,9 +1787,6 @@ textarea.editor-input {
     gap: 12px;
     margin-top: 24px;
   }
-  .picker-actions .text-button {
-    margin-left: 8px;
-  }
 }
 @media (min-width: 1024px) {
   .picker-header {
@@ -1834,7 +1831,8 @@ textarea.editor-input {
   }
 }
 @media (hover: hover) {
-  .picker-text a:hover {
+  .picker-text a:hover,
+  .picker-cards li > a:hover + .picker-text a {
     text-decoration: underline;
     text-decoration-color: var(--accent);
     text-decoration-thickness: 2px;

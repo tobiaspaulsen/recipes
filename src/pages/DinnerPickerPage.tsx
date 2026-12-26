@@ -20,6 +20,8 @@ export function DinnerPickerPage() {
   const matches = recipes && pickDinners(recipes, items)
   const current = matches?.[index] ?? matches?.[0]
   const unknown = matches ? items.filter((item) => !matches.some((match) => match.used.includes(item))) : []
+  const known = items.filter((item) => !unknown.includes(item))
+  const partial = matches !== null && matches.length > 0 && matches[0].used.length < known.length
 
   const loaded = recipes !== null
   useLayoutEffect(() => {
@@ -97,6 +99,13 @@ export function DinnerPickerPage() {
 
       {error && <p className="error">{error}</p>}
       {unknown.length > 0 && <p className="tag-status">Ingen middager med {unknown.map((item) => `«${item}»`).join(' eller ')}.</p>}
+      {partial && (
+        <p className="tag-status">
+          {known.length === 2
+            ? `Ingen middager med både «${known[0]}» og «${known[1]}». Her er de med én av dem.`
+            : 'Ingen middager med alt sammen. Her er de som passer best.'}
+        </p>
+      )}
       {matches?.length === 0 && items.length === 0 && <p className="tag-status">Ingen middager å foreslå ennå.</p>}
 
       {matches && current && (
@@ -141,21 +150,18 @@ export function DinnerPickerPage() {
               )
             })}
           </ul>
-          <div className="picker-actions">
-            <Link to={`/oppskrifter/${current.recipe.id}`} state={{ fromDinner: true }} className="button-primary">
-              Se oppskriften
-            </Link>
-            {matches.length > 1 && (
-              <button type="button" className="button-secondary" onClick={() => show((index + 1) % matches.length)}>
+          {matches.length > 1 && (
+            <div className="picker-actions">
+              <button type="button" className="button-primary" onClick={() => show((index + 1) % matches.length)}>
                 Vis en annen
               </button>
-            )}
-            {index > 0 && (
-              <button type="button" className="text-button" onClick={() => show(index - 1)}>
-                Forrige
-              </button>
-            )}
-          </div>
+              {index > 0 && (
+                <button type="button" className="button-secondary" onClick={() => show(index - 1)}>
+                  Forrige
+                </button>
+              )}
+            </div>
+          )}
         </div>
       )}
     </div>
