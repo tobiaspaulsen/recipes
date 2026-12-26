@@ -519,7 +519,7 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
                 ) : (
                   <li key={step.key} data-flip-id={step.key}>
                     <DragHandle label={`steg ${index + 1}`} {...stepHandle(step.key)} />
-                    <span className="step-number">{index - steps.slice(0, index).map(isHeading).lastIndexOf(true)}</span>
+                    <span className="step-number">{steps.slice(0, index).filter((row) => !isHeading(row)).length + 1}</span>
                     <textarea
                       className="editor-input"
                       aria-label={`Steg ${index + 1}`}
