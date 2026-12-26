@@ -2,13 +2,13 @@ import type { RecipeSummary } from './useRecipes'
 
 export type DinnerMatch = { recipe: RecipeSummary; used: string[]; missing: string[] }
 
-const PANTRY = ['salt', 'pepper', 'olje', 'olivenolje', 'rapsolje', 'matolje', 'solsikkeolje', 'stekeolje', 'smør', 'meierismør', 'sukker', 'mel', 'hvetemel', 'vann', 'kokevann', 'pastavann', 'water']
+const PANTRY = ['salt', 'pepper', 'olje', 'olivenolje', 'rapsolje', 'matolje', 'solsikkeolje', 'stekeolje', 'smør', 'meierismør', 'sukker', 'mel', 'hvetemel', 'vann', 'kokevann', 'pastavann']
 
 // Words that don't change what you need to have.
 const DESCRIPTIONS = ['fersk', 'frisk', 'hakket', 'hakkede', 'finhakket', 'revet', 'raspet', 'tørket', 'grillet', 'kokte', 'flytende', 'vellagret', 'virgin', 'grov', 'stor', 'liten', 'små', 'mindre', 'rød', 'grønn', 'gul', 'hvit', 'og', 'stilk', 'skiver', 'stykker', 'bunt', 'pose', 'kurv', 'blokk', 'rull', 'porsjoner']
 
 // A fresh tomato can't stand in for these.
-const PRESERVED = ['hermetisk', 'hermetiske', 'soltørket', 'soltørkede', 'sprøstekt', 'syltet', 'panert']
+const PRESERVED = ['hermetisk', 'hermetiske', 'soltørket', 'soltørkede', 'sprøstekt', 'syltet', 'panert', 'crisp']
 
 const KINDS: Record<string, string[]> = {
   fløte: ['matfløte', 'kremfløte'],
@@ -25,31 +25,6 @@ const KINDS: Record<string, string[]> = {
   tomat: ['cherrytomat'],
   tortilla: ['tortillalefse', 'tortillas'],
 }
-
-const ENGLISH: [RegExp, string][] = [
-  [/\bchili crisp oil\b/g, 'chiliolje'],
-  [/\bpeanut butter\b/g, 'peanøttsmør'],
-  [/\bspring onions?\b/g, 'vårløk'],
-  [/\bsesame seeds?\b/g, 'sesamfrø'],
-  [/\bsesame oil\b/g, 'sesamolje'],
-  [/\bolive oil\b/g, 'olivenolje'],
-  [/\bsoy sauce\b/g, 'soyasaus'],
-  [/\brice vinegar\b/g, 'riseddik'],
-  [/\bchicken( breasts?| thighs?)?\b/g, 'kylling'],
-  [/\bcucumbers?\b/g, 'agurk'],
-  [/\bgarlic( cloves?)?\b/g, 'hvitløk'],
-  [/\bonions?\b/g, 'løk'],
-  [/\bcarrots?\b/g, 'gulrot'],
-  [/\bpotato(es)?\b/g, 'potet'],
-  [/\btomato(es)?\b/g, 'tomat'],
-  [/\beggs?\b/g, 'egg'],
-  [/\bmilk\b/g, 'melk'],
-  [/\bbutter\b/g, 'smør'],
-  [/\bflour\b/g, 'hvetemel'],
-  [/\bsugar\b/g, 'sukker'],
-  [/\brice\b/g, 'ris'],
-  [/\bhoney\b/g, 'honning'],
-]
 
 const IRREGULAR: Record<string, string> = { gulrøtt: 'gulrot', mandel: 'mandl', fetaost: 'feta' }
 
@@ -72,8 +47,7 @@ const sameKind = (a: string, b: string) =>
 type Food = { words: string[]; preserved: boolean }
 
 function parse(name: string): Food {
-  const norwegian = ENGLISH.reduce((text, [english, word]) => text.replace(english, word), name.toLocaleLowerCase('nb'))
-  const all = (norwegian.match(/\p{L}+/gu) ?? []).map(key)
+  const all = (name.toLocaleLowerCase('nb').match(/\p{L}+/gu) ?? []).map(key)
   const words = all.filter((word) => !descriptions.has(word) && !preserved.has(word))
   return { words: words.length ? words : all, preserved: all.some((word) => preserved.has(word)) }
 }
