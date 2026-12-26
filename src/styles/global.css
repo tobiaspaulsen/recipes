@@ -106,9 +106,6 @@ body {
   font-size: 22px;
   color: var(--ink);
 }
-.empty .plain-heading {
-  font-family: inherit;
-}
 .empty p {
   margin: 0;
 }
@@ -1684,7 +1681,7 @@ textarea.editor-input {
 .plan-header .action-bar > * {
   flex: 1 1 auto;
 }
-.shop-intro {
+.page-intro {
   margin: 16px 0 8px;
   color: var(--muted);
 }
@@ -1748,9 +1745,6 @@ textarea.editor-input {
   background: transparent content-box;
   color: var(--muted);
   cursor: pointer;
-}
-.empty .button-primary {
-  margin-top: 24px;
 }
 @media (min-width: 640px) {
   .plan-header {

@@ -58,7 +58,7 @@ export function ShopForDinnersPage() {
 
       {ready && (
         <>
-          <p className="shop-intro">Til {countDinners(dinners.length)}. Fjern haken på det dere har.</p>
+          <p className="page-intro">Til {countDinners(dinners.length)}. Fjern haken på det dere har.</p>
           <ul className="ingredients choose-ingredients shop-ingredients" data-checkable>
             {rows.map((row) => (
               <IngredientToggle

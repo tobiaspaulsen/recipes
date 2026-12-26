@@ -35,9 +35,9 @@ export function DinnerPlanPage() {
     <>
       <div className="page-header plan-header">
         <h1 className="page-title">Middag</h1>
-        {plan && plan.length > 0 && (
+        {plan && (
           <>
-            <span className="muted">{plan.length} planlagt</span>
+            {plan.length > 0 && <span className="muted">{plan.length} planlagt</span>}
             <div className="dock">
               <div className="action-bar">
                 {canShop && (
@@ -53,12 +53,7 @@ export function DinnerPlanPage() {
       </div>
       {error && <p className="error">{error}</p>}
 
-      {plan?.length === 0 && (
-        <div className="empty">
-          <h2 className="plain-heading">Ingen middager planlagt</h2>
-          {findDinner}
-        </div>
-      )}
+      {plan?.length === 0 && <p className="page-intro">Ingen middager planlagt</p>}
 
       {plan && plan.length > 0 && (
         <ul className="plan">
