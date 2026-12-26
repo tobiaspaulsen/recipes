@@ -110,8 +110,9 @@ Warm paper, serif headings, hairline rows and one accent, aubergine. Everything 
 5. **Recipe editor** — title, servings, tags, photo upload, ingredient rows (amount / unit picker / name / note), steps, reorder.
 6. **Ny oppskrift** — choose: type manually / paste link / paste text / take or pick photo.
 7. **Innstillinger** — log in (email + password), log out.
+8. **Middag** — dinner suggestions to swipe through, one card at a time on the phone and several from 640px, without breakfast and side dishes. With nothing typed, or one wish ("kylling", "asiatisk"), the order is random. With several, recipes that use the most of them come first, then those missing the fewest ingredients ("Mangler 2: fløte, parmesan"). Pantry basics (salt, pepper, olje, smør, sukker, mel, vann) never count as missing. Matching runs on the phone, on ingredients, tags and titles, without Claude (`src/lib/dinnerPicker.ts`).
 
-Menu: Handleliste (default) · Oppskrifter · Innstillinger.
+Menu: Handleliste (default) · Middag · Oppskrifter · Innstillinger.
 
 ## Computer (secondary)
 
@@ -136,7 +137,7 @@ Phone-first, but the same app works in a desktop browser (and can be installed a
 
 ## Build phases
 
-**Status (2026-12-25):** phases 1-5 are done. Only phase 6 is left.
+**Status (2026-12-25):** phases 1-5 are done. Phase 6 is started.
 
 **Priority (decided 2026-11-09): a fully working shopping list first, recipe integration later.** The recipe screens stay as they are (example data, scaling) until the list app is complete and shared between phones. The phases below are the original order; the list work now comes first.
 
@@ -145,10 +146,7 @@ Phone-first, but the same app works in a desktop browser (and can be installed a
 3. **Shopping list** — list screen, quick-add, add-from-recipe, realtime sync, offline cache.
 4. **Import** — URL import (JSON-LD + Claude), paste text, photo parsing, unit conversion on import.
 5. **Cooking mode** + polish (empty states, loading, haptics-feel, dark mode).
-6. **Later** — weekly meal plan, categories / store order, and fridge matching:
-   - Enter what you have as chips ("kylling", "brokkoli", "feta"); recipes are ranked by how many of them they use and how few other ingredients are missing ("Mangler 2: fløte, parmesan").
-   - Pantry basics (salt, pepper, olje, smør, ...) never count as missing.
-   - Matching runs on the phone over the ingredient names already loaded for search. Needs a short list of irregular forms (gulrot/gulrøtter, mandel/mandler) and whole-word or word-start matching for short words, so "løk" doesn't count hvitløk and "egg" doesn't count eggenudler.
+6. **Later** — weekly meal plan, categories / store order.
 
 ## Secrets
 

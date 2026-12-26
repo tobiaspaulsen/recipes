@@ -1,6 +1,6 @@
 import { Check, ChevronLeft, CookingPot, Pencil, Utensils, X } from 'lucide-react'
 import { Fragment, useEffect, useRef, useState } from 'react'
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { IngredientList } from '../components/IngredientList'
 import { RecipeMeta } from '../components/RecipeMeta'
 import { ServingsStepper } from '../components/ServingsStepper'
@@ -20,6 +20,7 @@ const servingsByRecipe = new Map<string, number>()
 export function RecipePage() {
   const { id = '' } = useParams()
   const navigate = useNavigate()
+  const fromDinner = (useLocation().state as { fromDinner?: boolean } | null)?.fromDinner
   const { recipe, error } = useRecipe(id)
   const { add } = useShoppingList()
   const { suggestions, error: suggestError, suggest, withdraw } = useDinnerSuggestions()
@@ -39,9 +40,19 @@ export function RecipePage() {
   if (recipe === null) return <Navigate to="/oppskrifter" replace />
 
   const backLink = (
-    <Link to="/oppskrifter" className="float-button surface" aria-label="Alle oppskrifter">
+    <Link
+      to={fromDinner ? '/middag' : '/oppskrifter'}
+      className="float-button surface"
+      aria-label={fromDinner ? 'Tilbake til forslagene' : 'Alle oppskrifter'}
+      onClick={(event) => {
+        if (!fromDinner) return
+        // Going back in history restores the scroll position.
+        event.preventDefault()
+        navigate(-1)
+      }}
+    >
       <ChevronLeft size={22} aria-hidden />
-      <span>Alle oppskrifter</span>
+      <span>{fromDinner ? 'Tilbake til forslagene' : 'Alle oppskrifter'}</span>
     </Link>
   )
 
