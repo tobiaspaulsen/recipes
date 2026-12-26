@@ -23,11 +23,12 @@ export type RecipeDraft = DraftBasics & {
   imageUrl: string | null
   sourceUrl: string | null
   readByClaude: boolean
+  cleanUpFailed: boolean
 }
 
-// Mirrors api/import-url.ts, where Claude reads the pages that have no recipe data.
+// Mirrors api/import-url.ts, where Claude reads the page. If that fails, the site's own recipe data comes as it is.
 type LinkResult = { imageUrl: string | null; sourceUrl: string } & (
-  | (ResultBasics & { ingredients: string[]; readByClaude?: undefined })
+  | (ResultBasics & { ingredients: string[]; readByClaude?: undefined; cleanUpFailed: true })
   | (ParseResult & { readByClaude: true })
 )
 
@@ -108,6 +109,7 @@ function toDraft(result: ParseResult): RecipeDraft {
     imageUrl: null,
     sourceUrl: null,
     readByClaude: true,
+    cleanUpFailed: false,
   }
 }
 

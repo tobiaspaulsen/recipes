@@ -189,6 +189,7 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
   const unsureCount = [...ingredients, ...steps].filter((row) => !isHeading(row) && row.unsure).length
   const problems = draft
     ? [
+        draft.cleanUpFailed && 'Claude fikk ikke ryddet i oppskriften. Ingrediensene står slik siden skrev dem.',
         servings === null && 'Fant ikke hvor mange mengdene gjelder for.',
         draft.ingredients.length === 0 && 'Fant ingen ingredienser.',
         unreadAmounts > 0 && `Klarte ikke å lese mengden for ${unreadAmounts} ${unreadAmounts === 1 ? 'ingrediens' : 'ingredienser'}.`,

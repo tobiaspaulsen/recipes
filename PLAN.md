@@ -57,7 +57,7 @@ A phone-first recipe app for our household (me + partner) to store dinner recipe
 
 ## Recipe import (`/api`)
 
-- `POST /api/import-url` — fetch page server-side, extract schema.org `Recipe` JSON-LD (most recipe sites have it). Without it, Claude reads the page's text instead, and the photo is the page's `og:image`. Download the recipe image into Supabase Storage.
+- `POST /api/import-url` — fetch page server-side, extract schema.org `Recipe` JSON-LD (most recipe sites have it). Claude then moves preparation into notes and finds the parts on the page; if it fails or changes a number, the site's own data is used and the editor says so. Without recipe data, Claude reads the page's text instead, and the photo is the page's `og:image`. Download the recipe image into Supabase Storage.
 - `POST /api/parse` — input is pasted text or up to three photos of one recipe (cookbook page / handwritten note), shrunk on the phone and not stored. Claude returns the structured recipe.
 - Claude copies amounts and units as written; the app splits and converts them (`parseIngredient.ts`, `temperature.ts`), so the arithmetic is never left to the AI.
 - The AI splits each ingredient into name + note ("onions, sliced" → name "onions", note "sliced"), keeping the original language.
@@ -65,7 +65,7 @@ A phone-first recipe app for our household (me + partner) to store dinner recipe
 - Anything the import couldn't read is left empty and pointed out in the editor, never filled with a default (decided 2026-12-25). A recipe can't be saved without servings.
 - Claude says what it is unsure about on each ingredient and step, in Norwegian. The editor marks those rows until they are ticked as checked; the doubts are not saved.
 - `POST /api/suggest-tags` — for every import, Claude picks fitting tags among the ones already in use, never new ones. They are only suggestions; you tap the ones you want.
-- Next (decided 2026-12-25): Claude splits notes and parts in recipes from links; rewrites steps to be clearer and without ingredient amounts, which don't scale.
+- Next (decided 2026-12-25): Claude rewrites steps to be clearer and without ingredient amounts, which don't scale. An amount goes only when the step uses all of that ingredient; otherwise it becomes a share ("halvparten", "resten"). Water only mentioned in a step is added to the ingredients.
 - Requests require a valid Supabase session (so the endpoint isn't open to the world and burning API credits).
 
 ## Design — "Papir"
