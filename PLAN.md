@@ -16,7 +16,8 @@ A phone-first recipe app for our household (me + partner) to store dinner recipe
 | Language | UI in Norwegian. Recipe text stays in its original language (e.g. English) |
 | Units | Converted to Norwegian units **on import** (cups → dl, oz/lb → g, °F → °C, tbsp/tsp → ss/ts). Original source URL kept |
 | Extras in v1 | Dish photos, tags + search, cooking mode |
-| Later | Weekly meal plan, custom store order / categories, "what can we make" from what's in the fridge |
+| Dinner plan | A shared list of dinners without fixed days, replacing the dinner suggestions (decided 2026-12-26) |
+| Later | Custom store order / categories, "what can we make" from what's in the fridge |
 
 ## Stack
 
@@ -31,6 +32,8 @@ A phone-first recipe app for our household (me + partner) to store dinner recipe
 - `recipes` — id, title, language (`no`/`en`), servings (base), source_url, image_path, tags `text[]`, notes, prep/cook time, created_at, updated_at
 - `ingredients` — id, recipe_id, position, section (optional heading, e.g. "Saus"), quantity `numeric null`, quantity_max `numeric null` (upper end of a range such as "2–3 ss"), unit `text null`, name (in the recipe's original language, e.g. "onions"), note ("sliced", "finhakket"). Every amount scales; there is no fixed-amount flag (dropped 2026-11-15)
 - `steps` — id, recipe_id, position, section (optional heading, e.g. "Saus"), text
+- `planned_dinners` — id, recipe_id, servings, created_at. A recipe can only be on the plan once. The row is deleted when the dinner is made or dropped; no history of what was cooked (decided 2026-12-26)
+- `dinner_suggestions` — no longer used; to be dropped once both phones run the version with the plan
 - `shopping_items` — id, name (free text, amount included), recipe_id `null` (where it came from; column added with add-from-recipe), checked, created_at, checked_at
 
 **Accounts (decided 2026-11-09):** no households or invites. Users are created by hand in the Supabase dashboard (Auto Confirm on), sign-ups are disabled, and credentials are shared privately. Every logged-in user shares all data; RLS allows `authenticated` only. No emails are sent, so no SMTP is needed.
@@ -94,7 +97,7 @@ Warm paper, serif headings, hairline rows and one accent, aubergine. Everything 
 **Type:** Vollkorn for headings and step numbers; Schibsted Grotesk for UI, body and recipe steps; tabular figures for amounts.
 
 **Controls:**
-- One filled button (main action), one outlined (second choice), text links for smaller actions, round icon buttons, and a tinted toggle used only for the dinner suggestion.
+- One filled button (main action), one outlined (second choice), text links for smaller actions, round icon buttons, and a tinted toggle used only for the dinner plan.
 - Gaps: 4, 8, 12, 16, 24, 32, 48, 64. 8-16 within a group, 24-32 between groups.
 - Buttons, search, add field and servings control are fully rounded on every screen size. Photos have 8px corners.
 - Phone: flat tab bar at the bottom, with the add field or the recipe's two buttons in an opaque dock above it.
@@ -112,7 +115,8 @@ Warm paper, serif headings, hairline rows and one accent, aubergine. Everything 
 5. **Recipe editor** — title, servings, tags, photo upload, ingredient rows (amount / unit picker / name / note), steps, reorder.
 6. **Ny oppskrift** — choose: type manually / paste link / paste text / take or pick photo.
 7. **Innstillinger** — log in (email + password), log out.
-8. **Middag** — one dinner suggestion at a time, swiped on the phone and changed with buttons from 640px, without breakfast and side dishes. With nothing typed, or one wish ("kylling", "asiatisk"), the order is random. With several, only recipes that match all of them are shown. If none do, the page says so and shows the ones that match the most first. Ties go to those missing the fewest ingredients ("Mangler 2: fløte, parmesan"). Pantry basics (salt, pepper, olje, smør, sukker, mel, vann) never count as missing. Matching runs on the phone, on ingredients, tags and titles, without Claude (`src/lib/dinnerPicker.ts`).
+8. **Middag** — the dinner plan: the dinners to make in the next days, in no fixed order, each with its servings and an X that takes it off. The recipe page uses and changes the planned servings while the dinner is on the plan. Handleliste shows a card with the planned dinners.
+9. **Finn middag** (opened from Middag) — one dinner suggestion at a time, swiped on the phone and changed with buttons from 640px, without breakfast and side dishes. With nothing typed, or one wish ("kylling", "asiatisk"), the order is random. With several, only recipes that match all of them are shown. If none do, the page says so and shows the ones that match the most first. Ties go to those missing the fewest ingredients ("Mangler 2: fløte, parmesan"). Pantry basics (salt, pepper, olje, smør, sukker, mel, vann) never count as missing. Matching runs on the phone, on ingredients, tags and titles, without Claude (`src/lib/dinnerPicker.ts`). "Legg i plan" here or on a recipe adds the dinner to the plan; you stay on the page, so several can be picked in a row. Dinners already on the plan when the page is opened are left out.
 
 Menu: Handleliste (default) · Middag · Oppskrifter · Innstillinger.
 
@@ -148,7 +152,7 @@ Phone-first, but the same app works in a desktop browser (and can be installed a
 3. **Shopping list** — list screen, quick-add, add-from-recipe, realtime sync, offline cache.
 4. **Import** — URL import (JSON-LD + Claude), paste text, photo parsing, unit conversion on import.
 5. **Cooking mode** + polish (empty states, loading, haptics-feel, dark mode).
-6. **Later** — weekly meal plan, categories / store order.
+6. **Later** — dinner plan (the plan itself is built; next is shopping for all planned dinners at once, merging the same ingredient when the units add up), categories / store order.
 
 ## Secrets
 

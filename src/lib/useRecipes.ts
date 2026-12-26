@@ -19,13 +19,13 @@ export type RecipeSummary = {
   tags: string[]
   minutes: number | null
   imagePath: string | null
+  servings: number
   ingredientNames: string[]
 }
 
 export type Step = { id: string; text: string; section: string | null }
 
 export type Recipe = RecipeSummary & {
-  servings: number
   prepMinutes: number | null
   cookMinutes: number | null
   notes: string | null
@@ -41,23 +41,27 @@ type SummaryRow = {
   prep_minutes: number | null
   cook_minutes: number | null
   image_path: string | null
+  servings: number
   ingredients: { name: string }[]
 }
 
 type RecipeRow = SummaryRow & {
-  servings: number
   notes: string | null
   source_url: string | null
   ingredients: Ingredient[]
   steps: Step[]
 }
 
+export const totalMinutes = ({ prep_minutes: prep, cook_minutes: cook }: Pick<SummaryRow, 'prep_minutes' | 'cook_minutes'>) =>
+  prep === null && cook === null ? null : (prep ?? 0) + (cook ?? 0)
+
 const toSummary = (row: SummaryRow): RecipeSummary => ({
   id: row.id,
   title: row.title,
   tags: row.tags,
-  minutes: row.prep_minutes === null && row.cook_minutes === null ? null : (row.prep_minutes ?? 0) + (row.cook_minutes ?? 0),
+  minutes: totalMinutes(row),
   imagePath: row.image_path,
+  servings: row.servings,
   ingredientNames: row.ingredients.map((ingredient) => ingredient.name),
 })
 
@@ -73,7 +77,7 @@ export function useRecipes() {
     let active = true
     supabase
       .from('recipes')
-      .select('id, title, tags, prep_minutes, cook_minutes, image_path, ingredients (name)')
+      .select('id, title, tags, prep_minutes, cook_minutes, image_path, servings, ingredients (name)')
       .order('title')
       .then(({ data, error }) => {
         if (!active) return
@@ -111,7 +115,6 @@ export function useRecipe(id: string) {
         if (!data) return setRecipe(null)
         const loaded = {
           ...toSummary(data),
-          servings: data.servings,
           prepMinutes: data.prep_minutes,
           cookMinutes: data.cook_minutes,
           notes: data.notes,

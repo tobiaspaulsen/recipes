@@ -1,7 +1,8 @@
 import { Check, Plus, RefreshCw, Trash2 } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
-import { DinnerSuggestions } from '../components/DinnerSuggestions'
+import { PlannedDinners } from '../components/PlannedDinners'
 import { fadeOut, useFlip } from '../lib/motion'
+import { useDinnerPlan } from '../lib/useDinnerPlan'
 import { useKeyboardInset } from '../lib/useKeyboardInset'
 import { PULL_THRESHOLD, usePullToRefresh } from '../lib/usePullToRefresh'
 import { useRecipes } from '../lib/useRecipes'
@@ -17,6 +18,7 @@ export function ShoppingListPage() {
   const keyboardInset = useKeyboardInset()
   const { pull, refreshing } = usePullToRefresh(refresh)
   const { recipes } = useRecipes()
+  const { plan } = useDinnerPlan()
   const listRef = useRef<HTMLDivElement>(null)
   const doneRef = useRef<HTMLElement>(null)
   const clearing = useRef(false)
@@ -139,7 +141,7 @@ export function ShoppingListPage() {
         </form>
       </div>
 
-      <DinnerSuggestions onAdd={add} onDismissed={(title, run) => setUndo({ label: `Fjernet forslaget «${title}»`, run })} />
+      {plan && plan.length > 0 && <PlannedDinners plan={plan} />}
 
       {!loading && items.length === 0 && (
         <div className="empty">

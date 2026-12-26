@@ -1,16 +1,22 @@
-import { Check, ChevronLeft, CookingPot, Pencil, Utensils, X } from 'lucide-react'
+import { ChevronLeft, CookingPot, Pencil } from 'lucide-react'
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { IngredientList } from '../components/IngredientList'
+import { PlanButton } from '../components/PlanButton'
 import { RecipeMeta } from '../components/RecipeMeta'
 import { ServingsStepper } from '../components/ServingsStepper'
 import { siteName } from '../lib/importRecipe'
 import { photoUrl } from '../lib/photos'
 import { formatServings, shoppingName } from '../lib/scale'
 import { bySection } from '../lib/sections'
-import { useDinnerSuggestions } from '../lib/useDinnerSuggestions'
+import { useDinnerPlan } from '../lib/useDinnerPlan'
 import { useRecipe } from '../lib/useRecipes'
 import { useShoppingList } from '../lib/useShoppingList'
+
+const BACK = {
+  suggestions: { to: '/middag/finn', label: 'Tilbake til forslagene' },
+  plan: { to: '/middag', label: 'Tilbake til middag' },
+}
 
 const countText = (count: number) => `${count} ${count === 1 ? 'vare' : 'varer'}`
 
@@ -20,14 +26,14 @@ const servingsByRecipe = new Map<string, number>()
 export function RecipePage() {
   const { id = '' } = useParams()
   const navigate = useNavigate()
-  const fromDinner = (useLocation().state as { fromDinner?: boolean } | null)?.fromDinner
+  const from = (useLocation().state as { from?: keyof typeof BACK } | null)?.from
+  const back = from ? BACK[from] : { to: '/oppskrifter', label: 'Alle oppskrifter' }
   const { recipe, error } = useRecipe(id)
-  const { add } = useShoppingList()
-  const { suggestions, error: suggestError, suggest, withdraw } = useDinnerSuggestions()
+  const { add: addToList } = useShoppingList()
+  const { plan, error: planError, add, setServings: setPlannedServings, remove } = useDinnerPlan()
   const [chosenServings, setChosenServings] = useState<number | undefined>(() => servingsByRecipe.get(id))
   const [selecting, setSelecting] = useState(false)
   const [skipped, setSkipped] = useState<Set<string>>(new Set())
-  const [suggesting, setSuggesting] = useState(false)
   const [added, setAdded] = useState<number | null>(null)
   const ingredientsRef = useRef<HTMLHeadingElement>(null)
 
@@ -41,18 +47,18 @@ export function RecipePage() {
 
   const backLink = (
     <Link
-      to={fromDinner ? '/middag' : '/oppskrifter'}
+      to={back.to}
       className="float-button surface"
-      aria-label={fromDinner ? 'Tilbake til forslagene' : 'Alle oppskrifter'}
+      aria-label={back.label}
       onClick={(event) => {
-        if (!fromDinner) return
+        if (!from) return
         // Going back in history restores the scroll position.
         event.preventDefault()
         navigate(-1)
       }}
     >
       <ChevronLeft size={22} aria-hidden />
-      <span>{fromDinner ? 'Tilbake til forslagene' : 'Alle oppskrifter'}</span>
+      <span>{back.label}</span>
     </Link>
   )
 
@@ -65,19 +71,18 @@ export function RecipePage() {
     )
   }
 
-  const servings = chosenServings ?? recipe.servings
-  const suggested = suggestions?.some((suggestion) => suggestion.recipeId === recipe.id)
+  const planned = plan?.find((dinner) => dinner.recipeId === recipe.id)
+  const servings = planned?.servings ?? chosenServings ?? recipe.servings
   const chosen = recipe.ingredients.filter((ingredient) => !skipped.has(ingredient.id))
 
-  function setServings(next: number) {
+  function rememberServings(next: number) {
     servingsByRecipe.set(id, next)
     setChosenServings(next)
   }
 
-  async function suggestRecipe() {
-    setSuggesting(true)
-    await suggest(id)
-    setSuggesting(false)
+  function setServings(next: number) {
+    if (planned) setPlannedServings(planned, next)
+    else rememberServings(next)
   }
 
   function startSelecting() {
@@ -98,7 +103,7 @@ export function RecipePage() {
   function addChosen() {
     if (!recipe) return
     const names = chosen.map((ingredient) => shoppingName(ingredient, recipe.servings, servings))
-    add(names, recipe.id)
+    addToList(names, recipe.id)
     setSelecting(false)
     setAdded(names.length)
   }
@@ -128,25 +133,17 @@ export function RecipePage() {
           <h1 className="page-title">{recipe.title}</h1>
           <RecipeMeta {...recipe} />
 
-          {suggested ? (
-            <button
-              type="button"
-              className="suggest-button"
-              data-suggested
-              aria-label="Foreslått til middag, fjern forslaget"
-              onClick={() => withdraw(recipe.id)}
-            >
-              <Check size={18} aria-hidden />
-              Foreslått til middag
-              <X size={16} aria-hidden />
-            </button>
-          ) : (
-            <button type="button" className="suggest-button" disabled={!suggestions || suggesting} onClick={suggestRecipe}>
-              <Utensils size={18} aria-hidden />
-              {suggesting ? 'Foreslår…' : 'Foreslå til middag'}
-            </button>
-          )}
-          {suggestError && <p className="error">{suggestError}</p>}
+          <PlanButton
+            planned={planned !== undefined}
+            disabled={!plan}
+            onAdd={() => add(recipe, servings)}
+            onRemove={() => {
+              if (!planned) return
+              rememberServings(planned.servings)
+              remove(planned)
+            }}
+          />
+          {planError && <p className="error">{planError}</p>}
 
           <div className="recipe-actions">
             <div className="dock" data-selecting={selecting || undefined}>
