@@ -67,7 +67,7 @@ Recipes from a link come as recipe_data, which the site has written for machines
 
 Don't add anything the source doesn't say. Use null for what is missing.`
 
-const UNSURE = `unsure tells the cook what to check against the source, in one short sentence. Always write it in Norwegian, whatever language the recipe is in: "Mengden er uleselig.", "Kan være 1/2 eller 1/4 ts." Use it only when something is hard to read, can be read in more than one way or contradicts another part of the recipe. It is null when the source is clear, which is nearly always. These are never reasons to be unsure: a missing amount, an unusual ingredient or amount that is clearly written, a spelling mistake, a loanword, or a shorter name for the same ingredient. Don't comment on what is sold in Norway or suggest substitutes.`
+const UNSURE = `unsure tells the cook what to check against the source, in one short sentence. Always write it in Norwegian, whatever language the recipe is in: "Mengden er uleselig.", "Kan være 1/2 eller 1/4 ts." Use it only when something is hard to read, can be read in more than one way or contradicts another part of the recipe. It is null when the source is clear, which is nearly always. These are never reasons to be unsure: a missing amount, a range, a unit such as cups or pounds, an unusual ingredient or amount that is clearly written, a spelling mistake, a loanword, or a shorter name for the same ingredient. Don't comment on what is sold in Norway or suggest substitutes.`
 
 // The app converts units itself, so Claude is asked to copy amounts and never do the arithmetic.
 const LIST_INSTRUCTIONS = `You read the ingredients of a recipe for a Norwegian household. Someone else reads the steps.
@@ -81,10 +81,10 @@ ${SOURCE}
   - line: the amount, the unit and the name, in the original language: "3 dl hvetemel", "1/2 tsp salt", "2 løk". Copy the amount and unit exactly as written, without converting them, and keep ranges. If a second measure is given, keep it in parentheses after the unit: "2 cups (240 g) flour". The size of a can or pack goes first in the note instead: "1 can (14 oz) beans, drained" gives the line "1 can beans" and the note "14 oz, drained". Leave out "ca." and "about". If there is no amount, write only the name.
   - note: preparation and other remarks, such as "finhakket" or "at room temperature".
   - section: the sub-heading the ingredient is listed under, such as "Saus", or null.
-  - norwegian: line and note in Norwegian bokmål, with the words a Norwegian shop or cookbook uses. Translate every ingredient, also from Swedish and Danish, and also the simplest ones: "3 spring onions" is "3 vårløk", "2 cloves garlic" is "2 fedd hvitløk", "1 gul lök" is "1 gul løk", "1 dl ströbröd" is "1 dl brødrasp", "baking soda" is "natron", "brown sugar" is "brunt sukker". Keep every number and measure as it is, in the note too.
+  - norwegian: line and note in Norwegian bokmål, with the words a Norwegian shop or cookbook uses. Translate every ingredient, also the simplest ones: "3 spring onions" is "3 vårløk", "2 cloves garlic" is "2 fedd hvitløk", "brown sugar" is "brunt sukker". Keep every number and measure as it is, in the note too.
     - Keep loanwords that Norwegians use as they are, such as "hot sauce" and "tahini". Types sold under their English name go in the note: "4 tbsp crunchy peanut butter" gives "4 tbsp peanøttsmør" and the note "crunchy".
     - Copy line and note unchanged when they are already in Norwegian.
-    - Copy them unchanged also when the ingredient has no real equivalent in Norway, such as "half-and-half", and write "${NO_NORWEGIAN_NAME}" in unsure. Never swap it for something similar. This is rare: "tamarind paste" is "tamarindpasta".
+    - Copy them unchanged also when the ingredient has no real equivalent in Norway, such as "half-and-half", and write "${NO_NORWEGIAN_NAME}" in unsure. Never swap it for something similar.
   - Add an ingredient that only the method mentions, such as water or butter for frying, with its amount if the method gives one.
   - If the method gives another amount than the list for all of an ingredient, keep the list's and tell about both in unsure: "Står som 2 ss i listen, men 3 ss i fremgangsmåten." A step that uses only some of it is not a contradiction.
 
@@ -127,7 +127,7 @@ async function ask<T>(content: Content, system: string, format: AutoParseableOut
 export async function readRecipe(content: Content) {
   // Read at the same time, as it takes half as long. Only the shares in the steps are worth the wait for thinking.
   const [{ ingredients, ...recipe }, { steps }] = await Promise.all([
-    ask(content, LIST_INSTRUCTIONS, listFormat, 'disabled'),
+    ask(content, LIST_INSTRUCTIONS, listFormat, 'adaptive'),
     ask(content, STEPS_INSTRUCTIONS, stepsFormat, 'adaptive'),
   ])
   // The rest is sent beside the steps, so an app that is still open on an older version can read the answer.
@@ -148,7 +148,7 @@ const amountsIn = (text: string) => (text.normalize('NFKC').match(/\d+/g) ?? [])
 
 const NUMBER = String.raw`(?:\d+(?:[.,]\d+)?(?:\s*(?:\d+\/\d+|[⅛½¼¾⅓⅔]))?|\d+\/\d+|[⅛½¼¾⅓⅔])`
 const RANGE = String.raw`${NUMBER}(?:\s*(?:[-–—]|(?:to|til|or|eller)(?=\s))\s*${NUMBER})?`
-const MEASURE = String.raw`(?:fl\.?\s*oz|cups?|kopp(?:er)?|oz|ounces?|unser?|lbs?|pounds?|pund|pints?|quarts?|tbsp|tablespoons?|msk|spsk|ss|spiseskje(?:er)?|tsp|teaspoons?|tsk|ts|teskje(?:er)?|krm|kg|kilo|grams?|gr|g|ml|cl|dl|l|lit(?:er|re|res))(?!\p{L})\.?`
+const MEASURE = String.raw`(?:fl\.?\s*oz|cups?|kopp(?:er)?|oz|ounces?|unser?|lbs?|pounds?|pund|pints?|quarts?|tbsp|tablespoons?|ss|spiseskje(?:er)?|tsp|teaspoons?|ts|teskje(?:er)?|krm|kg|kilo|grams?|gr|g|ml|cl|dl|l|lit(?:er|re|res))(?!\p{L})\.?`
 const AMOUNT = new RegExp(String.raw`^${RANGE}\s*(?:${MEASURE})?(?:\s*\([^)]*\d[^)]*\)|\s*/\s*${RANGE}\s*${MEASURE})?\s*`, 'iu')
 
 // The amount always comes from the source, since Claude tends to convert it while translating.
