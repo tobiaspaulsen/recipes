@@ -4,7 +4,15 @@ import { resized } from './photos'
 import { supabase } from './supabase'
 import { fahrenheitToCelsius } from './temperature'
 
-type DraftIngredient = { quantity: string; unit: string; name: string; note: string; section: string | null; unsure: string | null }
+type DraftIngredient = {
+  quantity: string
+  unit: string
+  name: string
+  note: string
+  section: string | null
+  translatedFrom: string | null
+  unsure: string | null
+}
 
 type DraftBasics = {
   title: string
@@ -33,7 +41,15 @@ type LinkResult = { imageUrl: string | null; sourceUrl: string } & (
 )
 
 // Mirrors the format in api/parse.ts.
-type ParseResult = ResultBasics & { ingredients: { line: string; note: string | null; section: string | null; unsure: string | null }[] }
+type ParseResult = ResultBasics & {
+  ingredients: {
+    line: string
+    note: string | null
+    section: string | null
+    norwegian: { line: string; note: string | null } | null
+    unsure: string | null
+  }[]
+}
 
 async function post(path: string, payload: object | FormData, signal?: AbortSignal) {
   const { data } = await supabase.auth.getSession()
@@ -69,7 +85,7 @@ export async function importFromUrl(url: string, signal: AbortSignal): Promise<R
     ...result,
     servings: usableServings(result.servings),
     readByClaude: false,
-    ingredients: result.ingredients.map((line) => ({ ...parseIngredient(line), note: '', section: null, unsure: null })),
+    ingredients: result.ingredients.map((line) => ({ ...parseIngredient(line), note: '', section: null, translatedFrom: null, unsure: null })),
     steps: draftSteps(result),
   }
 }
@@ -99,12 +115,16 @@ function toDraft(result: ParseResult): RecipeDraft {
   return {
     ...result,
     servings: usableServings(result.servings),
-    ingredients: result.ingredients.map(({ line, note, section, unsure }) => ({
-      ...parseIngredient(line),
-      note: note ?? '',
-      section,
-      unsure: unsure?.trim() || null,
-    })),
+    ingredients: result.ingredients.map(({ line, note, section, norwegian, unsure }) => {
+      const shown = norwegian ?? { line, note }
+      return {
+        ...parseIngredient(shown.line),
+        note: shown.note ?? '',
+        section,
+        translatedFrom: norwegian && [line, note].filter(Boolean).join(', '),
+        unsure: unsure?.trim() || null,
+      }
+    }),
     steps: draftSteps(result),
     imageUrl: null,
     sourceUrl: null,

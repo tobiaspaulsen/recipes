@@ -1423,6 +1423,13 @@ textarea.editor-input {
   line-height: 1.4;
 }
 
+.editor-translated {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
 .editor-unsure {
   display: flex;
   align-items: center;

@@ -59,8 +59,9 @@ A phone-first recipe app for our household (me + partner) to store dinner recipe
 
 - `POST /api/import-url` — fetch page server-side, extract schema.org `Recipe` JSON-LD (most recipe sites have it). Claude then moves preparation into notes and finds the parts on the page; if it fails or changes a number, the site's own data is used and the editor says so. Without recipe data, Claude reads the page's text instead, and the photo is the page's `og:image`. Download the recipe image into Supabase Storage.
 - `POST /api/parse` — input is pasted text or up to three photos of one recipe (cookbook page / handwritten note), shrunk on the phone and not stored. Claude returns the structured recipe.
+- Both keep the source text and add a Norwegian version of each ingredient, which is what the editor fills in, with the source shown below. Loanwords such as "hot sauce" stay. If Claude isn't sure of the name, or the translation changes the amount, the ingredient stays as written and is marked. The title and steps are not translated.
 - Claude copies amounts and units as written; the app splits and converts them (`parseIngredient.ts`, `temperature.ts`), so the arithmetic is never left to the AI.
-- The AI splits each ingredient into name + note ("onions, sliced" → name "onions", note "sliced"), keeping the original language.
+- The AI splits each ingredient into name + note ("onions, sliced" → name "onions", note "sliced").
 - Both return a **draft** that opens in the normal recipe editor for review before saving — the AI never saves directly.
 - Anything the import couldn't read is left empty and pointed out in the editor, never filled with a default (decided 2026-12-25). A recipe can't be saved without servings.
 - Claude says what it is unsure about on each ingredient and step, in Norwegian. The editor marks those rows until they are ticked as checked; the doubts are not saved.
