@@ -109,11 +109,11 @@ If there is no recipe, return an empty list.`
 
 type Content = Anthropic.ContentBlockParam[]
 
-async function ask<T>(content: Content, system: string, format: AutoParseableOutputFormat<T>, thinking: 'adaptive' | 'disabled') {
+async function ask<T>(content: Content, system: string, format: AutoParseableOutputFormat<T>) {
   const message = await new Anthropic({ timeout: 50_000, maxRetries: 0 }).messages.parse({
     model: 'claude-haiku-5-5',
     max_tokens: 16_000,
-    thinking: { type: thinking },
+    thinking: { type: 'adaptive' },
     output_config: { effort: 'low', format },
     system,
     messages: [{ role: 'user', content }],
@@ -125,10 +125,9 @@ async function ask<T>(content: Content, system: string, format: AutoParseableOut
 }
 
 export async function readRecipe(content: Content) {
-  // Read at the same time, as it takes half as long. Only the shares in the steps are worth the wait for thinking.
   const [{ ingredients, ...recipe }, { steps }] = await Promise.all([
-    ask(content, LIST_INSTRUCTIONS, listFormat, 'adaptive'),
-    ask(content, STEPS_INSTRUCTIONS, stepsFormat, 'adaptive'),
+    ask(content, LIST_INSTRUCTIONS, listFormat),
+    ask(content, STEPS_INSTRUCTIONS, stepsFormat),
   ])
   // The rest is sent beside the steps, so an app that is still open on an older version can read the answer.
   return {
