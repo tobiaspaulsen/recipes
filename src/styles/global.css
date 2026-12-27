@@ -272,7 +272,7 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 4px 4px 4px 20px;
+  padding: 1px 1px 1px 20px;
   border-radius: 999px;
 }
 .add-bar input {
@@ -297,9 +297,11 @@ body {
   flex-shrink: 0;
   width: 44px;
   height: 44px;
-  border: 0;
+  padding: 0;
+  /* The circle is 36px, the tap target 44px. */
+  border: 4px solid transparent;
   border-radius: 50%;
-  background: var(--fill);
+  background: var(--fill) padding-box;
   color: var(--on-fill);
   cursor: pointer;
 }
@@ -1465,7 +1467,7 @@ textarea.editor-input {
 }
 .new-recipe .add-bar button {
   width: auto;
-  padding: 0 20px;
+  padding: 0 16px;
   border-radius: 999px;
   font: inherit;
   font-size: 15px;
@@ -2076,14 +2078,14 @@ button:disabled {
 .button-primary:disabled,
 .add-bar button:disabled {
   border-color: transparent;
-  background: var(--tint);
+  background-color: var(--tint);
   color: var(--muted);
   opacity: 1;
 }
 /* Disabled while it works, but shouldn't look switched off. */
 .button-primary[aria-busy='true'],
 .add-bar button[aria-busy='true'] {
-  background: var(--fill);
+  background-color: var(--fill);
   color: var(--on-fill);
 }
 .new-recipe button[aria-busy='true'] {
