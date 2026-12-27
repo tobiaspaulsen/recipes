@@ -238,12 +238,10 @@ body {
   right: 0;
   bottom: var(--tabbar-height);
   padding: 8px 24px;
+  border-top: 1px solid var(--line);
   background: var(--bg);
 }
-.dock:has(.action-bar) {
-  border-top: 1px solid var(--line);
-}
-.page:has(.action-bar) + .tabbar {
+.page:has(.dock) + .tabbar {
   border-top-color: transparent;
 }
 .page:has(.dock) {
@@ -256,6 +254,7 @@ body {
     bottom: auto;
     margin-top: 12px;
     padding: 8px 0;
+    border: 0;
   }
   .page:has(.dock-add, .plan-header) {
     padding-bottom: 40px;
