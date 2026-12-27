@@ -185,7 +185,7 @@ export function DinnerPickerPage() {
                     {items.length > 1 && (
                       <>
                         <p>Treffer {used.join(', ')}</p>
-                        <p className="muted">{missing.length > 0 ? `Mangler ${missing.length}: ${missing.join(', ')}` : 'Dere har alt'}</p>
+                        <p className="muted">{missing.length > 0 ? `Mangler ${missing.length}: ${missing.join(', ')}` : 'Mangler ingenting'}</p>
                       </>
                     )}
                   </div>
