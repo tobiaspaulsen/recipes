@@ -263,18 +263,6 @@ body {
     background: var(--bg);
   }
 }
-.keyboard-fill {
-  position: absolute;
-  z-index: 9;
-  left: 0;
-  right: 0;
-  background: var(--bg);
-}
-@media (min-width: 640px) {
-  .keyboard-fill {
-    display: none;
-  }
-}
 @media (min-width: 640px) {
   .dock-add {
     position: sticky;

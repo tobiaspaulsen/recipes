@@ -1,6 +1,5 @@
 import { Check, Plus, RefreshCw, Trash2 } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
-import { KeyboardFill } from '../components/KeyboardFill'
 import { PlannedDinners } from '../components/PlannedDinners'
 import { countDinners } from '../lib/counts'
 import { fadeOut, useFlip } from '../lib/motion'
@@ -154,7 +153,6 @@ export function ShoppingListPage() {
         </p>
       )}
 
-      {addFocused && <KeyboardFill />}
       <div className="dock dock-add" style={addFocused && keyboardInset !== null ? { bottom: keyboardInset } : undefined}>
         <form className="add-bar surface" onSubmit={submit}>
           <label htmlFor="new-item" className="sr-only">
