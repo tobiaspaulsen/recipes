@@ -252,6 +252,16 @@ body {
   .page:has(.dock-add input:focus) + .tabbar {
     visibility: hidden;
   }
+  /* The iOS keyboard is see-through around its edges, so the list would show below the bar. */
+  .dock-add::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    height: 100vh;
+    background: var(--bg);
+  }
 }
 @media (min-width: 640px) {
   .dock-add {
