@@ -113,7 +113,7 @@ export function ShoppingListPage() {
         </p>
       )}
 
-      <div className="dock dock-add" style={addFocused && keyboardInset > 0 ? { bottom: keyboardInset } : undefined}>
+      <div className="dock dock-add" style={addFocused && keyboardInset !== null ? { bottom: keyboardInset } : undefined}>
         <form className="add-bar surface" onSubmit={submit}>
           <label htmlFor="new-item" className="sr-only">
             Ny vare

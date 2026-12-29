@@ -247,6 +247,12 @@ body {
 .page:has(.dock) {
   padding-bottom: calc(var(--tabbar-height) + 112px);
 }
+/* iOS can pan the tab bar into view above the keyboard. */
+@media (max-width: 639px) {
+  .page:has(.dock-add input:focus) + .tabbar {
+    visibility: hidden;
+  }
+}
 @media (min-width: 640px) {
   .dock-add {
     position: sticky;
