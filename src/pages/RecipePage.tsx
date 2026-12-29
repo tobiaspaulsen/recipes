@@ -13,7 +13,7 @@ import { formatServings, shoppingName } from '../lib/scale'
 import { bySection } from '../lib/sections'
 import { useDinnerPlan } from '../lib/useDinnerPlan'
 import { useRecipe } from '../lib/useRecipes'
-import { useShoppingList } from '../lib/useShoppingList'
+import { isOnList, useShoppingList } from '../lib/useShoppingList'
 
 const BACK = {
   suggestions: { to: '/middag/finn', label: 'Tilbake til forslagene' },
@@ -29,7 +29,7 @@ export function RecipePage() {
   const from = (useLocation().state as { from?: keyof typeof BACK } | null)?.from
   const back = from ? BACK[from] : { to: '/oppskrifter', label: 'Alle oppskrifter' }
   const { recipe, error } = useRecipe(id)
-  const { add: addToList } = useShoppingList()
+  const { items, add: addToList, error: listError } = useShoppingList()
   const { plan, error: planError, add, setServings: setPlannedServings, markShopped, remove } = useDinnerPlan()
   const [chosenServings, setChosenServings] = useState<number | undefined>(() => servingsByRecipe.get(id))
   const [selecting, setSelecting] = useState(false)
@@ -57,6 +57,7 @@ export function RecipePage() {
   }
 
   const planned = plan?.find((dinner) => dinner.recipeId === recipe.id)
+  const onList = isOnList(items, recipe.id)
   const servings = planned?.servings ?? chosenServings ?? recipe.servings
   const chosen = recipe.ingredients.filter((ingredient) => !skipped.has(ingredient.id))
 
@@ -87,7 +88,7 @@ export function RecipePage() {
 
   function addChosen() {
     if (!recipe) return
-    addToList(chosen.map((ingredient) => ({ name: shoppingName(ingredient, recipe.servings, servings), recipeId: recipe.id })))
+    addToList(chosen.map((ingredient) => ({ name: shoppingName(ingredient, recipe.servings, servings), recipeIds: [recipe.id] })))
     if (planned) markShopped([planned])
     setSelecting(false)
     setAdded(chosen.length)
@@ -128,7 +129,9 @@ export function RecipePage() {
               remove(planned)
             }}
           />
+          {onList && <p className="tag-status">Ligger i handlelisten</p>}
           {planError && <p className="error">{planError}</p>}
+          {listError && <p className="error">{listError}</p>}
 
           <div className="recipe-actions">
             <div className="dock" data-selecting={selecting || undefined}>
@@ -145,7 +148,7 @@ export function RecipePage() {
                 ) : (
                   <>
                     <button type="button" className="button-primary" onClick={startSelecting}>
-                      Legg i handleliste
+                      {onList ? 'Legg til på nytt' : 'Legg i handleliste'}
                     </button>
                     <button
                       type="button"
@@ -220,7 +223,7 @@ export function RecipePage() {
         </section>
       </div>
 
-      {added !== null && (
+      {added !== null && !listError && (
         <div className="toast surface" role="status">
           <span>La til {countItems(added)}</span>
           <Link to="/" className="text-button">
