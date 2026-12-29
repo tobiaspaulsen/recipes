@@ -115,8 +115,8 @@ export function DinnerPickerPage() {
             type="submit"
             aria-label="Legg til"
             disabled={!draft.trim()}
-            // Tapping a button blurs the input on iOS, which closes the keyboard.
-            onPointerDown={(event) => event.preventDefault()}
+            // Keeps the keyboard open. Must be mousedown: on iOS, preventing pointerdown does not stop the blur.
+            onMouseDown={(event) => event.preventDefault()}
           >
             <Plus size={20} strokeWidth={2.25} aria-hidden />
           </button>
