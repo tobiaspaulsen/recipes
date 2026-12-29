@@ -20,6 +20,7 @@ export function ShoppingListPage() {
   const { recipes } = useRecipes()
   const { plan } = useDinnerPlan()
   const listRef = useRef<HTMLDivElement>(null)
+  const addInputRef = useRef<HTMLInputElement>(null)
   const doneRef = useRef<HTMLElement>(null)
   const clearing = useRef(false)
   // Stays false through the first loaded render, so the initial list doesn't animate in.
@@ -38,6 +39,44 @@ export function ShoppingListPage() {
   }, [undo])
 
   function removeWithUndo(id: string) {
+  // iOS lets the cursor drift out of a fixed field when the page scrolls. Not on scroll events: iOS scrolls by itself on focus.
+  useEffect(() => {
+    if (!addFocused) return
+    let startX = 0
+    let startY = 0
+    const onStart = (event: TouchEvent) => {
+      startX = event.touches[0].clientX
+      startY = event.touches[0].clientY
+    }
+    const onMove = (event: TouchEvent) => {
+      const dx = Math.abs(event.touches[0].clientX - startX)
+      const dy = Math.abs(event.touches[0].clientY - startY)
+      if (dy > 10 && dy > dx) addInputRef.current?.blur()
+    }
+    window.addEventListener('touchstart', onStart, { passive: true })
+    window.addEventListener('touchmove', onMove, { passive: true })
+    return () => {
+      window.removeEventListener('touchstart', onStart)
+      window.removeEventListener('touchmove', onMove)
+    }
+  }, [addFocused])
+
+  // After a screen lock or app switch iOS can focus the field again without showing the keyboard.
+  useEffect(() => {
+    let timer: number | undefined
+    const onVisibilityChange = () => {
+      window.clearTimeout(timer)
+      addInputRef.current?.blur()
+      // iOS may restore focus just after the page becomes visible.
+      if (!document.hidden) timer = window.setTimeout(() => addInputRef.current?.blur(), 100)
+    }
+    document.addEventListener('visibilitychange', onVisibilityChange)
+    return () => {
+      window.clearTimeout(timer)
+      document.removeEventListener('visibilitychange', onVisibilityChange)
+    }
+  }, [])
+
     const removed = remove(id)
     if (removed.length) setUndo({ label: `Slettet «${removed[0].name}»`, run: () => restore(removed) })
   }
@@ -120,6 +159,7 @@ export function ShoppingListPage() {
           </label>
           <input
             id="new-item"
+            ref={addInputRef}
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             onFocus={() => setAddFocused(true)}
