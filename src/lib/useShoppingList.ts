@@ -89,23 +89,6 @@ function load<T>(key: string, fallback: T): T {
   }
 }
 
-// Items cached or queued by app versions from before recipe_ids have a single recipe id, or none.
-function loadItems(): ShoppingItem[] | null {
-  const items = load<(ShoppingItem & { recipeId?: string | null })[] | null>(ITEMS_KEY, null)
-  return items && items.map(({ recipeId, ...item }) => ({ ...item, recipeIds: item.recipeIds ?? (recipeId ? [recipeId] : []) }))
-}
-
-function loadPending(): Op[] {
-  return load<Op[]>(PENDING_KEY, []).map((op) => {
-    if (op.kind !== 'insert') return op
-    const rows: (Row & { recipe_id?: string | null })[] = op.rows
-    return {
-      ...op,
-      rows: rows.map(({ recipe_id, ...row }) => ({ ...row, recipe_ids: row.recipe_ids ?? (recipe_id ? [recipe_id] : []) })),
-    }
-  })
-}
-
 function save(key: string, value: unknown) {
   try {
     localStorage.setItem(key, JSON.stringify(value))
@@ -115,8 +98,8 @@ function save(key: string, value: unknown) {
 }
 
 export function useShoppingList() {
-  const [server, setServer] = useState<ShoppingItem[] | null>(loadItems)
-  const [pending, setPending] = useState<Op[]>(loadPending)
+  const [server, setServer] = useState<ShoppingItem[] | null>(() => load(ITEMS_KEY, null))
+  const [pending, setPending] = useState<Op[]>(() => load(PENDING_KEY, []))
   const [offline, setOffline] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const pendingRef = useRef(pending)
