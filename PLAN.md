@@ -33,7 +33,7 @@ A phone-first recipe app for our household (me + partner) to store dinner recipe
 - `ingredients` — id, recipe_id, position, section (optional heading, e.g. "Saus"), quantity `numeric null`, quantity_max `numeric null` (upper end of a range such as "2–3 ss"), unit `text null`, name (in the recipe's original language, e.g. "onions"), note ("sliced", "finhakket"). Every amount scales; there is no fixed-amount flag (dropped 2026-11-15)
 - `steps` — id, recipe_id, position, section (optional heading, e.g. "Saus"), text
 - `planned_dinners` — id, recipe_id, servings, created_at, shopped_at `null` (when its ingredients were put on the shopping list). A recipe can only be on the plan once. The row is deleted when the dinner is made or dropped; no history of what was cooked (decided 2026-12-26)
-- `shopping_items` — id, name (free text, amount included), recipe_ids `uuid[]` (the recipes it came from, empty when typed by hand; replaces recipe_id, which is dropped once both phones run the new version), checked, created_at, checked_at
+- `shopping_items` — id, name (free text, amount included), recipe_ids `uuid[]` (the recipes it came from, empty when typed by hand), checked, created_at, checked_at
 
 **Accounts (decided 2026-11-09):** no households or invites. Users are created by hand in the Supabase dashboard (Auto Confirm on), sign-ups are disabled, and credentials are shared privately. Every logged-in user shares all data; RLS allows `authenticated` only. No emails are sent, so no SMTP is needed.
 
