@@ -19,8 +19,8 @@ export function ShoppingListPage() {
   const { pull, refreshing } = usePullToRefresh(refresh)
   const { recipes } = useRecipes()
   const { plan } = useDinnerPlan()
-  const listRef = useRef<HTMLDivElement>(null)
   const addInputRef = useRef<HTMLInputElement>(null)
+  const listRef = useRef<HTMLDivElement>(null)
   const doneRef = useRef<HTMLElement>(null)
   const clearing = useRef(false)
   // Stays false through the first loaded render, so the initial list doesn't animate in.
@@ -38,7 +38,6 @@ export function ShoppingListPage() {
     return () => clearTimeout(timer)
   }, [undo])
 
-  function removeWithUndo(id: string) {
   // iOS lets the cursor drift out of a fixed field when the page scrolls. Not on scroll events: iOS scrolls by itself on focus.
   useEffect(() => {
     if (!addFocused) return
@@ -77,6 +76,7 @@ export function ShoppingListPage() {
     }
   }, [])
 
+  function removeWithUndo(id: string) {
     const removed = remove(id)
     if (removed.length) setUndo({ label: `Slettet «${removed[0].name}»`, run: () => restore(removed) })
   }
@@ -158,8 +158,8 @@ export function ShoppingListPage() {
             Ny vare
           </label>
           <input
-            id="new-item"
             ref={addInputRef}
+            id="new-item"
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             onFocus={() => setAddFocused(true)}
