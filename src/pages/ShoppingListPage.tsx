@@ -1,6 +1,8 @@
 import { Check, Plus, RefreshCw, Trash2 } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { KeyboardFill } from '../components/KeyboardFill'
 import { PlannedDinners } from '../components/PlannedDinners'
+import { countDinners } from '../lib/counts'
 import { fadeOut, useFlip } from '../lib/motion'
 import { useDinnerPlan } from '../lib/useDinnerPlan'
 import { useKeyboardInset } from '../lib/useKeyboardInset'
@@ -152,6 +154,7 @@ export function ShoppingListPage() {
         </p>
       )}
 
+      {addFocused && <KeyboardFill />}
       <div className="dock dock-add" style={addFocused && keyboardInset !== null ? { bottom: keyboardInset } : undefined}>
         <form className="add-bar surface" onSubmit={submit}>
           <label htmlFor="new-item" className="sr-only">
@@ -241,7 +244,7 @@ function ItemRow({ item, recipeTitles, onToggle, onRename, onRemove, animate }: 
   // Toggling moves the row to the other list, so it mounts fresh; only rows mounted after load pop their check.
   const [pop] = useState(animate)
   const rowRef = useRef<HTMLLIElement>(null)
-  const recipeTitle = item.recipeId ? recipeTitles.get(item.recipeId) : undefined
+  const source = item.recipeIds.length > 1 ? countDinners(item.recipeIds.length) : recipeTitles.get(item.recipeIds[0])
 
   async function removeAnimated() {
     await fadeOut(rowRef.current)
@@ -307,7 +310,7 @@ function ItemRow({ item, recipeTitles, onToggle, onRename, onRemove, animate }: 
       ) : (
         <button type="button" className="item-name" onClick={startEditing}>
           {item.name}
-          {recipeTitle && <span className="item-recipe">{recipeTitle}</span>}
+          {source && <span className="item-recipe">{source}</span>}
         </button>
       )}
     </li>

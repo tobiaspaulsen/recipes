@@ -7,8 +7,12 @@ export type ShoppingItem = {
   checked: boolean
   checkedAt: number | null
   createdAt: string
-  recipeId: string | null
+  recipeIds: string[]
 }
+
+// Ticked items don't count: they are bought, and may be left from an earlier week.
+export const isOnList = (items: ShoppingItem[], recipeId: string) =>
+  items.some((item) => !item.checked && item.recipeIds.includes(recipeId))
 
 type Row = {
   id: string
@@ -16,7 +20,7 @@ type Row = {
   checked: boolean
   checked_at: string | null
   created_at: string
-  recipe_id: string | null
+  recipe_ids: string[]
 }
 
 type Op =
@@ -34,8 +38,7 @@ const toItem = (row: Row): ShoppingItem => ({
   checked: row.checked,
   checkedAt: row.checked_at ? Date.parse(row.checked_at) : null,
   createdAt: row.created_at,
-  // Items cached or queued before recipe_id existed lack the field.
-  recipeId: row.recipe_id ?? null,
+  recipeIds: row.recipe_ids,
 })
 
 const toRow = (item: ShoppingItem): Row => ({
@@ -44,7 +47,7 @@ const toRow = (item: ShoppingItem): Row => ({
   checked: item.checked,
   checked_at: item.checkedAt ? new Date(item.checkedAt).toISOString() : null,
   created_at: item.createdAt,
-  recipe_id: item.recipeId,
+  recipe_ids: item.recipeIds,
 })
 
 function apply(items: ShoppingItem[], op: Op): ShoppingItem[] {
@@ -86,6 +89,23 @@ function load<T>(key: string, fallback: T): T {
   }
 }
 
+// Items cached or queued by app versions from before recipe_ids have a single recipe id, or none.
+function loadItems(): ShoppingItem[] | null {
+  const items = load<(ShoppingItem & { recipeId?: string | null })[] | null>(ITEMS_KEY, null)
+  return items && items.map(({ recipeId, ...item }) => ({ ...item, recipeIds: item.recipeIds ?? (recipeId ? [recipeId] : []) }))
+}
+
+function loadPending(): Op[] {
+  return load<Op[]>(PENDING_KEY, []).map((op) => {
+    if (op.kind !== 'insert') return op
+    const rows: (Row & { recipe_id?: string | null })[] = op.rows
+    return {
+      ...op,
+      rows: rows.map(({ recipe_id, ...row }) => ({ ...row, recipe_ids: row.recipe_ids ?? (recipe_id ? [recipe_id] : []) })),
+    }
+  })
+}
+
 function save(key: string, value: unknown) {
   try {
     localStorage.setItem(key, JSON.stringify(value))
@@ -95,8 +115,8 @@ function save(key: string, value: unknown) {
 }
 
 export function useShoppingList() {
-  const [server, setServer] = useState<ShoppingItem[] | null>(() => load(ITEMS_KEY, null))
-  const [pending, setPending] = useState<Op[]>(() => load(PENDING_KEY, []))
+  const [server, setServer] = useState<ShoppingItem[] | null>(loadItems)
+  const [pending, setPending] = useState<Op[]>(loadPending)
   const [offline, setOffline] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const pendingRef = useRef(pending)
@@ -112,7 +132,7 @@ export function useShoppingList() {
   const refresh = useCallback(async () => {
     const sentBefore = sent.current
     const { data, error, status } = await table()
-      .select('id, name, checked, checked_at, created_at, recipe_id')
+      .select('id, name, checked, checked_at, created_at, recipe_ids')
       .order('created_at')
     if (error) {
       if (isRetryable(status)) setOffline(true)
@@ -191,9 +211,9 @@ export function useShoppingList() {
     flush()
   }
 
-  const add = (added: { name: string; recipeId?: string | null }[]) => {
+  const add = (added: { name: string; recipeIds?: string[] }[]) => {
     const now = Date.now()
-    const rows = added.map(({ name, recipeId = null }, index) =>
+    const rows = added.map(({ name, recipeIds = [] }, index) =>
       toRow({
         id: crypto.randomUUID(),
         name,
@@ -201,7 +221,7 @@ export function useShoppingList() {
         checkedAt: null,
         // One millisecond apart so items added together keep their order when sorted by created_at.
         createdAt: new Date(now + index).toISOString(),
-        recipeId,
+        recipeIds,
       }),
     )
     if (rows.length) enqueue({ kind: 'insert', rows })

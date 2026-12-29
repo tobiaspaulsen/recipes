@@ -6,9 +6,11 @@ import { countItems } from '../lib/counts'
 import { justAdded, setJustAdded } from '../lib/justAdded'
 import { photoUrl } from '../lib/photos'
 import { useDinnerPlan, type PlannedDinner } from '../lib/useDinnerPlan'
+import { isOnList, useShoppingList } from '../lib/useShoppingList'
 
 export function DinnerPlanPage() {
   const { plan, error, setServings, remove, undoRemove } = useDinnerPlan()
+  const { items, error: listError } = useShoppingList()
   const [removed, setRemoved] = useState<PlannedDinner | null>(null)
   const [added, setAdded] = useState(justAdded)
 
@@ -24,9 +26,10 @@ export function DinnerPlanPage() {
     return () => clearTimeout(timer)
   }, [removed])
 
-  const canShop = plan?.some((dinner) => !dinner.shoppedAt)
+  const isAdded = (dinner: PlannedDinner) => dinner.shoppedAt !== null || isOnList(items, dinner.recipeId)
+  const hasNew = plan?.some((dinner) => !isAdded(dinner))
   const findDinner = (
-    <Link to="/middag/finn" state={{ from: 'plan' }} className={canShop ? 'button-secondary' : 'button-primary'}>
+    <Link to="/middag/finn" state={{ from: 'plan' }} className={hasNew ? 'button-secondary' : 'button-primary'}>
       Finn middag
     </Link>
   )
@@ -40,8 +43,8 @@ export function DinnerPlanPage() {
             {plan.length > 0 && <span className="muted">{plan.length} planlagt</span>}
             <div className="dock">
               <div className="action-bar">
-                {canShop && (
-                  <Link to="/middag/handle" state={{ from: 'plan' }} className="button-primary">
+                {plan.length > 0 && (
+                  <Link to="/middag/handle" state={{ from: 'plan' }} className={hasNew ? 'button-primary' : 'button-secondary'}>
                     Legg i handleliste
                   </Link>
                 )}
@@ -52,6 +55,7 @@ export function DinnerPlanPage() {
         )}
       </div>
       {error && <p className="error">{error}</p>}
+      {listError && <p className="error">{listError}</p>}
 
       {plan?.length === 0 && <p className="page-intro">Ingen middager planlagt</p>}
 
@@ -70,7 +74,7 @@ export function DinnerPlanPage() {
                 <div>
                   <h2>{dinner.recipe.title}</h2>
                   <span className="muted">
-                    {[dinner.recipe.minutes !== null && `${dinner.recipe.minutes} min`, dinner.shoppedAt && 'Lagt i handleliste']
+                    {[dinner.recipe.minutes !== null && `${dinner.recipe.minutes} min`, isAdded(dinner) && 'Lagt i handleliste']
                       .filter(Boolean)
                       .join(' · ')}
                   </span>
@@ -95,7 +99,7 @@ export function DinnerPlanPage() {
         </ul>
       )}
 
-      {added !== null && (
+      {added !== null && !listError && (
         <div className="toast surface" role="status">
           <span>La til {countItems(added)}</span>
           <Link to="/" className="text-button">
