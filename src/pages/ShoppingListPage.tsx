@@ -133,8 +133,8 @@ export function ShoppingListPage() {
             type="submit"
             aria-label="Legg til"
             disabled={!draft.trim()}
-            // Tapping a button blurs the input on iOS, which closes the keyboard.
-            onPointerDown={(event) => event.preventDefault()}
+            // Keeps the keyboard open. Must be mousedown: on iOS, preventing pointerdown does not stop the blur.
+            onMouseDown={(event) => event.preventDefault()}
           >
             <Plus size={20} strokeWidth={2.25} aria-hidden />
           </button>
@@ -257,8 +257,8 @@ function ItemRow({ item, recipeTitles, onToggle, onRename, onRemove, animate }: 
             type="button"
             className="delete-button"
             aria-label={`Slett ${item.name}`}
-            // Keeps the input from blurring (and saving) before the click lands.
-            onPointerDown={(event) => event.preventDefault()}
+            // Stops the blur from saving before the click lands. Must be mousedown: on iOS, preventing pointerdown is not enough.
+            onMouseDown={(event) => event.preventDefault()}
             onClick={removeAnimated}
           >
             <Trash2 size={20} aria-hidden />
