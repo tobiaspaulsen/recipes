@@ -17,6 +17,7 @@ export function ShoppingListPage() {
   const { items, loading, offline, pendingCount, error, refresh, add, toggle, rename, remove, clearChecked, restore } = useShoppingList()
   const [draft, setDraft] = useState('')
   const [addFocused, setAddFocused] = useState(false)
+  const [barSettled, setBarSettled] = useState(false)
   const [undo, setUndo] = useState<Undo | null>(null)
   const keyboardInset = useKeyboardInset()
   const { pull, refreshing } = usePullToRefresh(refresh)
@@ -45,9 +46,8 @@ export function ShoppingListPage() {
     return () => clearTimeout(timer)
   }, [undo])
 
-  // iOS lets the cursor drift out of a fixed field when the page scrolls. Not on scroll events: iOS scrolls by itself on focus.
+  // Closes the keyboard, also because iOS lets the cursor drift out of a fixed field. Not on scroll events: iOS scrolls by itself on focus.
   useEffect(() => {
-    if (!addFocused) return
     let startX = 0
     let startY = 0
     const onStart = (event: TouchEvent) => {
@@ -57,7 +57,8 @@ export function ShoppingListPage() {
     const onMove = (event: TouchEvent) => {
       const dx = Math.abs(event.touches[0].clientX - startX)
       const dy = Math.abs(event.touches[0].clientY - startY)
-      if (dy > 10 && dy > dx) addInputRef.current?.blur()
+      const field = document.activeElement
+      if (dy > 10 && dy > dx && field instanceof HTMLInputElement) field.blur()
     }
     window.addEventListener('touchstart', onStart, { passive: true })
     window.addEventListener('touchmove', onMove, { passive: true })
@@ -65,7 +66,7 @@ export function ShoppingListPage() {
       window.removeEventListener('touchstart', onStart)
       window.removeEventListener('touchmove', onMove)
     }
-  }, [addFocused])
+  }, [])
 
   // After a screen lock or app switch iOS can focus the field again without showing the keyboard.
   useEffect(() => {
@@ -111,6 +112,14 @@ export function ShoppingListPage() {
 
   const adding = addFocused && keyboardInset !== null
   const openCount = open.length
+
+  // The bar's position lags while iOS moves the viewport, so it stays hidden until the position stops changing.
+  useEffect(() => {
+    if (!adding) return setBarSettled(false)
+    if (barSettled) return
+    const timer = setTimeout(() => setBarSettled(true), 120)
+    return () => clearTimeout(timer)
+  }, [adding, keyboardInset, barSettled])
 
   // New items land at the end of the open list, so that end is kept just above the bar.
   useEffect(() => {
@@ -200,7 +209,15 @@ export function ShoppingListPage() {
         </p>
       )}
 
-      <div ref={dockRef} className="dock dock-add" style={adding ? { bottom: keyboardInset } : undefined}>
+      <div
+        ref={dockRef}
+        className="dock dock-add"
+        style={
+          adding
+            ? { bottom: keyboardInset, opacity: barSettled ? 1 : 0, transition: barSettled ? 'opacity 150ms ease-out' : 'none' }
+            : undefined
+        }
+      >
         <form className="add-bar surface" onSubmit={submit}>
           <label htmlFor="new-item" className="sr-only">
             Ny vare

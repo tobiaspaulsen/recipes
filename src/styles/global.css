@@ -247,9 +247,10 @@ body {
 .page:has(.dock) {
   padding-bottom: calc(var(--tabbar-height) + 112px);
 }
-/* iOS can pan the tab bar into view above the keyboard. */
+/* iOS can pan the bars into view above the keyboard. */
 @media (max-width: 639px) {
-  .page:has(.dock-add input:focus) + .tabbar {
+  .page:has(.dock-add input:focus, .item-edit:focus) + .tabbar,
+  .page:has(.item-edit:focus) .dock-add {
     visibility: hidden;
   }
 }
