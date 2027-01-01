@@ -9,6 +9,8 @@ import { PULL_THRESHOLD, usePullToRefresh } from '../lib/usePullToRefresh'
 import { useRecipes } from '../lib/useRecipes'
 import { useShoppingList, type ShoppingItem } from '../lib/useShoppingList'
 
+const LIST_END_GAP = 16
+
 type Undo = { label: string; run: () => void }
 
 export function ShoppingListPage() {
@@ -21,7 +23,10 @@ export function ShoppingListPage() {
   const { recipes } = useRecipes()
   const { plan } = useDinnerPlan()
   const addInputRef = useRef<HTMLInputElement>(null)
+  const dockRef = useRef<HTMLDivElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
+  const openListRef = useRef<HTMLUListElement>(null)
+  const openCountRef = useRef(0)
   const doneRef = useRef<HTMLElement>(null)
   const clearing = useRef(false)
   // Stays false through the first loaded render, so the initial list doesn't animate in.
@@ -103,6 +108,39 @@ export function ShoppingListPage() {
     .filter((item) => item.checked)
     .sort((a, b) => (b.checkedAt ?? 0) - (a.checkedAt ?? 0))
 
+  const adding = addFocused && keyboardInset !== null
+  const openCount = open.length
+
+  // iOS scrolls a short list out of view to center the add field, and a new item can land behind the bar.
+  useEffect(() => {
+    const grew = openCount > openCountRef.current
+    openCountRef.current = openCount
+    const viewport = window.visualViewport
+    if (!adding || !viewport) return
+
+    const keepListInView = (followEnd: boolean) => {
+      const dock = dockRef.current
+      const list = openListRef.current
+      // On wide screens the bar sits above the list.
+      if (!dock || !list || getComputedStyle(dock).position !== 'fixed') return
+      const listEnd = list.getBoundingClientRect().bottom + window.scrollY
+      const barTop = viewport.pageTop + viewport.height - dock.offsetHeight
+      const emptySpace = Math.round(barTop - LIST_END_GAP - listEnd)
+      if (emptySpace > 0 || (followEnd && emptySpace < 0)) window.scrollBy(0, -emptySpace)
+    }
+    const onViewportChange = () => keepListInView(false)
+
+    keepListInView(grew)
+    viewport.addEventListener('resize', onViewportChange)
+    viewport.addEventListener('scroll', onViewportChange)
+    window.addEventListener('scroll', onViewportChange)
+    return () => {
+      viewport.removeEventListener('resize', onViewportChange)
+      viewport.removeEventListener('scroll', onViewportChange)
+      window.removeEventListener('scroll', onViewportChange)
+    }
+  }, [adding, openCount])
+
   function addDraft() {
     const name = draft.trim()
     if (!name) return
@@ -153,7 +191,7 @@ export function ShoppingListPage() {
         </p>
       )}
 
-      <div className="dock dock-add" style={addFocused && keyboardInset !== null ? { bottom: keyboardInset } : undefined}>
+      <div ref={dockRef} className="dock dock-add" style={adding ? { bottom: keyboardInset } : undefined}>
         <form className="add-bar surface" onSubmit={submit}>
           <label htmlFor="new-item" className="sr-only">
             Ny vare
@@ -192,7 +230,7 @@ export function ShoppingListPage() {
       )}
 
       <div ref={listRef}>
-        <ul className="items">
+        <ul ref={openListRef} className="items">
           {open.map((item) => (
             <ItemRow key={item.id} item={item} {...rowProps} />
           ))}
