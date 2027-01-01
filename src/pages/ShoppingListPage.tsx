@@ -27,6 +27,7 @@ export function ShoppingListPage() {
   const listRef = useRef<HTMLDivElement>(null)
   const openListRef = useRef<HTMLUListElement>(null)
   const openCountRef = useRef(0)
+  const wasAdding = useRef(false)
   const doneRef = useRef<HTMLElement>(null)
   const clearing = useRef(false)
   // Stays false through the first loaded render, so the initial list doesn't animate in.
@@ -111,10 +112,12 @@ export function ShoppingListPage() {
   const adding = addFocused && keyboardInset !== null
   const openCount = open.length
 
-  // iOS scrolls a short list out of view to center the add field, and a new item can land behind the bar.
+  // New items land at the end of the open list, so that end is kept just above the bar.
   useEffect(() => {
     const grew = openCount > openCountRef.current
     openCountRef.current = openCount
+    const opened = adding && !wasAdding.current
+    wasAdding.current = adding
     const viewport = window.visualViewport
     if (!adding || !viewport) return
 
@@ -126,18 +129,24 @@ export function ShoppingListPage() {
       const listEnd = list.getBoundingClientRect().bottom + window.scrollY
       const barTop = viewport.pageTop + viewport.height - dock.offsetHeight
       const emptySpace = Math.round(barTop - LIST_END_GAP - listEnd)
-      if (emptySpace > 0 || (followEnd && emptySpace < 0)) window.scrollBy(0, -emptySpace)
+      if (emptySpace > 0) window.scrollBy(0, -emptySpace)
+      else if (followEnd && emptySpace < 0) {
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        window.scrollBy({ top: -emptySpace, behavior: reducedMotion ? 'auto' : 'smooth' })
+      }
     }
-    const onViewportChange = () => keepListInView(false)
+    const onScroll = () => keepListInView(false)
+    // The keyboard can still be growing when the first resize arrives.
+    const onResize = () => keepListInView(true)
 
-    keepListInView(grew)
-    viewport.addEventListener('resize', onViewportChange)
-    viewport.addEventListener('scroll', onViewportChange)
-    window.addEventListener('scroll', onViewportChange)
+    keepListInView(opened || grew)
+    viewport.addEventListener('resize', onResize)
+    viewport.addEventListener('scroll', onScroll)
+    window.addEventListener('scroll', onScroll)
     return () => {
-      viewport.removeEventListener('resize', onViewportChange)
-      viewport.removeEventListener('scroll', onViewportChange)
-      window.removeEventListener('scroll', onViewportChange)
+      viewport.removeEventListener('resize', onResize)
+      viewport.removeEventListener('scroll', onScroll)
+      window.removeEventListener('scroll', onScroll)
     }
   }, [adding, openCount])
 
