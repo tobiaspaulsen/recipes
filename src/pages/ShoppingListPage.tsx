@@ -17,7 +17,6 @@ export function ShoppingListPage() {
   const { items, loading, offline, pendingCount, error, refresh, add, toggle, rename, remove, clearChecked, restore } = useShoppingList()
   const [draft, setDraft] = useState('')
   const [addFocused, setAddFocused] = useState(false)
-  const [barSettled, setBarSettled] = useState(false)
   const [undo, setUndo] = useState<Undo | null>(null)
   const keyboardInset = useKeyboardInset()
   const { pull, refreshing } = usePullToRefresh(refresh)
@@ -113,14 +112,6 @@ export function ShoppingListPage() {
   const adding = addFocused && keyboardInset !== null
   const openCount = open.length
 
-  // The bar's position lags while iOS moves the viewport, so it stays hidden until the position stops changing.
-  useEffect(() => {
-    if (!adding) return setBarSettled(false)
-    if (barSettled) return
-    const timer = setTimeout(() => setBarSettled(true), 120)
-    return () => clearTimeout(timer)
-  }, [adding, keyboardInset, barSettled])
-
   // New items land at the end of the open list, so that end is kept just above the bar.
   useEffect(() => {
     const grew = openCount > openCountRef.current
@@ -209,15 +200,7 @@ export function ShoppingListPage() {
         </p>
       )}
 
-      <div
-        ref={dockRef}
-        className="dock dock-add"
-        style={
-          adding
-            ? { bottom: keyboardInset, opacity: barSettled ? 1 : 0, transition: barSettled ? 'opacity 150ms ease-out' : 'none' }
-            : undefined
-        }
-      >
+      <div ref={dockRef} className="dock dock-add" style={adding ? { bottom: keyboardInset } : undefined}>
         <form className="add-bar surface" onSubmit={submit}>
           <label htmlFor="new-item" className="sr-only">
             Ny vare
