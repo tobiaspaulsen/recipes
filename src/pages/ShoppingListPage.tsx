@@ -201,6 +201,12 @@ export function ShoppingListPage() {
             id="new-item"
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
+            // The normal focus on tap makes iOS scroll the list away to center the field.
+            onMouseDown={(event) => {
+              if (document.activeElement === event.currentTarget) return
+              event.preventDefault()
+              event.currentTarget.focus({ preventScroll: true })
+            }}
             onFocus={() => setAddFocused(true)}
             onBlur={() => setAddFocused(false)}
             onKeyDown={onAddKeyDown}
