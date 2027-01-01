@@ -1,7 +1,6 @@
 import { Check, Plus, RefreshCw, Trash2 } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { PlannedDinners } from '../components/PlannedDinners'
-import { ViewportReadout } from '../components/ViewportReadout'
 import { countDinners } from '../lib/counts'
 import { fadeOut, useFlip } from '../lib/motion'
 import { useDinnerPlan } from '../lib/useDinnerPlan'
@@ -155,7 +154,6 @@ export function ShoppingListPage() {
       )}
 
       <div className="dock dock-add" style={addFocused && keyboardInset !== null ? { bottom: keyboardInset } : undefined}>
-        {addFocused && <ViewportReadout />}
         <form className="add-bar surface" onSubmit={submit}>
           <label htmlFor="new-item" className="sr-only">
             Ny vare
